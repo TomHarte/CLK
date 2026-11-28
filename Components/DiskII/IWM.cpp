@@ -88,9 +88,7 @@ uint8_t IWM::read(const int address) {
 				(mode_&0x1f) |
 				(
 					(
-						(state_ & ENABLE) ||
-						drives_[0].disable_timer_is_running() ||
-						drives_[1].disable_timer_is_running()
+						drives_[0].enabled || drives_[1].enabled
 					) ? 0x20 : 0x00
 				) |
 				(sense() & 0x80)
