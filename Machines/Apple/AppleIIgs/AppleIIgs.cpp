@@ -986,6 +986,7 @@ private:
 		if(m65816_.value_of(Register::EmulationFlag) != false) return false;
 		if(m65816_.value_of(Register::DataBank) != 0xe1) return false;
 		if(m65816_.value_of(Register::Direct) != 0) return false;
+		if(!selected_35()) return false;
 
 		static constexpr uint8_t RequiredFlags =
 			CPU::MOS6502Esque::Flag::MemorySize | CPU::MOS6502Esque::Flag::IndexSize;
