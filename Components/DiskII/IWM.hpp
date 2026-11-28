@@ -97,9 +97,24 @@ private:
 	struct DriveState {
 		IWMDrive *drive = nullptr;
 		bool is_rotating = false;
+
 		Cycles cycles_until_disable;
+		bool enabled = false;
 
 		void run_for(const Cycles);
+		void disable(const Cycles delay) {
+			enabled = false;
+			cycles_until_disable = delay;
+
+			if(!disable_timer_is_running()) {
+				drive->set_enabled(false);
+			}
+		}
+		void enable() {
+			enabled = true;
+			drive->set_enabled(true);
+			cycles_until_disable = Cycles(0);
+		}
 		bool disable_timer_is_running() const {
 			return cycles_until_disable > Cycles(0);
 		}
@@ -129,6 +144,8 @@ private:
 
 	uint8_t sense();
 	void select_shift_mode();
+
+	void update_enabled();
 };
 
 }

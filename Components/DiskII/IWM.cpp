@@ -181,39 +181,22 @@ void IWM::access(int address) {
 		switch(mask) {
 			default: break;
 
-			case ENABLE:
-				if(address & 1) {
-					drives_[active_drive_].cycles_until_disable = Cycles(0);
-					if(drives_[active_drive_].drive) drives_[active_drive_].drive->set_enabled(true);
-				} else {
-					// If the 1-second delay is enabled, set up a timer for that.
-					if(!(mode_ & 4)) {
-						drives_[active_drive_].cycles_until_disable = Cycles(clock_rate_);
-					} else {
-						if(drives_[active_drive_].drive) drives_[active_drive_].drive->set_enabled(false);
-					}
-				}
-			break;
-
 			case DRIVESEL: {
 				const int new_drive = address & 1;
 				if(new_drive != active_drive_) {
 					if(drives_[active_drive_].drive) {
-						drives_[active_drive_].drive->set_enabled(false);
 						drives_[active_drive_].drive->set_event_delegate(nullptr);
 					}
 
 					active_drive_ = new_drive;
 					if(drives_[active_drive_].drive) {
-						drives_[active_drive_].drive->set_enabled(
-							state_ & ENABLE ||
-							drives_[active_drive_].disable_timer_is_running()
-						);
-						push_drive_state();
 						drives_[active_drive_].drive->set_event_delegate(this);
 					}
 				}
-			} break;
+			} [[fallthrough]];
+			case ENABLE:
+				update_enabled();
+			break;
 
 			case Q6:
 			case Q7:
@@ -256,7 +239,10 @@ void IWM::DriveState::run_for(const Cycles cycles) {
 	}
 
 	cycles_until_disable = Cycles(0);
-	if(drive) drive->set_enabled(false);
+	if(drive) {
+		enabled = false;
+		drive->set_enabled(false);
+	}
 }
 
 void IWM::run_for(const Cycles cycles) {
@@ -351,6 +337,29 @@ void IWM::run_for(const Cycles cycles) {
 		default:
 			if(drives_[active_drive_].is_rotating) drives_[active_drive_].drive->run_for(cycles);
 		break;
+	}
+}
+
+void IWM::update_enabled() {
+	const bool is_enabled = state_ & ENABLE;
+	const bool one_second_delay = !(mode_ & 4);
+	const Cycles delay = one_second_delay ? clock_rate_ : Cycles(0);
+
+	// Deal with possibility: the active drive has changed, leaving the inactive one enabled.
+	if(drives_[active_drive_ ^ 1].enabled) {
+		drives_[active_drive_ ^ 1].disable(delay);
+	}
+
+	// Check whether active drive needs enabling.
+	if(is_enabled && !drives_[active_drive_].enabled) {
+		drives_[active_drive_].enable();
+		return;
+	}
+
+	// Active drive needs disabling then?
+	if(!is_enabled && drives_[active_drive_].enabled) {
+		drives_[active_drive_].disable(delay);
+		return;
 	}
 }
 
@@ -453,9 +462,11 @@ void IWM::set_drive(const int slot, IWMDrive *const drive) {
 		drives_[slot].is_rotating = drive->get_motor_on();
 		drive->set_clocking_hint_observer(this);
 
+		if(drives_[slot].enabled) {
+			drive->set_enabled(true);
+		}
 		if(slot == active_drive_) {
 			drive->set_event_delegate(this);
-			drive->set_enabled(true);
 		}
 	} else {
 		drives_[slot].is_rotating = false;
