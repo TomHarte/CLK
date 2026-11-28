@@ -459,12 +459,9 @@ void IWM::set_drive(const int slot, IWMDrive *const drive) {
 	drives_[slot].drive = drive;
 
 	if(drive) {
-		drives_[slot].is_rotating = drive->get_motor_on();
+		drive->set_enabled(drives_[slot].enabled);
 		drive->set_clocking_hint_observer(this);
-
-		if(drives_[slot].enabled) {
-			drive->set_enabled(true);
-		}
+		drives_[slot].is_rotating = drive->get_motor_on();
 		if(slot == active_drive_) {
 			drive->set_event_delegate(this);
 		}
