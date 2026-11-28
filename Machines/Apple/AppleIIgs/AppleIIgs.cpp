@@ -141,8 +141,7 @@ public:
 		video_->set_internal_ram(&ram_[ram_.size() - 128*1024]);
 
 		// Attach drives to the IWM.
-		iwm_->set_drive(0, &drives35_[0]);
-		iwm_->set_drive(1, &drives35_[1]);
+		set_disk_select(0xff);
 
 		// Randomise RAM contents.
 		Memory::Fuzz(ram_);
