@@ -194,7 +194,11 @@ void IWM::access(int address) {
 			case DRIVESEL: {
 				const int new_drive = address & 1;
 				if(new_drive != active_drive_) {
-					if(drives_[active_drive_].drive) drives_[active_drive_].drive->set_enabled(false);
+					if(drives_[active_drive_].drive) {
+						drives_[active_drive_].drive->set_enabled(false);
+						drives_[active_drive_].drive->set_event_delegate(nullptr);
+					}
+
 					active_drive_ = new_drive;
 					if(drives_[active_drive_].drive) {
 						drives_[active_drive_].drive->set_enabled(
@@ -202,6 +206,7 @@ void IWM::access(int address) {
 							drives_[active_drive_].disable_timer_is_running()
 						);
 						push_drive_state();
+						drives_[active_drive_].drive->set_event_delegate(this);
 					}
 				}
 			} break;
@@ -254,10 +259,8 @@ void IWM::run_for(const Cycles cycles) {
 	drives_[0].run_for(cycles);
 	drives_[1].run_for(cycles);
 
-	// TODO: the unselected drive should still be clocked because they take a short while to spin down.
-	// But I've made a huge, structural error elsewhere in that incoming bits from a drive don't reveal their
-	// source. And in some places I have a PLL effectively laundering them. So plenty of work to do.
-//	if(drives_[active_drive_ ^ 1].drive) drives_[active_drive_ ^ 1].drive->run_for(cycles);
+	// The non-enabled drive might still be spinning down.
+	if(drives_[active_drive_ ^ 1].drive) drives_[active_drive_ ^ 1].drive->run_for(cycles);
 
 	// Activity otherwise depends on mode and motor state.
 	auto integer_cycles = cycles.get();
@@ -444,7 +447,6 @@ void IWM::set_drive(const int slot, IWMDrive *const drive) {
 	drives_[slot].drive = drive;
 
 	if(drive) {
-		drive->set_event_delegate(this);
 		drive->set_clocking_hint_observer(this);
 	}
 }
