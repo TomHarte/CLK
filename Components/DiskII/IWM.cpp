@@ -238,11 +238,7 @@ void IWM::DriveState::run_for(const Cycles cycles) {
 		return;
 	}
 
-	cycles_until_disable = Cycles(0);
-	if(drive) {
-		enabled = false;
-		drive->set_enabled(false);
-	}
+	disable();
 }
 
 void IWM::run_for(const Cycles cycles) {

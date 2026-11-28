@@ -106,8 +106,7 @@ private:
 			cycles_until_disable = delay;
 
 			if(!disable_timer_is_running()) {
-				enabled = false;
-				drive->set_enabled(false);
+				disable();
 			}
 		}
 		void enable() {
@@ -117,6 +116,15 @@ private:
 		}
 		bool disable_timer_is_running() const {
 			return cycles_until_disable > Cycles(0);
+		}
+
+	private:
+		void disable() {
+			cycles_until_disable = Cycles(0);
+			enabled = false;
+			if(drive) {
+				drive->set_enabled(false);
+			}
 		}
 	} drives_[2];
 
