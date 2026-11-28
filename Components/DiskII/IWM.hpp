@@ -103,10 +103,10 @@ private:
 
 		void run_for(const Cycles);
 		void disable(const Cycles delay) {
-			enabled = false;
 			cycles_until_disable = delay;
 
 			if(!disable_timer_is_running()) {
+				enabled = false;
 				drive->set_enabled(false);
 			}
 		}
