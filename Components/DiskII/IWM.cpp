@@ -448,6 +448,11 @@ void IWM::set_drive(const int slot, IWMDrive *const drive) {
 
 	if(drive) {
 		drive->set_clocking_hint_observer(this);
+
+		if(slot == active_drive_) {
+			drive->set_event_delegate(this);
+			drive->set_enabled(true);
+		}
 	}
 }
 
