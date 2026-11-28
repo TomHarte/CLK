@@ -822,6 +822,15 @@ public:
 		}
 		iwm_ += duration;
 
+		// Ensure spin-down continues for whichever drives the IWM isn't connected to.
+		if(selected_35()) {
+			drives525_[0].run_for(duration);
+			drives525_[1].run_for(duration);
+		} else {
+			drives35_[0].run_for(duration);
+			drives35_[1].run_for(duration);
+		}
+
 		// TODO: a template, like JustInTimeActor, that merely maps a clock.
 		sound_cycles_ += duration;
 		const auto divided_sound_cycles = sound_cycles_.divide<Cycles>(AUDIO_DIVIDER);
@@ -952,13 +961,17 @@ private:
 		iwm_->set_select(value & 0x80);
 
 		// Presumably bit 6 selects between two 5.25" drives rather than the two 3.5"?
-		if(value & 0x40) {
+		if(selected_35()) {
 			iwm_->set_drive(0, &drives35_[0]);
 			iwm_->set_drive(1, &drives35_[1]);
 		} else {
 			iwm_->set_drive(0, &drives525_[0]);
 			iwm_->set_drive(1, &drives525_[1]);
 		}
+	}
+
+	bool selected_35() const {
+		return disk_select_ & 0x40;
 	}
 
 	static constexpr uint32_t DontLoadFastSentinel = 0xffff'ffff;
@@ -1016,7 +1029,7 @@ private:
 		iwm_.flush();
 		auto *iwm = iwm_.get();
 
-		// Select drive and enable.
+		// Select drive and enable (to ensure selection is complete).
 		iwm->read(0xc0ea + drive_number);
 		iwm->read(0xc0e9);		// Enable on.
 
@@ -1036,6 +1049,9 @@ private:
 		// Seek to and grab the track.
 		auto *drive = iwm_.get()->drive();
 		const auto track = drive->step_to(Storage::Disk::HeadPosition(address.track));
+
+		// Disable drive again.
+		iwm->read(0xc0e8);		// Enable off.
 
 		// Update 0xe10f22 [ROM0/1] or 0xe10f3a [ROM3] + drive with the current cylinder number.
 		const auto drive_status = uint32_t(
