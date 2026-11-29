@@ -181,7 +181,7 @@ void Drive::activate_motor_transiently() {
 	}
 
 	disk_is_rotating_ = true;
-	time_until_motor_transition = Cycles(0) / 4;
+	time_until_motor_transition = get_input_clock_rate() * 3;
 	update_activity_observer();
 }
 
@@ -239,7 +239,7 @@ void Drive::run_for(const Cycles cycles) {
 			time_until_motor_transition -= cycles;
 		} else {
 			time_until_motor_transition = Cycles(0);
-			set_disk_is_rotating(!disk_is_rotating_);
+			set_disk_is_rotating(motor_input_is_on_);
 		}
 	}
 
