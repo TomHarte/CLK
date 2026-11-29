@@ -175,6 +175,16 @@ bool Drive::get_is_ready() const {
 	return is_ready_;
 }
 
+void Drive::activate_motor_transiently() {
+	if(motor_input_is_on_) {
+		return;
+	}
+
+	disk_is_rotating_ = true;
+	time_until_motor_transition = Cycles(0) / 4;
+	update_activity_observer();
+}
+
 void Drive::set_motor_on(const bool motor_is_on) {
 	// Do nothing if the input hasn't changed.
 	if(motor_input_is_on_ == motor_is_on) return;
