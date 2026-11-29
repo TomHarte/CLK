@@ -16,7 +16,7 @@ It currently contains emulations of the:
 
 * Acorn Electron;
 * Amstrad CPC;
-* Apple II/II+ and IIe;
+* Apple II/II+, IIe and IIgs;
 * Atari 2600;
 * Atari ST;
 * BBC Micro;
