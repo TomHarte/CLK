@@ -1049,6 +1049,7 @@ private:
 		// Seek to and grab the track.
 		auto *drive = iwm_.get()->drive();
 		const auto track = drive->step_to(Storage::Disk::HeadPosition(address.track));
+		drive->activate_motor_transiently();
 
 		// Disable drive again.
 		iwm->read(0xc0e8);		// Enable off.
