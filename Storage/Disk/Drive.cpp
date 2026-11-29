@@ -481,12 +481,7 @@ bool Drive::is_writing() const {
 void Drive::set_disk_is_rotating(const bool is_rotating) {
 	disk_is_rotating_ = is_rotating;
 
-	if(observer_) {
-		observer_->set_drive_motor_status(drive_name_, disk_is_rotating_);
-		if(announce_motor_led_) {
-			observer_->set_led_status(drive_name_, disk_is_rotating_);
-		}
-	}
+	update_activity_observer();
 
 	if(!is_rotating) {
 		if(ready_type_ == ReadyType::ShugartRDY) {
@@ -506,15 +501,24 @@ void Drive::set_activity_observer(
 	observer_ = observer;
 	announce_motor_led_ = add_motor_led;
 	if(observer) {
-		// Take a copy of name.
 		drive_name_ = name;
-
 		observer->register_drive(drive_name_);
-		observer->set_drive_motor_status(drive_name_, disk_is_rotating_);
-
 		if(add_motor_led) {
 			observer->register_led(drive_name_);
-			observer->set_led_status(drive_name_, disk_is_rotating_);
 		}
+
+		update_activity_observer();
+	}
+}
+
+void Drive::update_activity_observer() {
+	if(!observer_) {
+		return;
+	}
+
+	const bool is_active = has_disk_ && disk_is_rotating_;
+	observer_->set_drive_motor_status(drive_name_, is_active);
+	if(announce_motor_led_) {
+		observer_->set_led_status(drive_name_, is_active);
 	}
 }

@@ -306,6 +306,7 @@ private:
 	Activity::Observer *observer_ = nullptr;
 	std::string drive_name_;
 	bool announce_motor_led_ = false;
+	void update_activity_observer();
 
 	// A rotating random data source.
 	uint64_t random_source_;
