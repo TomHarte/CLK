@@ -89,6 +89,11 @@ class ConcreteMachine:
 
 public:
 	ConcreteMachine(const Analyser::Static::AppleIIgs::Target &target, const ROMMachine::ROMFetcher &rom_fetcher) :
+		MachineTypes::MappedKeyboardMachine({
+			Inputs::Keyboard::Key::LeftShift, Inputs::Keyboard::Key::RightShift,
+			Inputs::Keyboard::Key::LeftOption, Inputs::Keyboard::Key::RightOption,
+			Inputs::Keyboard::Key::LeftMeta, Inputs::Keyboard::Key::RightMeta,
+		}),
 		model_(target.model),
 		m65816_(*this),
 		memory_(target.model >= Analyser::Static::AppleIIgs::Target::Model::ROM03),
