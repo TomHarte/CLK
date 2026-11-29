@@ -96,7 +96,7 @@ private:
 	int active_drive_ = 0;
 	struct DriveState {
 		IWMDrive *drive = nullptr;
-		bool is_rotating = false;
+		bool needs_clocking = false;
 
 		Cycles cycles_until_disable;
 		bool enabled = false;

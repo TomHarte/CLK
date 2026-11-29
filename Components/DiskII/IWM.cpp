@@ -257,7 +257,7 @@ void IWM::run_for(const Cycles cycles) {
 			// here implements the 'after' part of that contract.
 			const auto error_margin = Cycles(bit_length_.get() >> 1);
 
-			if(drives_[active_drive_].is_rotating) {
+			if(drives_[active_drive_].needs_clocking) {
 				while(integer_cycles--) {
 					drives_[active_drive_].drive->run_for(Cycles(1));
 					++cycles_since_shift_;
@@ -329,7 +329,7 @@ void IWM::run_for(const Cycles cycles) {
 			[[fallthrough]];
 
 		default:
-			if(drives_[active_drive_].is_rotating) drives_[active_drive_].drive->run_for(cycles);
+			if(drives_[active_drive_].needs_clocking) drives_[active_drive_].drive->run_for(cycles);
 		break;
 	}
 }
@@ -455,12 +455,12 @@ void IWM::set_drive(const int slot, IWMDrive *const drive) {
 	if(drive) {
 		drive->set_enabled(drives_[slot].enabled);
 		drive->set_clocking_hint_observer(this);
-		drives_[slot].is_rotating = drive->get_motor_on();
+		drives_[slot].needs_clocking = drive->preferred_clocking() != ClockingHint::Preference::None;
 		if(slot == active_drive_) {
 			drive->set_event_delegate(this);
 		}
 	} else {
-		drives_[slot].is_rotating = false;
+		drives_[slot].needs_clocking = false;
 	}
 }
 
@@ -472,12 +472,12 @@ void IWM::set_component_prefers_clocking(
 	ClockingHint::Source *const component,
 	const ClockingHint::Preference clocking
 ) {
-	const bool is_rotating = clocking != ClockingHint::Preference::None;
+	const bool needs_clocking = clocking != ClockingHint::Preference::None;
 
 	if(drives_[0].drive && component == static_cast<ClockingHint::Source *>(drives_[0].drive)) {
-		drives_[0].is_rotating = is_rotating;
+		drives_[0].needs_clocking = needs_clocking;
 	} else if(drives_[1].drive && component == static_cast<ClockingHint::Source *>(drives_[1].drive)) {
-		drives_[1].is_rotating = is_rotating;
+		drives_[1].needs_clocking = needs_clocking;
 	}
 }
 
