@@ -136,9 +136,9 @@ void GLU::set_data(const uint8_t data) {
 }
 
 void GLU::set_register(const uint16_t address, const uint8_t value) {
-	const auto oscillator_id = address_ & 0b0001'1111;
+	const auto oscillator_id = address & 0b0001'1111;
 	auto &oscillator = oscillators_[size_t(oscillator_id)];
-	switch(address_ & 0b1110'0000) {
+	switch(address & 0b1110'0000) {
 		case 0x00:	load_low(oscillator.velocity, value);		break;
 		case 0x20:	load_high(oscillator.velocity, value);		break;
 		case 0x40:	oscillator.volume = value;					break;
@@ -398,12 +398,12 @@ void GLU::try_claim_interrupt(const int id) {
 
 // MARK: - Interface boilerplate.
 
-void GLU::set_control(const uint8_t control)	{	control_ = control & ~GLUControl::DOCBusy;	}
-uint8_t GLU::control() const					{	return control_;							}
-void GLU::set_address_low(const uint8_t low)	{	load_low(address_, low);					}
-uint8_t GLU::address_low() const				{	return address_ & 0xff;						}
-void GLU::set_address_high(const uint8_t high)	{	load_high(address_, high);					}
-uint8_t GLU::address_high() const				{	return address_ >> 8;						}
+void GLU::set_control(const uint8_t control)	{	control_ = control & ~GLUControl::DOCBusy;						}
+uint8_t GLU::control() const					{	return control_ | GLUControl::Volume | GLUControl::Reserved;	}
+void GLU::set_address_low(const uint8_t low)	{	load_low(address_, low);										}
+uint8_t GLU::address_low() const				{	return address_ & 0xff;											}
+void GLU::set_address_high(const uint8_t high)	{	load_high(address_, high);										}
+uint8_t GLU::address_high() const				{	return address_ >> 8;											}
 
 // MARK: - Update logic.
 
