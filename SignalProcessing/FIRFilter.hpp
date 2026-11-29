@@ -20,6 +20,7 @@
 #include <cassert>
 #include <cmath>
 #include <concepts>
+#include <cstdint>
 #include <iterator>
 #include <numeric>
 #include <vector>
