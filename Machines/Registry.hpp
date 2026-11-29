@@ -96,7 +96,6 @@ template <>
 struct Details<Analyser::Machine::AppleIIgs> {
 	static constexpr auto name = Analyser::Machine::AppleIIgs;
 	static constexpr bool requires_media = false;
-	static constexpr bool is_incomplete = true;
 
 	using Machine = Apple::IIgs::Machine;
 	using Target = Analyser::Static::AppleIIgs::Target;

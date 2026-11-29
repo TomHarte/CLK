@@ -201,14 +201,14 @@ class MachinePicker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSPat
 	func establishStoredOptions() {
 		let standardUserDefaults = UserDefaults.standard
 
-		#if !DEBUG
+//		#if !DEBUG
 		// Remove options that are not yet fully working, except in debug builds.
-		for hidden in ["appleiigs"] {
-			let tabIndex = machineSelector.indexOfTabViewItem(withIdentifier: hidden)
-			machineSelector.removeTabViewItem(machineSelector.tabViewItem(at: tabIndex))
-		}
-		machineNameTable.reloadData()
-		#endif
+//		for hidden in ["appleiigs"] {
+//			let tabIndex = machineSelector.indexOfTabViewItem(withIdentifier: hidden)
+//			machineSelector.removeTabViewItem(machineSelector.tabViewItem(at: tabIndex))
+//		}
+//		machineNameTable.reloadData()
+//		#endif
 
 		// Machine type
 		if let machineIdentifier = standardUserDefaults.string(forKey: "new.machine") {
