@@ -14,6 +14,11 @@
 
 namespace Analyser::Static::AppleII {
 
+ReflectableEnum(SCSIController,
+	None,
+	AppleSCSI
+);
+
 struct Target: public Analyser::Static::Target, public Reflection::StructImpl<Target> {
 	ReflectableEnum(Model,
 		II,
@@ -25,10 +30,6 @@ struct Target: public Analyser::Static::Target, public Reflection::StructImpl<Ta
 		None,
 		SixteenSector,
 		ThirteenSector
-	);
-	ReflectableEnum(SCSIController,
-		None,
-		AppleSCSI
 	);
 
 	Model model = Model::IIe;

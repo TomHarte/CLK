@@ -644,7 +644,7 @@ public:
 		}
 
 		// Add a SCSI card if requested.
-		const bool has_scsi_card = target.scsi_controller == Target::SCSIController::AppleSCSI;
+		const bool has_scsi_card = target.scsi_controller == Analyser::Static::AppleII::SCSIController::AppleSCSI;
 		if(has_scsi_card) {
 			request = request && SCSICard::rom_request();
 		}

@@ -48,6 +48,8 @@ constexpr int CLOCK_RATE = 14'318'180;
 constexpr int AUDIO_DIVIDER = 16;		// DOC clock rate is CLOCK_RATE / AUDIO_DIVIDER ~= 895 kHz.
 constexpr int ADB_DIVIDER = 4;			// ADB microcontroller clock rate is CLOCK_RATE / ADB_DIVIDER = 3,579,545 Hz.
 
+constexpr int SCSISlot = 7;				// Install the SCSI card in slot 7, for top priority when booting.
+
 // This is the first result that came up when searching for valid Apple IIgs BRAM states;
 // I'm unclear on its provenance.
 constexpr uint8_t default_bram[] = {
@@ -688,7 +690,7 @@ public:
 						if(permitted_card_mask_ & (1 << card_number)) {
 							// TODO: Access an actual card.
 							if(is_read) {
-								Logger::info().append("Attempted card read: %04x", address_suffix);
+								Logger::info().append("Attempted card read: %04x; card %d", address_suffix, card_number);
 								*value = 0xff;
 							}
 						} else {
@@ -1131,6 +1133,8 @@ private:
 		const auto options = dynamic_cast<Options *>(str.get());
 		set_should_fast_load(options->quick_load);
 	}
+
+	// MARK: - Cards.
 };
 
 }

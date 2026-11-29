@@ -12,7 +12,11 @@
 #include "Reflection/Enum.hpp"
 #include "Reflection/Struct.hpp"
 
+#include "Analyser/Static/AppleII/Target.hpp"
+
 namespace Analyser::Static::AppleIIgs {
+
+using SCSIController = Analyser::Static::AppleII::SCSIController;
 
 struct Target: public Analyser::Static::Target, public Reflection::StructImpl<Target> {
 	ReflectableEnum(Model,
@@ -28,6 +32,7 @@ struct Target: public Analyser::Static::Target, public Reflection::StructImpl<Ta
 
 	Model model = Model::ROM03;
 	MemoryModel memory_model = MemoryModel::EightMB;
+	SCSIController scsi_controller = SCSIController::None;
 
 	Target() : Analyser::Static::Target(Machine::AppleIIgs) {}
 
@@ -36,8 +41,11 @@ private:
 	void declare_fields() {
 		DeclareField(model);
 		DeclareField(memory_model);
+		DeclareField(scsi_controller);
+
 		AnnounceEnum(Model);
 		AnnounceEnum(MemoryModel);
+		/* SCSIController is declared in its original namespace. */
 	}
 };
 
