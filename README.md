@@ -133,7 +133,7 @@ This emulator attempts cycle-accurate emulation of all supported machines. In so
 		<td width=50%><img alt="MSX 2 Space Manbow" src="READMEImages/MSX2SpaceManbow.png"></td>
 	</tr><tr>
 		<td width=50%><img alt="Amiga James Pond II" src="READMEImages/AmigaJamesPondII.png"></td>
-		<td width=50%><img alt="Atari 2600 Solaris" src="READMEImages/Atari2600Solaris.png"></td>
+		<td width=50%><img alt="Apple IIgs Rastan" src="READMEImages/IIgsRastan.png"></td>
 	</tr><tr>
 		<td width=50%><img alt="Microsoft Flight Simulator" src="READMEImages/PCFlightSimulator.png"></td>
 		<td width=50%><img alt="BBC Micro Elite" src="READMEImages/BBCElite.png"></td>
@@ -148,13 +148,16 @@ This emulator attempts cycle-accurate emulation of all supported machines. In so
 		<td width=50%><img alt="Thomson MO5 Minotaure 3D" src="READMEImages/MO5Minotaure3D.png"></td>
 	</tr><tr>
 		<td width=50%><img alt="Vic-20 Gridrunner" src="READMEImages/Vic20Gridrunner.png"></td>
-		<td width=50%><img alt="ZX Spectrum Chromatrons Attack" src="READMEImages/ZXSpectrumChromatronsAttack.png"></td>
+		<td width=50%><img alt="Atari 2600 Solaris" src="READMEImages/Atari2600Solaris.png"></td>
 	</tr><tr>
 		<td width=50%><img alt="Tandy CoCo Dragonfire" src="READMEImages/CoCoDragonfire.png"></td>
 		<td width=50%><img alt="ZX80 Kong" src="READMEImages/ZX80Kong.png"></td>
 	</tr><tr>
+		<td width=50%><img alt="ZX Spectrum Chromatrons Attack" src="READMEImages/ZXSpectrumChromatronsAttack.png"></td>
 		<td width=50%><img alt="Apple Macintosh MusicWorks" src="READMEImages/MusicWorks.png"></td>
+	</tr><tr>
 		<td width=50%><img alt="RISC OS" src="READMEImages/RISCOS.png"></td>
+		<td width=50%><img alt="Enterprise Logo" src="READMEImages/EnterpriseStartup.png"></td>
 	</tr><tr>
 		<td width=50%><img alt="ZX Spectrum Menu" src="READMEImages/ZXSpectrumMenu.png"></td>
 		<td width=50%><img alt="MS-DOS Prompt" src="READMEImages/MSDOSPrompt.png"></td>
