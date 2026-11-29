@@ -119,7 +119,7 @@ void MainWindow::init() {
 	romRequestBaseText = ui->missingROMsBox->toPlainText();
 
 	// TEMPORARY: remove the Apple IIgs tab; this machine isn't ready yet.
-	ui->machineSelectionTabs->removeTab(ui->machineSelectionTabs->indexOf(ui->appleIIgsTab));
+	// ui->machineSelectionTabs->removeTab(ui->machineSelectionTabs->indexOf(ui->appleIIgsTab));
 
 	createActions();
 	restoreSelections();
