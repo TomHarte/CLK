@@ -543,7 +543,12 @@ private:
 
 std::string home() {
 	const char *const home = getenv("HOME");
-	return home ? home : getpwuid(getuid())->pw_dir;
+	if(home) return home;
+
+	const char *pw_dir = getpwuid(getuid())->pw_dir;
+	if(pw_dir) return pw_dir;
+
+	return "";
 }
 
 }
