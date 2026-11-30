@@ -44,7 +44,7 @@ namespace {
 
 struct MachineRunner {
 	MachineRunner() {
-		frame_lock_.clear();
+		frame_is_incomplete_.test_and_set(std::memory_order::relaxed);
 	}
 
 	~MachineRunner() {
@@ -61,9 +61,10 @@ struct MachineRunner {
 			// SDL doesn't define whether SDL_RemoveTimer will block until any pending calls
 			// have been completed, or will return instantly. So: do an ordered shutdown,
 			// then remove the timer.
-			state_ = State::Stopping;
-			while(state_ == State::Stopping) {
-				frame_lock_.clear();
+			state_.store(State::Stopping, std::memory_order::relaxed);
+			while(state_.load(std::memory_order::relaxed) == State::Stopping) {
+				std::this_thread::yield();
+				frame_is_incomplete_.clear(std::memory_order::relaxed);
 			}
 
 			SDL_RemoveTimer(timer_);
@@ -73,8 +74,8 @@ struct MachineRunner {
 
 	void signal_vsync() {
 		const auto now = Time::nanos_now();
-		const auto previous_vsync_time = vsync_time_.load();
-		vsync_time_.store(now);
+		const auto previous_vsync_time = vsync_time_.load(std::memory_order::relaxed);
+		vsync_time_.store(now, std::memory_order::relaxed);
 
 		// Update estimate of current frame time.
 		frame_time_average_ -= frame_times_[frame_time_pointer_];
@@ -82,14 +83,14 @@ struct MachineRunner {
 		frame_time_average_ += frame_times_[frame_time_pointer_];
 		frame_time_pointer_ = (frame_time_pointer_ + 1) & (frame_times_.size() - 1);
 
-		_frame_period.store((1e9 * 32.0) / double(frame_time_average_));
+		frame_period_.store((1e9 * 32.0) / double(frame_time_average_), std::memory_order::relaxed);
 	}
 
 	void signal_did_draw() {
-		frame_lock_.clear();
+		frame_is_incomplete_.clear(std::memory_order::release);
 	}
 
-	void set_speed_multiplier(double multiplier) {
+	void set_speed_multiplier(const double multiplier) {
 		scan_synchroniser_.set_base_speed_multiplier(multiplier);
 	}
 
@@ -100,7 +101,7 @@ private:
 	SDL_TimerID timer_ = 0;
 	Time::Nanos last_time_ = 0;
 	std::atomic<Time::Nanos> vsync_time_;
-	std::atomic_flag frame_lock_;
+	std::atomic_flag frame_is_incomplete_;
 
 	enum class State {
 		Running,
@@ -118,7 +119,7 @@ private:
 	std::array<Time::Nanos, 32> frame_times_;
 	Time::Nanos frame_time_average_ = 0;
 	size_t frame_time_pointer_ = 0;
-	std::atomic<double> _frame_period;
+	std::atomic<double> frame_period_;
 
 	static constexpr Uint32 timer_period = 4;
 	static Uint32 sdl_callback(Uint32, void *param) {
@@ -128,8 +129,8 @@ private:
 
 	void update() {
 		// If a shutdown is in progress, signal stoppage and do nothing.
-		if(state_ != State::Running) {
-			state_ = State::Stopped;
+		if(state_.load(std::memory_order::relaxed) != State::Running) {
+			state_.store(State::Stopped, std::memory_order::relaxed);
 			return;
 		}
 
@@ -141,7 +142,7 @@ private:
 			last_time_ = time_now - Time::Nanos(500'000'000);
 		}
 
-		const auto vsync_time = vsync_time_.load();
+		const auto vsync_time = vsync_time_.load(std::memory_order::relaxed);
 
 		std::unique_lock lock_guard(*machine_mutex);
 		const auto scan_producer = machine->scan_producer();
@@ -149,7 +150,10 @@ private:
 
 		bool split_and_sync = false;
 		if(last_time_ < vsync_time && time_now >= vsync_time) {
-			split_and_sync = scan_synchroniser_.can_synchronise(scan_producer->get_scan_status(), _frame_period);
+			split_and_sync = scan_synchroniser_.can_synchronise(
+				scan_producer->get_scan_status(),
+				frame_period_.load(std::memory_order::relaxed)
+			);
 		}
 
 		if(split_and_sync) {
@@ -163,7 +167,7 @@ private:
 			// That is, unless and until I can think of a good way of running background
 			// updates via a share group — possibly an extra intermediate buffer is needed?
 			lock_guard.unlock();
-			while(frame_lock_.test_and_set());
+			while(frame_is_incomplete_.test_and_set(std::memory_order::acquire));
 			lock_guard.lock();
 
 			timed_machine->run_for(double(time_now - vsync_time) / 1e9);
