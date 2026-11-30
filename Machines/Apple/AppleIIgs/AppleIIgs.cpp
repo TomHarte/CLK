@@ -1071,7 +1071,7 @@ private:
 		}
 
 		// Serialise that according to the local data rate and parse for sectors.
-		const auto serialisation = Storage::Disk::track_serialisation(*track, AppleGCR::bit_length_35(address.zone));
+		const auto serialisation = Storage::Disk::track_serialisation(*track, AppleGCR::bit_length_35(address));
 		const auto sectors = AppleGCR::sectors_from_segment(serialisation);
 
 		// Search for sector.
