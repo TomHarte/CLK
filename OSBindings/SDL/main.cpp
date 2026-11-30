@@ -35,6 +35,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <pwd.h>
 #include <sys/stat.h>
 
 #include <SDL.h>
@@ -540,6 +541,11 @@ private:
 	std::vector<Uint8> hat_values_;
 };
 
+std::string home() {
+	const char *const home = getenv("HOME");
+	return home ? home : getpwuid(getuid())->pw_dir;
+}
+
 }
 
 int main(int argc, char *argv[]) {
@@ -746,7 +752,7 @@ int main(int argc, char *argv[]) {
 				// If ~ is present, expand it to %HOME%.
 				const size_t tilde_position = path.find("~");
 				if(tilde_position != std::string::npos) {
-					path.replace(tilde_position, 1, getenv("HOME"));
+					path.replace(tilde_position, 1, home());
 				}
 
 				paths.push_back(path);
@@ -1182,7 +1188,7 @@ int main(int argc, char *argv[]) {
 							target_directory.erase(std::remove(target_directory.begin(), target_directory.end(), '\r'), target_directory.end());
 
 							// Fall back on the HOME directory if necessary.
-							if(target_directory.empty()) target_directory = getenv("HOME");
+							if(target_directory.empty()) target_directory = home();
 
 							// Find the first available name of the form ~/clk-screenshot-<number>.bmp.
 							size_t index = 0;

@@ -242,17 +242,17 @@ struct Executor {
 		bool supports_linked_commands = false;
 		bool supports_command_queing = false;
 		bool supports_soft_reset = false;
-		char vendor_identifier[9] = "";
-		char product_identifier[17] = "";
-		char product_revision_level[5] = "";
+		char vendor_identifier[9]{};
+		char product_identifier[17]{};
+		char product_revision_level[5]{};
 
 		Inquiry(const char *vendor, const char *product, const char *revision) {
-			assert(strlen(vendor) <= 8);
-			assert(strlen(product) <= 16);
-			assert(strlen(revision) <= 4);
-			strcpy(vendor_identifier, vendor);
-			strcpy(product_identifier, product);
-			strcpy(product_revision_level, revision);
+			assert(strlen(vendor) <= sizeof(vendor_identifier) - 1);
+			assert(strlen(product) <= sizeof(product_identifier) - 1);
+			assert(strlen(revision) <= sizeof(product_revision_level) - 1);
+			strncpy(vendor_identifier, vendor, sizeof(vendor_identifier) - 1);
+			strncpy(product_identifier, product, sizeof(product_identifier) - 1);
+			strncpy(product_revision_level, revision, sizeof(product_revision_level) - 1);
 		}
 		Inquiry() = default;
 	};
