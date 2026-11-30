@@ -44,7 +44,7 @@ namespace {
 
 struct MachineRunner {
 	MachineRunner() {
-		frame_lock_.clear();
+		frame_is_incomplete_.test_and_set(std::memory_order::relaxed);
 	}
 
 	~MachineRunner() {
@@ -61,9 +61,10 @@ struct MachineRunner {
 			// SDL doesn't define whether SDL_RemoveTimer will block until any pending calls
 			// have been completed, or will return instantly. So: do an ordered shutdown,
 			// then remove the timer.
-			state_ = State::Stopping;
-			while(state_ == State::Stopping) {
-				frame_lock_.clear();
+			state_.store(State::Stopping, std::memory_order::relaxed);
+			while(state_.load(std::memory_order::relaxed) == State::Stopping) {
+				std::this_thread::yield();
+				frame_is_incomplete_.clear(std::memory_order::relaxed);
 			}
 
 			SDL_RemoveTimer(timer_);
@@ -73,8 +74,8 @@ struct MachineRunner {
 
 	void signal_vsync() {
 		const auto now = Time::nanos_now();
-		const auto previous_vsync_time = vsync_time_.load();
-		vsync_time_.store(now);
+		const auto previous_vsync_time = vsync_time_.load(std::memory_order::relaxed);
+		vsync_time_.store(now, std::memory_order::relaxed);
 
 		// Update estimate of current frame time.
 		frame_time_average_ -= frame_times_[frame_time_pointer_];
@@ -82,14 +83,14 @@ struct MachineRunner {
 		frame_time_average_ += frame_times_[frame_time_pointer_];
 		frame_time_pointer_ = (frame_time_pointer_ + 1) & (frame_times_.size() - 1);
 
-		_frame_period.store((1e9 * 32.0) / double(frame_time_average_));
+		frame_period_.store((1e9 * 32.0) / double(frame_time_average_), std::memory_order::relaxed);
 	}
 
 	void signal_did_draw() {
-		frame_lock_.clear();
+		frame_is_incomplete_.clear(std::memory_order::release);
 	}
 
-	void set_speed_multiplier(double multiplier) {
+	void set_speed_multiplier(const double multiplier) {
 		scan_synchroniser_.set_base_speed_multiplier(multiplier);
 	}
 
@@ -100,7 +101,7 @@ private:
 	SDL_TimerID timer_ = 0;
 	Time::Nanos last_time_ = 0;
 	std::atomic<Time::Nanos> vsync_time_;
-	std::atomic_flag frame_lock_;
+	std::atomic_flag frame_is_incomplete_;
 
 	enum class State {
 		Running,
@@ -118,7 +119,7 @@ private:
 	std::array<Time::Nanos, 32> frame_times_;
 	Time::Nanos frame_time_average_ = 0;
 	size_t frame_time_pointer_ = 0;
-	std::atomic<double> _frame_period;
+	std::atomic<double> frame_period_;
 
 	static constexpr Uint32 timer_period = 4;
 	static Uint32 sdl_callback(Uint32, void *param) {
@@ -128,8 +129,8 @@ private:
 
 	void update() {
 		// If a shutdown is in progress, signal stoppage and do nothing.
-		if(state_ != State::Running) {
-			state_ = State::Stopped;
+		if(state_.load(std::memory_order::relaxed) != State::Running) {
+			state_.store(State::Stopped, std::memory_order::relaxed);
 			return;
 		}
 
@@ -141,7 +142,7 @@ private:
 			last_time_ = time_now - Time::Nanos(500'000'000);
 		}
 
-		const auto vsync_time = vsync_time_.load();
+		const auto vsync_time = vsync_time_.load(std::memory_order::relaxed);
 
 		std::unique_lock lock_guard(*machine_mutex);
 		const auto scan_producer = machine->scan_producer();
@@ -149,7 +150,10 @@ private:
 
 		bool split_and_sync = false;
 		if(last_time_ < vsync_time && time_now >= vsync_time) {
-			split_and_sync = scan_synchroniser_.can_synchronise(scan_producer->get_scan_status(), _frame_period);
+			split_and_sync = scan_synchroniser_.can_synchronise(
+				scan_producer->get_scan_status(),
+				frame_period_.load(std::memory_order::relaxed)
+			);
 		}
 
 		if(split_and_sync) {
@@ -163,7 +167,7 @@ private:
 			// That is, unless and until I can think of a good way of running background
 			// updates via a share group — possibly an extra intermediate buffer is needed?
 			lock_guard.unlock();
-			while(frame_lock_.test_and_set());
+			while(frame_is_incomplete_.test_and_set(std::memory_order::acquire));
 			lock_guard.lock();
 
 			timed_machine->run_for(double(time_now - vsync_time) / 1e9);
@@ -219,7 +223,7 @@ struct SpeakerDelegate: public Outputs::Speaker::Speaker::Delegate {
 class ActivityObserver: public Activity::Observer {
 public:
 	ActivityObserver(
-		Outputs::Display::OpenGL::API api,
+		const Outputs::Display::OpenGL::API api,
 		Activity::Source *const source,
 		const float aspect_ratio
 	) : api_(api) {
@@ -296,7 +300,7 @@ private:
 		drives_.push_back(std::string(name));
 	}
 
-	void set_led_status(const std::string_view name, bool lit) final {
+	void set_led_status(const std::string_view name, const bool lit) final {
 		std::lock_guard lock_guard(mutex);
 		if(lit) lit_leds_.insert(std::string(name));
 		else lit_leds_.erase(std::string(name));
@@ -313,7 +317,7 @@ private:
 	std::mutex mutex;
 };
 
-bool KeyboardKeyForSDLScancode(SDL_Scancode scancode, Inputs::Keyboard::Key &key) {
+bool KeyboardKeyForSDLScancode(const SDL_Scancode scancode, Inputs::Keyboard::Key &key) {
 #define BIND(x, y) case SDL_SCANCODE_##x: key = Inputs::Keyboard::Key::y; break;
 	switch(scancode) {
 		default: return false;
@@ -375,13 +379,18 @@ bool KeyboardKeyForSDLScancode(SDL_Scancode scancode, Inputs::Keyboard::Key &key
 
 struct ParsedArguments {
 	std::vector<std::string> file_names;
-	std::map<std::string, std::string> selections;	// The empty string will be inserted for arguments without an = suffix.
+	std::map<std::string, std::string> selections;	// The empty string is inserted for arguments without an = suffix.
 
-	void apply(Reflection::Struct *reflectable) const {
+	void apply(Reflection::Struct *const reflectable) const {
 		for(const auto &argument: selections) {
 			// Replace any dashes with underscores in the argument name.
 			std::string property;
-			std::transform(argument.first.begin(), argument.first.end(), std::back_inserter(property), [](char c) { return c == '-' ? '_' : c; });
+			std::transform(
+				argument.first.begin(),
+				argument.first.end(),
+				std::back_inserter(property),
+				[](const char c) { return c == '-' ? '_' : c; }
+			);
 
 			if(argument.second.empty()) {
 				Reflection::set<bool>(*reflectable, property, true);
@@ -393,11 +402,11 @@ struct ParsedArguments {
 };
 
 /*! Parses an argc/argv pair to discern program arguments. */
-ParsedArguments parse_arguments(int argc, char *argv[]) {
+ParsedArguments parse_arguments(const int argc, const char *const argv[]) {
 	ParsedArguments arguments;
 
 	for(int index = 1; index < argc; ++index) {
-		char *arg = argv[index];
+		const char *arg = argv[index];
 
 		// Accepted format is:
 		//
@@ -454,7 +463,7 @@ std::string final_path_component(const std::string &path) {
 /*!
 	Executes @c command and returns its STDOUT.
 */
-std::string system_get(const char *command) {
+std::string system_get(const char *const command) {
 	struct pcloser {
 		void operator()(FILE *file) {
 			pclose(file);
@@ -477,14 +486,15 @@ std::string system_get(const char *command) {
 */
 class DynamicWindowTitler {
 public:
-	DynamicWindowTitler(SDL_Window *window) : window_(window), file_name_(SDL_GetWindowTitle(window)) {}
+	DynamicWindowTitler(SDL_Window *const window) :
+		window_(window), file_name_(SDL_GetWindowTitle(window)) {}
 
 	std::string window_title() {
 		if(!mouse_is_captured_) return file_name_;
 		return file_name_ + " (press control+escape to release mouse)";
 	}
 
-	void set_mouse_is_captured(bool is_captured) {
+	void set_mouse_is_captured(const bool is_captured) {
 		mouse_is_captured_ = is_captured;
 		update_window_title();
 	}
@@ -509,7 +519,7 @@ private:
 */
 class SDLJoystick {
 public:
-	SDLJoystick(SDL_Joystick *joystick) : joystick_(joystick) {
+	SDLJoystick(SDL_Joystick *const joystick) : joystick_(joystick) {
 		hat_values_.resize(SDL_JoystickNumHats(joystick));
 	}
 
@@ -523,7 +533,7 @@ public:
 	}
 
 	/// @returns A reference to the storage for the previous state of hat @c c.
-	Uint8 &last_hat_value(int c) {
+	Uint8 &last_hat_value(const int c) {
 		return hat_values_[c];
 	}
 
@@ -553,7 +563,7 @@ std::string home() {
 
 }
 
-int main(int argc, char *argv[]) {
+int main(const int argc, const char *const argv[]) {
 	// Attempt to parse arguments.
 	const ParsedArguments arguments = parse_arguments(argc, argv);
 
@@ -610,8 +620,10 @@ int main(int argc, char *argv[]) {
 			const auto target = targets.find(machine);
 			const auto options = runtime_options.find(machine);
 
-			const auto target_reflectable = dynamic_cast<Reflection::Struct *>(target != targets.end() ? target->second.get() : nullptr);
-			const auto options_reflectable = dynamic_cast<Reflection::Struct *>(options != runtime_options.end() ? options->second.get() : nullptr);
+			const auto target_reflectable =
+				dynamic_cast<Reflection::Struct *>(target != targets.end() ? target->second.get() : nullptr);
+			const auto options_reflectable =
+				dynamic_cast<Reflection::Struct *>(options != runtime_options.end() ? options->second.get() : nullptr);
 
 			// Don't print a section for this machine if it has no construction and no runtime options objects.
 			if(!target_reflectable && !options_reflectable) continue;
@@ -634,7 +646,12 @@ int main(int argc, char *argv[]) {
 			for(const auto &option: all_options) {
 				// Replace any underscores with hyphens, better to conform to command-line norms.
 				std::string mapped_option;
-				std::transform(option.begin(), option.end(), std::back_inserter(mapped_option), [](char c) { return c == '_' ? '-' : c; });
+				std::transform(
+					option.begin(),
+					option.end(),
+					std::back_inserter(mapped_option),
+					[](const char c) { return c == '_' ? '-' : c; }
+				);
 				std::cout << '\t' << "--" << mapped_option;
 
 				auto source = target_reflectable;
@@ -682,7 +699,10 @@ int main(int argc, char *argv[]) {
 			if(std::equal(
 				short_name->begin(), short_name->end(),
 				new_argument->second.begin(), new_argument->second.end(),
-				[](char a, char b) { return tolower(b) == tolower(a); })) {
+				[](const char a, const char b) {
+					return tolower(b) == tolower(a);
+				}
+			)) {
 				break;
 			}
 			++short_name;
@@ -691,7 +711,8 @@ int main(int argc, char *argv[]) {
 		// If a match was found, use the corresponding long name to look up a suitable
 		// Analyser::Statuc::Target and move that to the targets list.
 		if(short_name != short_names.end()) {
-			long_machine_name = Machine::AllMachines(Machine::Type::DoesntRequireMedia, true)[short_name - short_names.begin()];
+			long_machine_name =
+				Machine::AllMachines(Machine::Type::DoesntRequireMedia, true)[short_name - short_names.begin()];
 			auto targets_by_machine = Machine::TargetsByMachineName(false);
 			std::unique_ptr<Analyser::Static::Target> tgt = std::move(targets_by_machine[long_machine_name]);
 			targets.push_back(std::move(tgt));
@@ -823,7 +844,8 @@ int main(int argc, char *argv[]) {
 		switch(error) {
 			default: break;
 			case ::Machine::Error::MissingROM: {
-				std::cerr << "Could not find system ROMs; please install to /usr/local/share/CLK/ or /usr/share/CLK/, or provide a --rompath, e.g. --rompath=~/ROMs." << std::endl;
+				std::cerr << "Could not find system ROMs; please install to /usr/local/share/CLK/ or /usr/share/CLK/, ";
+				std::cerr << "or provide a --rompath, e.g. --rompath=~/ROMs." << std::endl;
 				std::cerr << "Needed but didn't find";
 
 				using DescriptionFlag = ROM::Description::DescriptionFlag;
@@ -880,7 +902,8 @@ int main(int argc, char *argv[]) {
 			if(size_t(end - volume_string) != strlen(volume_string)) {
 				std::cerr << "Unable to parse volume: " << volume_string << std::endl;
 			} else if(volume < 0.0 || volume > 1.0) {
-				std::cerr << "Cannot run with volume " << volume_string << "; volumes must be between 0.0 and 1.0." << std::endl;
+				std::cerr << "Cannot run with volume " << volume_string;
+				std::cerr << "; volumes must be between 0.0 and 1.0." << std::endl;
 			} else {
 				const auto audio_producer = machine->audio_producer();
 				if(audio_producer) {
@@ -1008,7 +1031,7 @@ int main(int argc, char *argv[]) {
 				SDL_AudioSpec obtained_audio_spec;
 
 				SDL_zero(desired_audio_spec);
-				desired_audio_spec.freq = 48000;	// TODO: how can I get SDL to reveal the output rate of this machine?
+				desired_audio_spec.freq = 48000;	// TODO: can I get SDL to reveal the output rate of this machine?
 				desired_audio_spec.format = AUDIO_S16;
 				desired_audio_spec.channels = 1 + int(speaker->get_is_stereo());
 				desired_audio_spec.samples = Uint16(SpeakerDelegate::buffered_samples);
@@ -1116,7 +1139,9 @@ int main(int argc, char *argv[]) {
 							glGetIntegerv(GL_FRAMEBUFFER_BINDING, &target_framebuffer);
 							scan_target.set_target_framebuffer(target_framebuffer);
 							SDL_GetWindowSize(window, &window_width, &window_height);
-							if(activity_observer) activity_observer->set_aspect_ratio(float(window_width) / float(window_height));
+							if(activity_observer) {
+								activity_observer->set_aspect_ratio(float(window_width) / float(window_height));
+							}
 						} break;
 
 						default: break;
@@ -1137,7 +1162,9 @@ int main(int argc, char *argv[]) {
 					if(targets.empty()) break;
 
 					::Machine::Error error;
-					std::unique_ptr<::Machine::DynamicMachine> new_machine(::Machine::MachineForTargets(targets, rom_fetcher, error));
+					std::unique_ptr<::Machine::DynamicMachine> new_machine(
+						::Machine::MachineForTargets(targets, rom_fetcher, error)
+					);
 					if(error != Machine::Error::None) break;
 
 					machine = std::move(new_machine);
@@ -1181,7 +1208,10 @@ int main(int argc, char *argv[]) {
 						}
 
 						// Capture ctrl+shift+d as a take-a-screenshot command.
-						if(event.key.keysym.sym == SDLK_d && (SDL_GetModState()&KMOD_CTRL) && (SDL_GetModState()&KMOD_SHIFT)) {
+						if(
+							event.key.keysym.sym == SDLK_d &&
+							(SDL_GetModState()&KMOD_CTRL) && (SDL_GetModState()&KMOD_SHIFT)
+						) {
 							// Grab the screen buffer.
 							Outputs::Display::OpenGL::Screenshot screenshot(4, 3);
 
@@ -1189,8 +1219,14 @@ int main(int argc, char *argv[]) {
 							std::string target_directory = system_get("xdg-user-dir PICTURES");
 
 							// Make sure there are no newlines.
-							target_directory.erase(std::remove(target_directory.begin(), target_directory.end(), '\n'), target_directory.end());
-							target_directory.erase(std::remove(target_directory.begin(), target_directory.end(), '\r'), target_directory.end());
+							target_directory.erase(
+								std::remove(target_directory.begin(), target_directory.end(), '\n'),
+								target_directory.end()
+							);
+							target_directory.erase(
+								std::remove(target_directory.begin(), target_directory.end(), '\r'),
+								target_directory.end()
+							);
 
 							// Fall back on the HOME directory if necessary.
 							if(target_directory.empty()) target_directory = home();
@@ -1225,9 +1261,9 @@ int main(int argc, char *argv[]) {
 						}
 					}
 
-					// Syphon off alt+enter (toggle full-screen) upon key up only; this was previously a key down action,
-					// but the SDL_KEYDOWN announcement was found to be reposted after changing graphics mode on some
-					// systems, causing a loop of changes, so key up is safer.
+					// Syphon off alt+enter (toggle full-screen) upon key up only; this was previously a key down
+					// action, but the SDL_KEYDOWN announcement was found to be reposted after changing graphics mode on
+					// some systems, causing a loop of changes, so key up is safer.
 					if(event.type == SDL_KEYUP && event.key.keysym.sym == SDLK_RETURN && (SDL_GetModState()&KMOD_ALT)) {
 						fullscreen_mode ^= SDL_WINDOW_FULLSCREEN_DESKTOP;
 						SDL_SetWindowFullscreen(window, fullscreen_mode);
@@ -1304,7 +1340,9 @@ int main(int argc, char *argv[]) {
 						keypress->timestamp >= next_keypress->timestamp - 5 &&
 						keypress->is_down && next_keypress->is_down &&
 						!keypress->input.size() != !next_keypress->input.size() &&
-						(keypress->scancode != SDL_SCANCODE_UNKNOWN) != (next_keypress->scancode != SDL_SCANCODE_UNKNOWN)) {
+							(keypress->scancode != SDL_SCANCODE_UNKNOWN) !=
+							(next_keypress->scancode != SDL_SCANCODE_UNKNOWN)
+					) {
 
 						KeyPress combined_keypress;
 
@@ -1338,14 +1376,26 @@ int main(int argc, char *argv[]) {
 					// is sufficiently untested on SDL, and somewhat too reliant on empirical timestamp behaviour,
 					// for it to be trustworthy enough otherwise to expose.
 					if(logical_keyboard) {
-						if(keyboard_machine->apply_key(key, keypress.input.size() ? keypress.input[0] : 0, keypress.is_down, keypress.repeat, logical_keyboard)) {
+						if(keyboard_machine->apply_key(
+							key,
+							keypress.input.size() ? keypress.input[0] : 0,
+							keypress.is_down,
+							keypress.repeat,
+							logical_keyboard)
+						) {
 							continue;
 						}
 					} else {
-						// This is a slightly terrible way of obtaining a symbol for the key, e.g. for letters it will always return
-						// the capital letter version, at least empirically. But it'll have to do for now.
+						// This is a slightly terrible way of obtaining a symbol for the key, e.g. for letters
+						// it will always return the capital letter version, at least empirically.
+						// But it'll have to do for now.
 						const char *key_name = SDL_GetKeyName(keypress.keycode);
-						if(keyboard_machine->keyboard().set_key_pressed(key, (strlen(key_name) == 1) ? key_name[0] : 0, keypress.is_down, keypress.repeat)) {
+						if(keyboard_machine->keyboard().set_key_pressed(
+							key,
+							(strlen(key_name) == 1) ? key_name[0] : 0,
+							keypress.is_down,
+							keypress.repeat)
+						) {
 							continue;
 						}
 					}
@@ -1357,16 +1407,19 @@ int main(int argc, char *argv[]) {
 				auto &joysticks = joystick_machine->get_joysticks();
 				if(!joysticks.empty()) {
 					const bool is_pressed = keypress.is_down;
+					auto &joystick = joysticks[0];
+
+					using Input = Inputs::Joystick::Input;
 					switch(keypress.scancode) {
-						case SDL_SCANCODE_LEFT:		joysticks[0]->set_input(Inputs::Joystick::Input::Left, is_pressed);		break;
-						case SDL_SCANCODE_RIGHT:	joysticks[0]->set_input(Inputs::Joystick::Input::Right, is_pressed);	break;
-						case SDL_SCANCODE_UP:		joysticks[0]->set_input(Inputs::Joystick::Input::Up, is_pressed);		break;
-						case SDL_SCANCODE_DOWN:		joysticks[0]->set_input(Inputs::Joystick::Input::Down, is_pressed);		break;
-						case SDL_SCANCODE_SPACE:	joysticks[0]->set_input(Inputs::Joystick::Input::Fire, is_pressed);		break;
-						case SDL_SCANCODE_A:		joysticks[0]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Fire, 0), is_pressed);	break;
-						case SDL_SCANCODE_S:		joysticks[0]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Fire, 1), is_pressed);	break;
-						case SDL_SCANCODE_D:		joysticks[0]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Fire, 2), is_pressed);	break;
-						case SDL_SCANCODE_F:		joysticks[0]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Fire, 3), is_pressed);	break;
+						case SDL_SCANCODE_LEFT:		joystick->set_input(Input::Left, is_pressed);			break;
+						case SDL_SCANCODE_RIGHT:	joystick->set_input(Input::Right, is_pressed);			break;
+						case SDL_SCANCODE_UP:		joystick->set_input(Input::Up, is_pressed);				break;
+						case SDL_SCANCODE_DOWN:		joystick->set_input(Input::Down, is_pressed);			break;
+						case SDL_SCANCODE_SPACE:	joystick->set_input(Input::Fire, is_pressed);			break;
+						case SDL_SCANCODE_A:		joystick->set_input(Input(Input::Fire, 0), is_pressed);	break;
+						case SDL_SCANCODE_S:		joystick->set_input(Input(Input::Fire, 1), is_pressed);	break;
+						case SDL_SCANCODE_D:		joystick->set_input(Input(Input::Fire, 2), is_pressed);	break;
+						case SDL_SCANCODE_F:		joystick->set_input(Input(Input::Fire, 3), is_pressed);	break;
 						default: {
 							if(keypress.input.size()) {
 								joysticks[0]->set_input(Inputs::Joystick::Input(keypress.input[0]), is_pressed);
@@ -1390,8 +1443,9 @@ int main(int argc, char *argv[]) {
 				if(!joysticks[c].hat_values()) {
 					const float x_axis = float(SDL_JoystickGetAxis(joysticks[c].get(), 0) + 32768) / 65535.0f;
 					const float y_axis = float(SDL_JoystickGetAxis(joysticks[c].get(), 1) + 32768) / 65535.0f;
-					machine_joysticks[target]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Type::Horizontal), x_axis);
-					machine_joysticks[target]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Type::Vertical), y_axis);
+					using Input = Inputs::Joystick::Input;
+					machine_joysticks[target]->set_input(Input(Input::Type::Horizontal), x_axis);
+					machine_joysticks[target]->set_input(Input(Input::Type::Vertical), y_axis);
 				}
 
 				// Forward hats as directions; hats always override analogue inputs.
@@ -1401,17 +1455,19 @@ int main(int argc, char *argv[]) {
 					const Uint8 changes = hat_value ^ joysticks[c].last_hat_value(hat);
 					joysticks[c].last_hat_value(hat) = hat_value;
 
+					using Input = Inputs::Joystick::Input;
+					auto &joystick = machine_joysticks[target];
 					if(changes & SDL_HAT_UP) {
-						machine_joysticks[target]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Type::Up), !!(hat_value & SDL_HAT_UP));
+						joystick->set_input(Input(Input::Type::Up), bool(hat_value & SDL_HAT_UP));
 					}
 					if(changes & SDL_HAT_DOWN) {
-						machine_joysticks[target]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Type::Down), !!(hat_value & SDL_HAT_DOWN));
+						joystick->set_input(Input(Input::Type::Down), bool(hat_value & SDL_HAT_DOWN));
 					}
 					if(changes & SDL_HAT_LEFT) {
-						machine_joysticks[target]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Type::Left), !!(hat_value & SDL_HAT_LEFT));
+						joystick->set_input(Input(Input::Type::Left), bool(hat_value & SDL_HAT_LEFT));
 					}
 					if(changes & SDL_HAT_RIGHT) {
-						machine_joysticks[target]->set_input(Inputs::Joystick::Input(Inputs::Joystick::Input::Type::Right), !!(hat_value & SDL_HAT_RIGHT));
+						joystick->set_input(Input(Input::Type::Right), bool(hat_value & SDL_HAT_RIGHT));
 					}
 				}
 
