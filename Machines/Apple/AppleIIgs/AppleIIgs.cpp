@@ -1020,7 +1020,8 @@ private:
 		//
 
 		const auto block = read24(0x48);
-		const int drive_number = read(0xE10F28) & 1;
+		const int drive_number = read(0xe10f28) & 1;
+		const bool is_double_sided = read(uint32_t(0xe10f24 + drive_number)) & 0x80;
 
 		// Only ROM03 actually masks out the top bit.
 		const uint8_t tags_mask = model_ == Analyser::Static::AppleIIgs::Target::Model::ROM03 ? 0x80 : 0xff;
@@ -1030,7 +1031,7 @@ private:
 
 		// Calculate on-disk track, sector and side.
 		using namespace Storage::Encodings;
-		const auto address = AppleGCR::address_from_block_35(int(block));
+		const auto address = AppleGCR::address_from_block_35(int(block), is_double_sided);
 		iwm_.flush();
 		auto *iwm = iwm_.get();
 
@@ -1070,7 +1071,7 @@ private:
 		}
 
 		// Serialise that according to the local data rate and parse for sectors.
-		const auto serialisation = Storage::Disk::track_serialisation(*track, AppleGCR::bit_length_35(address.zone));
+		const auto serialisation = Storage::Disk::track_serialisation(*track, AppleGCR::bit_length_35(address));
 		const auto sectors = AppleGCR::sectors_from_segment(serialisation);
 
 		// Search for sector.

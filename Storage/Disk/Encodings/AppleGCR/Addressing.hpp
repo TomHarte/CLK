@@ -19,7 +19,7 @@ struct Address {
 	int zone;
 };
 
-Address address_from_block_35(int);
-Storage::Time bit_length_35(int zone);
+Address address_from_block_35(int, bool is_double_sided);
+Storage::Time bit_length_35(const Address &);
 
 }

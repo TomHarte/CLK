@@ -251,7 +251,7 @@ std::map<std::size_t, Sector> Storage::Encodings::AppleGCR::sectors_from_segment
 
 	uint_fast8_t shift_register = 0;
 
-	const std::size_t scanning_sentinel = std::numeric_limits<std::size_t>::max();
+	static constexpr std::size_t scanning_sentinel = std::numeric_limits<std::size_t>::max();
 	std::unique_ptr<Sector> new_sector;
 	std::size_t sector_location = 0;
 	std::size_t pointer = scanning_sentinel;
