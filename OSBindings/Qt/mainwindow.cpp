@@ -76,6 +76,7 @@ void MainWindow::deleteMachine() {
 	}
 
 	// Release the machine.
+	std::lock_guard lock_guard(machineMutex);
 	machine.reset();
 
 	// Remove any machine-specific options.
