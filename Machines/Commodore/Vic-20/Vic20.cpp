@@ -35,7 +35,6 @@
 
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <concepts>
 #include <cstdint>
 #include <optional>
@@ -524,12 +523,12 @@ public:
 			value = result;
 
 			// Consider applying the fast tape hack.
-			if(use_fast_tape_hack_.load(std::memory_order::relaxed) && operation == CPU::MOS6502Mk2::BusOperation::ReadOpcode) {
+			if(use_fast_tape_hack_ && operation == CPU::MOS6502Mk2::BusOperation::ReadOpcode) {
 				if(address == 0xf7b2) {
 					// Address 0xf7b2 contains a JSR to 0xf8c0 ('RDTPBLKS') that will fill the tape buffer with the
 					// next header. Skip that via a three-byte NOP and fill in the next header programmatically.
 					Storage::Tape::Commodore::Parser parser(TargetPlatform::Vic20);
-					std::unique_ptr<Storage::Tape::Commodore::Header> header = parser.get_next_header(*tape_->serialiser());
+					auto header = parser.get_next_header(*tape_->serialiser());
 
 					const auto tape_position = tape_->serialiser()->offset();
 					if(header) {
@@ -556,7 +555,7 @@ public:
 					if(registers.x == 0xe) {
 						Storage::Tape::Commodore::Parser parser(TargetPlatform::Vic20);
 						const auto tape_position = tape_->serialiser()->offset();
-						const std::unique_ptr<Storage::Tape::Commodore::Data> data = parser.get_next_data(*tape_->serialiser());
+						const auto data = parser.get_next_data(*tape_->serialiser());
 						if(data) {
 							uint16_t start_address, end_address;
 							start_address = uint16_t(ram_[0xc1] | (ram_[0xc2] << 8));
@@ -789,15 +788,12 @@ private:
 
 	// Tape
 	std::shared_ptr<Storage::Tape::BinaryTapePlayer> tape_;
-	std::atomic<bool> use_fast_tape_hack_ = false;
+	bool use_fast_tape_hack_ = false;
 	bool hold_tape_ = false;
 	bool allow_fast_tape_hack_ = false;
 	bool tape_is_sleeping_ = true;
 	void set_use_fast_tape() {
-		use_fast_tape_hack_.store(
-			!tape_is_sleeping_ && allow_fast_tape_hack_ && tape_->has_tape(),
-			std::memory_order::relaxed
-		);
+		use_fast_tape_hack_ = !tape_is_sleeping_ && allow_fast_tape_hack_ && tape_->has_tape();
 	}
 
 	// Disk
