@@ -465,7 +465,9 @@ public:
 
 		// TODO: allow this only at machine startup?
 		if(!media.mass_storage_devices.empty()) {
-			const auto volume = dynamic_cast<Storage::MassStorage::Encodings::Macintosh::Volume *>(media.mass_storage_devices.front().get());
+			const auto volume =
+				dynamic_cast<Storage::MassStorage::Encodings::Macintosh::Volume *>
+					(media.mass_storage_devices.front().get());
 			if(volume) {
 				volume->set_drive_type(Storage::MassStorage::Encodings::Macintosh::DriveType::SCSI);
 			}
