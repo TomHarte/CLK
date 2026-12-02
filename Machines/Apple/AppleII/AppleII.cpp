@@ -23,6 +23,7 @@
 
 #include "AuxiliaryMemorySwitches.hpp"
 #include "Card.hpp"
+#include "CardDecoder.hpp"
 #include "DiskIICard.hpp"
 #include "Joystick.hpp"
 #include "LanguageCardSwitches.hpp"
@@ -194,9 +195,7 @@ private:
 	}
 
 	// MARK: - Cards
-	static constexpr size_t NoActiveCard = 7;	// There is no 'card 0' in internal numbering.
-	size_t active_card_ = NoActiveCard;
-
+	CardDecoder card_decoder_;
 	std::array<std::unique_ptr<Apple::II::Card>, 8> cards_;	// The final slot is a sentinel for 'no active card'.
 	Cycles cycles_since_card_update_;
 	std::vector<Apple::II::Card *> every_cycle_cards_;
@@ -930,50 +929,16 @@ public:
 			/*
 				Communication with cards follows.
 			*/
-
 			if(!read_pages_[address >> 8] && address >= 0xc090 && address < 0xd000) {
-				// If this is a card access, figure out which card is at play before determining
-				// the totality of who needs messaging.
-				size_t card_number = 0;
-				Apple::II::Card::Select select = Apple::II::Card::None;
-
-				if(address >= 0xc800) {
-					/*
-						Decode the 2kb area used for additional ROMs.
-						This is shared by all cards.
-					*/
-					card_number = active_card_;
-					select = Apple::II::Card::C8Region;
-
-					// An access to $cfff will disable the active card.
-					if(address == 0xcfff) {
-						active_card_ = NoActiveCard;
-					}
-				} else if(address >= 0xc100) {
-					/*
-						Decode the area conventionally used by cards for ROMs:
-							0xCn00 to 0xCnff: card n.
-
-						This also sets the active card for the C8 region.
-					*/
-					active_card_ = card_number = (address - 0xc100) >> 8;
-					select = Apple::II::Card::IO;
-				} else {
-					/*
-						Decode the area conventionally used by cards for registers:
-							C0n0 to C0nF: card n - 8.
-					*/
-					card_number = (address - 0xc090) >> 4;
-					select = Apple::II::Card::Device;
-				}
+				const auto selected = card_decoder_.access(address);
 
 				// If the selected card is a just-in-time card, update the just-in-time cards,
 				// and then message it specifically.
 				const bool is_read = CPU::MOS6502Esque::is_read(operation);
-				Apple::II::Card *const target = cards_[size_t(card_number)].get();
+				Apple::II::Card *const target = cards_[size_t(selected.card)].get();
 				if(target && !is_every_cycle_card(target)) {
 					update_just_in_time_cards();
-					target->perform_bus_operation(select, is_read, address, value);
+					target->perform_bus_operation(selected.select, is_read, address, value);
 				}
 
 				// Update all the every-cycle cards regardless, but send them a ::None select if they're
@@ -981,7 +946,7 @@ public:
 				for(const auto &card: every_cycle_cards_) {
 					card->run_for(Cycles(1), is_stretched_cycle);
 					card->perform_bus_operation(
-						(card == target) ? select : Apple::II::Card::None,
+						card == target ? selected.select : Apple::II::Card::None,
 						is_read, address, value);
 				}
 				has_updated_cards = true;
