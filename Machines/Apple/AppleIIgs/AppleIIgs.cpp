@@ -167,7 +167,6 @@ public:
 
 		// Check SCSI select constraints, though I've assumed them elsewhere.
 		scsi_card_ = std::make_unique<Apple::II::SCSICard>(roms, double(CLOCK_RATE) / double(AUDIO_DIVIDER));
-		std::cout << scsi_card_->get_select_constraints() << std::endl;
 
 		insert_media(target.media);
 	}
@@ -605,6 +604,9 @@ public:
 				// TODO: 0xc02c is "Addr for tst mode read of character ROM". So it reads... what?
 
 				// Slot select.
+				//
+				// Per the Hardware Reference, this affects only "that slot's ROM space ($Cnxx)";
+				// empirically I think it probably affects the $c0x0 area too.
 				case Read(0xc02d):
 					// b7: 0 = internal ROM code for slot 7;
 					// b6: 0 = internal ROM code for slot 6;
@@ -681,7 +683,10 @@ public:
 						const auto selected = card_decoder_.access(uint16_t(address_suffix));
 
 						const uint8_t permitted_card_mask_ = card_mask_ & 0xf6;
-						if(permitted_card_mask_ & (1 << selected.card)) {
+						if(
+							selected.select == Apple::II::Card::Select::C8Region ||
+							permitted_card_mask_ & (1 << selected.card)
+						) {
 							// Hard code SCSI card only.
 							if(selected.card == 7 && scsi_card_) {
 								scsi_card_->perform_bus_operation(
