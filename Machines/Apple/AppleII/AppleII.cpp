@@ -195,7 +195,7 @@ private:
 	}
 
 	// MARK: - Cards
-	CardDecoder card_decoder_;
+	CardDecoder<false> card_decoder_;
 	std::array<std::unique_ptr<Apple::II::Card>, 8> cards_;	// The additional slot is a sentinel for 'no active card'.
 	Cycles cycles_since_card_update_;
 	std::vector<Apple::II::Card *> every_cycle_cards_;

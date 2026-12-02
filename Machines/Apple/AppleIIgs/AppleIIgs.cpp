@@ -698,31 +698,26 @@ public:
 
 					// Check for a card access.
 					if(address_suffix >= 0xc090 && address_suffix < 0xd000) {
-						const auto selected = card_decoder_.access(uint16_t(address_suffix));
+						// TODO: (1) impute bit 3; (2) don't hard-code to a single card.
+						const auto selected = card_decoder_.access(uint16_t(address_suffix), card_mask_ & 0xf6);
 
-						const uint8_t permitted_card_mask_ = card_mask_ & 0xf6;
-						if(
-							selected.select == Apple::II::Card::Select::C8Region ||
-							permitted_card_mask_ & (1 << selected.card)
-						) {
-							// Hard code SCSI card only.
-							if(selected.card == SCSISlot && scsi_card_) {
-								scsi_card_->perform_bus_operation(
-									selected.select,
-									is_read,
-									uint16_t(address_suffix),
-									value
-								);
-							} else {
-								Logger::info().append(
-									"Attempted card %s: %04x; card %d",
-									is_read ? "read" : "write",
-									address_suffix,
-									selected.card
-								);
-								if(is_read) {
-									*value = 0xff;
-								}
+						// Hard code SCSI card only.
+						if(selected.card == SCSISlot && scsi_card_) {
+							scsi_card_->perform_bus_operation(
+								selected.select,
+								is_read,
+								uint16_t(address_suffix),
+								value
+							);
+						} else if(selected.card != Apple::II::NoActiveCard) {
+							Logger::info().append(
+								"Attempted card %s: %04x; card %d",
+								is_read ? "read" : "write",
+								address_suffix,
+								selected.card
+							);
+							if(is_read) {
+								*value = 0xff;
 							}
 						} else {
 							switch(address_suffix) {
@@ -995,7 +990,7 @@ private:
 
 	// SCSI card, which may or may not be used.
 	std::unique_ptr<Apple::II::SCSICard> scsi_card_;
-	Apple::II::CardDecoder card_decoder_;
+	Apple::II::CardDecoder<true> card_decoder_;
 
 	void card_did_change_interrupt_flags(Apple::II::Card &) override {
 		update_interrupts();
