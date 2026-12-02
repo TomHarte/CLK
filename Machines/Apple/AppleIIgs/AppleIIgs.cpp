@@ -13,7 +13,9 @@
 #include "Video.hpp"
 #include "Sound.hpp"
 
+#include "Machines/Apple/AppleII/CardDecoder.hpp"
 #include "Machines/Apple/AppleII/Joystick.hpp"
+#include "Machines/Apple/AppleII/SCSICard.hpp"
 
 #include "Activity/Source.hpp"
 #include "Machines/MachineTypes.hpp"
@@ -126,6 +128,8 @@ public:
 		static constexpr ROM::Name microcontroller = ROM::Name::AppleIIgsMicrocontrollerROM03;
 
 		ROM::Request request = ROM::Request(system) && ROM::Request(characters) && ROM::Request(microcontroller);
+		request = request && Apple::II::SCSICard::rom_request();
+
 		auto roms = rom_fetcher(request);
 		if(!request.validate(roms)) {
 			throw ROMMachine::Error::MissingROMs;
@@ -160,6 +164,10 @@ public:
 
 		// Sync up initial values.
 		memory_.set_speed_register(speed_register_ ^ 0x80);
+
+		// Check SCSI select constraints, though I've assumed them elsewhere.
+		scsi_card_ = std::make_unique<Apple::II::SCSICard>(roms, double(CLOCK_RATE) / double(AUDIO_DIVIDER));
+		std::cout << scsi_card_->get_select_constraints() << std::endl;
 
 		insert_media(target.media);
 	}
@@ -218,6 +226,10 @@ public:
 		drives35_[1].set_activity_observer(observer, "Second 3.5\" Drive", true);
 		drives525_[0].set_activity_observer(observer, "First 5.25\" Drive", true);
 		drives525_[1].set_activity_observer(observer, "Second 5.25\" Drive", true);
+
+		if(scsi_card_) {
+			scsi_card_->set_activity_observer(observer);
+		}
 	}
 
 	// MARK: BusHandler.
@@ -665,33 +677,28 @@ public:
 					}
 
 					// Check for a card access.
-					if(address_suffix >= 0xc080 && address_suffix < 0xc800) {
-						// This is an abridged version of the similar code in AppleII.cpp from
-						// line 653; it would be good to factor that out and support cards here.
-						// For now just either supply the internal ROM or nothing as per the
-						// current card mask.
-
-						size_t card_number = 0;
-						if(address_suffix >= 0xc100) {
-							/*
-								Decode the area conventionally used by cards for ROMs:
-									0xCn00 to 0xCnff: card n.
-							*/
-							card_number = (address_suffix - 0xc000) >> 8;
-						} else {
-							/*
-								Decode the area conventionally used by cards for registers:
-									C0n0 to C0nF: card n - 8.
-							*/
-							card_number = (address_suffix - 0xc080) >> 4;
-						}
+					if(address_suffix >= 0xc090 && address_suffix < 0xd000) {
+						const auto selected = card_decoder_.access(uint16_t(address_suffix));
 
 						const uint8_t permitted_card_mask_ = card_mask_ & 0xf6;
-						if(permitted_card_mask_ & (1 << card_number)) {
-							// TODO: Access an actual card.
-							if(is_read) {
-								Logger::info().append("Attempted card read: %04x; card %d", address_suffix, card_number);
-								*value = 0xff;
+						if(permitted_card_mask_ & (1 << selected.card)) {
+							// Hard code SCSI card only.
+							if(selected.card == 6 && scsi_card_) {
+								scsi_card_->perform_bus_operation(
+									selected.select,
+									is_read,
+									uint16_t(address_suffix), value
+								);
+							} else {
+								Logger::info().append(
+									"Attempted card %s: %04x; card %d",
+									is_read ? "read" : "write",
+									address_suffix,
+									selected.card
+								);
+								if(is_read) {
+									*value = 0xff;
+								}
 							}
 						} else {
 							switch(address_suffix) {
@@ -948,7 +955,6 @@ private:
 
 	// MARK: - Cards.
 
-	// TODO: most of cards.
 	uint8_t card_mask_ = 0x00;
 
 	bool test_mode_ = false;
@@ -957,6 +963,10 @@ private:
 
 	// Local copy of the interrupt mask, for returning if read.
 	uint8_t megaii_interrupt_mask_ = 0;
+
+	// SCSI card, which may or may not be used.
+	std::unique_ptr<Apple::II::SCSICard> scsi_card_;
+	Apple::II::CardDecoder card_decoder_;
 
 	// MARK: - Disk helpers and accelerated loading.
 
