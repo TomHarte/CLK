@@ -129,7 +129,11 @@ public:
 		static constexpr ROM::Name microcontroller = ROM::Name::AppleIIgsMicrocontrollerROM03;
 
 		ROM::Request request = ROM::Request(system) && ROM::Request(characters) && ROM::Request(microcontroller);
-		request = request && Apple::II::SCSICard::rom_request();
+
+		const bool has_scsi = target.scsi_controller != Analyser::Static::AppleIIgs::SCSIController::None;
+		if(has_scsi) {
+			request = request && Apple::II::SCSICard::rom_request();
+		}
 
 		auto roms = rom_fetcher(request);
 		if(!request.validate(roms)) {
@@ -166,9 +170,16 @@ public:
 		// Sync up initial values.
 		memory_.set_speed_register(speed_register_ ^ 0x80);
 
-		// Check SCSI select constraints, though I've assumed them elsewhere.
-		scsi_card_ = std::make_unique<Apple::II::SCSICard>(roms, double(CLOCK_RATE) / double(AUDIO_DIVIDER));
-		scsi_card_->set_delegate(this);
+		// Install SCSI card.
+		if(has_scsi) {
+			scsi_card_ = std::make_unique<Apple::II::SCSICard>(roms, double(CLOCK_RATE) / double(AUDIO_DIVIDER));
+			scsi_card_->set_delegate(this);
+
+			// Verify what this code otherwise assumes, that the SCSI card doesn't passively observe the bus.
+			assert(
+				!(scsi_card_->get_select_constraints() & Apple::II::Card::Select::None)
+			);
+		}
 
 		insert_media(target.media);
 	}
@@ -695,7 +706,7 @@ public:
 							permitted_card_mask_ & (1 << selected.card)
 						) {
 							// Hard code SCSI card only.
-							if(selected.card == 7 && scsi_card_) {
+							if(selected.card == SCSISlot && scsi_card_) {
 								scsi_card_->perform_bus_operation(
 									selected.select,
 									is_read,
