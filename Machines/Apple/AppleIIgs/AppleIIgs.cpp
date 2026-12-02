@@ -683,11 +683,12 @@ public:
 						const uint8_t permitted_card_mask_ = card_mask_ & 0xf6;
 						if(permitted_card_mask_ & (1 << selected.card)) {
 							// Hard code SCSI card only.
-							if(selected.card == 6 && scsi_card_) {
+							if(selected.card == 7 && scsi_card_) {
 								scsi_card_->perform_bus_operation(
 									selected.select,
 									is_read,
-									uint16_t(address_suffix), value
+									uint16_t(address_suffix),
+									value
 								);
 							} else {
 								Logger::info().append(
