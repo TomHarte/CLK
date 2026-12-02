@@ -80,6 +80,7 @@ namespace IIgs {
 
 class ConcreteMachine:
 	public Activity::Source,
+	public Apple::II::Card::Delegate,
 	public Apple::IIgs::Machine,
 	public Configurable::Device,
 	public MachineTypes::AudioProducer,
@@ -167,6 +168,7 @@ public:
 
 		// Check SCSI select constraints, though I've assumed them elsewhere.
 		scsi_card_ = std::make_unique<Apple::II::SCSICard>(roms, double(CLOCK_RATE) / double(AUDIO_DIVIDER));
+		scsi_card_->set_delegate(this);
 
 		insert_media(target.media);
 	}
@@ -216,6 +218,11 @@ public:
 				drives525_[0].set_disk(media.disks[0]);
 			}
 		}
+
+		if(!media.mass_storage_devices.empty() && scsi_card_) {
+			scsi_card_->set_storage_device(media.mass_storage_devices[0]);
+		}
+
 		return true;
 	}
 
@@ -887,7 +894,8 @@ public:
 		m65816_.set_irq_line(
 			video_.get()->get_interrupt_line() ||
 			sound_glu_.interrupt() ||
-			adb_glu_.interrupt()
+			adb_glu_.interrupt() ||
+			scsi_card_ ? scsi_card_->irq() : false
 		);
 	}
 
@@ -977,6 +985,11 @@ private:
 	// SCSI card, which may or may not be used.
 	std::unique_ptr<Apple::II::SCSICard> scsi_card_;
 	Apple::II::CardDecoder card_decoder_;
+
+	void card_did_change_interrupt_flags(Apple::II::Card &) override {
+		update_interrupts();
+	}
+	void card_did_change_select_constraints(Apple::II::Card &) override {}
 
 	// MARK: - Disk helpers and accelerated loading.
 
