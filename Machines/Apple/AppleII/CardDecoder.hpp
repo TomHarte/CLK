@@ -48,7 +48,7 @@ struct CardDecoder {
 
 				This also sets the active card for the C8 region.
 			*/
-			result.card = (address - 0xc100) >> 8;
+			active_card_ = result.card = (address - 0xc100) >> 8;
 			result.select = Apple::II::Card::IO;
 		} else {
 			/*
