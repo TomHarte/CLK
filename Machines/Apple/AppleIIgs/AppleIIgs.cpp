@@ -901,7 +901,7 @@ public:
 			video_.get()->get_interrupt_line() ||
 			sound_glu_.interrupt() ||
 			adb_glu_.interrupt() ||
-			scsi_card_ ? scsi_card_->irq() : false
+			(scsi_card_ && scsi_card_->irq())
 		);
 	}
 
