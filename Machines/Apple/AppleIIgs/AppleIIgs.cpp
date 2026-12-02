@@ -851,6 +851,10 @@ public:
 		if(divided_sound_cycles > Cycles(0)) {
 			sound_glu_.run_for(divided_sound_cycles);
 			update_interrupts();
+
+			if(scsi_card_) {
+				scsi_card_->run_for(divided_sound_cycles, 0);
+			}
 		}
 
 		adb_cycles_ += duration;
