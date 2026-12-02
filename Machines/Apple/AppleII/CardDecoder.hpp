@@ -10,6 +10,8 @@
 
 #include "Card.hpp"
 
+#include <cassert>
+
 namespace Apple::II {
 
 static constexpr uint16_t NoActiveCard = 0;
@@ -26,6 +28,8 @@ struct CardDecoder {
 	};
 
 	Access access(const uint16_t address, const uint8_t enabled = 0xff) {
+		assert(address >= 0xc090 && address < 0xd000);
+
 		Access result;
 
 		//
