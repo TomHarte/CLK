@@ -196,7 +196,7 @@ private:
 
 	// MARK: - Cards
 	CardDecoder card_decoder_;
-	std::array<std::unique_ptr<Apple::II::Card>, 8> cards_;	// The final slot is a sentinel for 'no active card'.
+	std::array<std::unique_ptr<Apple::II::Card>, 8> cards_;	// The additional slot is a sentinel for 'no active card'.
 	Cycles cycles_since_card_update_;
 	std::vector<Apple::II::Card *> every_cycle_cards_;
 	std::vector<Apple::II::Card *> just_in_time_cards_;
@@ -205,7 +205,7 @@ private:
 
 	void install_card(const std::size_t slot, Apple::II::Card *const card) {
 		assert(slot >= 1 && slot < 8);
-		cards_[slot - 1].reset(card);
+		cards_[slot].reset(card);
 		card->set_delegate(this);
 		pick_card_messaging_group(card);
 	}
@@ -250,15 +250,15 @@ private:
 	}
 
 	Apple::II::Mockingboard *mockingboard() {
-		return dynamic_cast<Apple::II::Mockingboard *>(cards_[MockingboardSlot - 1].get());
+		return dynamic_cast<Apple::II::Mockingboard *>(cards_[MockingboardSlot].get());
 	}
 
 	Apple::II::DiskIICard *diskii_card() {
-		return dynamic_cast<Apple::II::DiskIICard *>(cards_[DiskIISlot - 1].get());
+		return dynamic_cast<Apple::II::DiskIICard *>(cards_[DiskIISlot].get());
 	}
 
 	Apple::II::SCSICard *scsi_card() {
-		return dynamic_cast<Apple::II::SCSICard *>(cards_[SCSISlot - 1].get());
+		return dynamic_cast<Apple::II::SCSICard *>(cards_[SCSISlot].get());
 	}
 
 	// MARK: - Memory Map.

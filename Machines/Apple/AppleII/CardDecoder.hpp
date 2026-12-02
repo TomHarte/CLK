@@ -17,9 +17,9 @@ namespace Apple::II {
 	This is a partly stateful process per Apple's rules around the C8 region via IOSTRB.
 */
 struct CardDecoder {
-	static constexpr uint16_t NoActiveCard = 7;
+	static constexpr uint16_t NoActiveCard = 0;
 	struct Access {
-		uint16_t card;			// Numbered from 0 to 6 for the seven Apple slots, or equal to NoActiveCard.
+		uint16_t card;			// Numbered from 1 to 7 for the seven Apple slots, or equal to NoActiveCard.
 		Card::Select select;
 	};
 
@@ -48,14 +48,14 @@ struct CardDecoder {
 
 				This also sets the active card for the C8 region.
 			*/
-			active_card_ = result.card = (address - 0xc100) >> 8;
+			active_card_ = result.card = (address - 0xc000) >> 8;
 			result.select = Apple::II::Card::IO;
 		} else {
 			/*
 				Decode the area conventionally used by cards for registers:
 					C0n0 to C0nF: card n - 8.
 			*/
-			result.card = (address - 0xc090) >> 4;
+			result.card = (address - 0xc080) >> 4;
 			result.select = Apple::II::Card::Device;
 		}
 
