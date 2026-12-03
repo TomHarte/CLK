@@ -41,7 +41,7 @@ public:
 		return file_.read(sector_size);
 	}
 
-	void set_block(const size_t address, const std::vector<uint8_t> &contents) final {
+	void set_block(const size_t address, std::span<const uint8_t> contents) final {
 		assert(contents.size() == sector_size);
 		file_.seek(file_start_ + long(address * sector_size), Whence::SET);
 		file_.write(contents);

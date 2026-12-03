@@ -44,7 +44,7 @@ private:
 	size_t get_block_size() const override;
 	size_t get_number_of_blocks() const override;
 	std::vector<uint8_t> get_block(size_t) const override;
-	void set_block(size_t, const std::vector<uint8_t> &) override;
+	void set_block(size_t, std::span<const uint8_t>) override;
 };
 
 }

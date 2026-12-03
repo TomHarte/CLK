@@ -45,7 +45,7 @@ private:
 	size_t get_block_size() const final;
 	size_t get_number_of_blocks() const final;
 	std::vector<uint8_t> get_block(size_t) const final;
-	void set_block(size_t, const std::vector<uint8_t> &) final;
+	void set_block(size_t, std::span<const uint8_t>) final;
 };
 
 }

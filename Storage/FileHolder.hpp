@@ -18,6 +18,7 @@
 #include <cstring>
 #include <filesystem>
 #include <mutex>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -88,6 +89,7 @@ public:
 
 	/*! Writes @c buffer one byte at a time in order. */
 	std::size_t write(const std::vector<uint8_t> &);
+	std::size_t write(std::span<const uint8_t>);
 
 	/*! Writes @c buffer one byte at a time in order, writing @c size bytes in total. */
 	std::size_t write(const void *, std::size_t);

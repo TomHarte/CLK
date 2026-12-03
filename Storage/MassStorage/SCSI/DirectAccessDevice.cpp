@@ -52,12 +52,11 @@ bool DirectAccessDevice::write(const Target::CommandState &state, Target::Respon
 			const auto received_data = state.received_data();
 			const auto block_size = ssize_t(device_->get_block_size());
 			for(uint32_t offset = 0; offset < specs.number_of_blocks; ++offset) {
-				// TODO: clean up this gross inefficiency when std::span is standard.
-				std::vector<uint8_t> sub_vector(
-					received_data.begin() + ssize_t(offset)*block_size,
-					received_data.begin() + ssize_t(offset+1)*block_size
+				std::span<const uint8_t> span(
+					&received_data[offset * block_size],
+					block_size
 				);
-				this->device_->set_block(specs.address + offset, sub_vector);
+				this->device_->set_block(specs.address + offset, span);
 			}
 			responder.terminate_command(Target::Responder::Status::Good);
 		}
