@@ -1788,6 +1788,7 @@
 		4B5B37302777C7FC0047F238 /* IPF.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IPF.hpp; sourceTree = "<group>"; };
 		4B5E560830B89D5000FFE0F8 /* Addressing.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Addressing.hpp; sourceTree = "<group>"; };
 		4B5E560930B89D5000FFE0F8 /* Addressing.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Addressing.cpp; sourceTree = "<group>"; };
+		4B5E560D30BFA60E00FFE0F8 /* CardDecoder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CardDecoder.hpp; sourceTree = "<group>"; };
 		4B5FADB81DE3151600AEC565 /* FileHolder.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = FileHolder.cpp; sourceTree = "<group>"; };
 		4B5FADB91DE3151600AEC565 /* FileHolder.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = FileHolder.hpp; sourceTree = "<group>"; };
 		4B5FADBE1DE3BF2B00AEC565 /* Microdisc.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Microdisc.cpp; sourceTree = "<group>"; };
@@ -5571,6 +5572,7 @@
 				4B4C81C428B3C5CD00F84AE9 /* SCSICard.hpp */,
 				4BCE004F227CE8CA000CA200 /* Video.hpp */,
 				4B8DF4F2254E141700F3433C /* VideoSwitches.hpp */,
+				4B5E560D30BFA60E00FFE0F8 /* CardDecoder.hpp */,
 			);
 			path = AppleII;
 			sourceTree = "<group>";

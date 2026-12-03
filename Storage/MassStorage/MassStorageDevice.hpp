@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <vector>
 
 namespace Storage::MassStorage {
@@ -57,7 +58,7 @@ public:
 	/*!
 		Sets new contents for the block at @c address.
 	*/
-	virtual void set_block([[maybe_unused]] size_t address, const std::vector<uint8_t> &) {}
+	virtual void set_block([[maybe_unused]] size_t address, std::span<const uint8_t>) {}
 
 	/*!
 		Gets the geometry of this drive, if defined.

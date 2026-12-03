@@ -13,7 +13,9 @@
 #include "Video.hpp"
 #include "Sound.hpp"
 
+#include "Machines/Apple/AppleII/CardDecoder.hpp"
 #include "Machines/Apple/AppleII/Joystick.hpp"
+#include "Machines/Apple/AppleII/SCSICard.hpp"
 
 #include "Activity/Source.hpp"
 #include "Machines/MachineTypes.hpp"
@@ -48,6 +50,8 @@ constexpr int CLOCK_RATE = 14'318'180;
 constexpr int AUDIO_DIVIDER = 16;		// DOC clock rate is CLOCK_RATE / AUDIO_DIVIDER ~= 895 kHz.
 constexpr int ADB_DIVIDER = 4;			// ADB microcontroller clock rate is CLOCK_RATE / ADB_DIVIDER = 3,579,545 Hz.
 
+constexpr int SCSISlot = 7;				// Install the SCSI card in slot 7, for top priority when booting.
+
 // This is the first result that came up when searching for valid Apple IIgs BRAM states;
 // I'm unclear on its provenance.
 constexpr uint8_t default_bram[] = {
@@ -76,6 +80,7 @@ namespace IIgs {
 
 class ConcreteMachine:
 	public Activity::Source,
+	public Apple::II::Card::Delegate,
 	public Apple::IIgs::Machine,
 	public Configurable::Device,
 	public MachineTypes::AudioProducer,
@@ -124,6 +129,12 @@ public:
 		static constexpr ROM::Name microcontroller = ROM::Name::AppleIIgsMicrocontrollerROM03;
 
 		ROM::Request request = ROM::Request(system) && ROM::Request(characters) && ROM::Request(microcontroller);
+
+		const bool has_scsi = target.scsi_controller != Analyser::Static::AppleIIgs::SCSIController::None;
+		if(has_scsi) {
+			request = request && Apple::II::SCSICard::rom_request();
+		}
+
 		auto roms = rom_fetcher(request);
 		if(!request.validate(roms)) {
 			throw ROMMachine::Error::MissingROMs;
@@ -158,6 +169,17 @@ public:
 
 		// Sync up initial values.
 		memory_.set_speed_register(speed_register_ ^ 0x80);
+
+		// Install SCSI card.
+		if(has_scsi) {
+			scsi_card_ = std::make_unique<Apple::II::SCSICard>(roms, double(CLOCK_RATE) / double(AUDIO_DIVIDER));
+			scsi_card_->set_delegate(this);
+
+			// Verify what this code otherwise assumes, that the SCSI card doesn't passively observe the bus.
+			assert(
+				!(scsi_card_->get_select_constraints() & Apple::II::Card::Select::None)
+			);
+		}
 
 		insert_media(target.media);
 	}
@@ -207,6 +229,11 @@ public:
 				drives525_[0].set_disk(media.disks[0]);
 			}
 		}
+
+		if(!media.mass_storage_devices.empty() && scsi_card_) {
+			scsi_card_->set_storage_device(media.mass_storage_devices[0]);
+		}
+
 		return true;
 	}
 
@@ -216,6 +243,10 @@ public:
 		drives35_[1].set_activity_observer(observer, "Second 3.5\" Drive", true);
 		drives525_[0].set_activity_observer(observer, "First 5.25\" Drive", true);
 		drives525_[1].set_activity_observer(observer, "Second 5.25\" Drive", true);
+
+		if(scsi_card_) {
+			scsi_card_->set_activity_observer(observer);
+		}
 	}
 
 	// MARK: BusHandler.
@@ -591,6 +622,9 @@ public:
 				// TODO: 0xc02c is "Addr for tst mode read of character ROM". So it reads... what?
 
 				// Slot select.
+				//
+				// Per the Hardware Reference, this affects only "that slot's ROM space ($Cnxx)";
+				// empirically I think it probably affects the $c0x0 area too.
 				case Read(0xc02d):
 					// b7: 0 = internal ROM code for slot 7;
 					// b6: 0 = internal ROM code for slot 6;
@@ -663,32 +697,26 @@ public:
 					}
 
 					// Check for a card access.
-					if(address_suffix >= 0xc080 && address_suffix < 0xc800) {
-						// This is an abridged version of the similar code in AppleII.cpp from
-						// line 653; it would be good to factor that out and support cards here.
-						// For now just either supply the internal ROM or nothing as per the
-						// current card mask.
+					if(address_suffix >= 0xc090 && address_suffix < 0xd000) {
+						// TODO: (1) impute bit 3; (2) don't hard-code to a single card.
+						const auto selected = card_decoder_.access(uint16_t(address_suffix), card_mask_ & 0xf6);
 
-						size_t card_number = 0;
-						if(address_suffix >= 0xc100) {
-							/*
-								Decode the area conventionally used by cards for ROMs:
-									0xCn00 to 0xCnff: card n.
-							*/
-							card_number = (address_suffix - 0xc000) >> 8;
-						} else {
-							/*
-								Decode the area conventionally used by cards for registers:
-									C0n0 to C0nF: card n - 8.
-							*/
-							card_number = (address_suffix - 0xc080) >> 4;
-						}
-
-						const uint8_t permitted_card_mask_ = card_mask_ & 0xf6;
-						if(permitted_card_mask_ & (1 << card_number)) {
-							// TODO: Access an actual card.
+						// Hard code SCSI card only.
+						if(selected.card == SCSISlot && scsi_card_) {
+							scsi_card_->perform_bus_operation(
+								selected.select,
+								is_read,
+								uint16_t(address_suffix),
+								value
+							);
+						} else if(selected.card != Apple::II::NoActiveCard) {
+							Logger::info().append(
+								"Attempted card %s: %04x; card %d",
+								is_read ? "read" : "write",
+								address_suffix,
+								selected.card
+							);
 							if(is_read) {
-								Logger::info().append("Attempted card read: %04x", address_suffix);
 								*value = 0xff;
 							}
 						} else {
@@ -841,6 +869,10 @@ public:
 		if(divided_sound_cycles > Cycles(0)) {
 			sound_glu_.run_for(divided_sound_cycles);
 			update_interrupts();
+
+			if(scsi_card_) {
+				scsi_card_->run_for(divided_sound_cycles, 0);
+			}
 		}
 
 		adb_cycles_ += duration;
@@ -868,7 +900,8 @@ public:
 		m65816_.set_irq_line(
 			video_.get()->get_interrupt_line() ||
 			sound_glu_.interrupt() ||
-			adb_glu_.interrupt()
+			adb_glu_.interrupt() ||
+			(scsi_card_ && scsi_card_->irq())
 		);
 	}
 
@@ -946,7 +979,6 @@ private:
 
 	// MARK: - Cards.
 
-	// TODO: most of cards.
 	uint8_t card_mask_ = 0x00;
 
 	bool test_mode_ = false;
@@ -955,6 +987,15 @@ private:
 
 	// Local copy of the interrupt mask, for returning if read.
 	uint8_t megaii_interrupt_mask_ = 0;
+
+	// SCSI card, which may or may not be used.
+	std::unique_ptr<Apple::II::SCSICard> scsi_card_;
+	Apple::II::CardDecoder<true> card_decoder_;
+
+	void card_did_change_interrupt_flags(Apple::II::Card &) override {
+		update_interrupts();
+	}
+	void card_did_change_select_constraints(Apple::II::Card &) override {}
 
 	// MARK: - Disk helpers and accelerated loading.
 
@@ -1132,6 +1173,8 @@ private:
 		const auto options = dynamic_cast<Options *>(str.get());
 		set_should_fast_load(options->quick_load);
 	}
+
+	// MARK: - Cards.
 };
 
 }

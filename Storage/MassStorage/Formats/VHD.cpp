@@ -92,7 +92,7 @@ std::vector<uint8_t> VHD::get_block(size_t) const {
 	return std::vector<uint8_t>(SectorSize);
 }
 
-void VHD::set_block(size_t, const std::vector<uint8_t> &) {
+void VHD::set_block(size_t, std::span<const uint8_t>) {
 	// TODO.
 	assert(false);
 }

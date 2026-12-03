@@ -29,15 +29,15 @@ public:
 	static ROM::Request rom_request();
 	SCSICard(ROM::Map &, int clock_rate);
 
-	void perform_bus_operation(Select select, bool is_read, uint16_t address, uint8_t *value) final;
+	void perform_bus_operation(Select, bool, uint16_t, uint8_t *) final;
 
 	void set_storage_device(const std::shared_ptr<Storage::MassStorage::MassStorageDevice> &device);
 
-	void run_for([[maybe_unused]] Cycles cycles, [[maybe_unused]] int stretches) final {
+	void run_for(const Cycles cycles, int) final {
 		scsi_bus_.run_for(cycles);
 	}
 
-	void set_activity_observer(Activity::Observer *observer) final;
+	void set_activity_observer(Activity::Observer *) final;
 
 private:
 	uint8_t *ram_pointer_ = nullptr;

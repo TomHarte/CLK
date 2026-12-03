@@ -43,7 +43,7 @@ std::vector<uint8_t> HDV::get_block(const size_t address) const {
 	}
 }
 
-void HDV::set_block(const size_t address, const std::vector<uint8_t> &data) {
+void HDV::set_block(const size_t address, std::span<const uint8_t> data) {
 	const auto source_address = mapper_.to_source_address(address);
 	const auto file_offset = offset_for_block(source_address);
 

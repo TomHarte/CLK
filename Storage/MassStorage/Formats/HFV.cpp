@@ -43,14 +43,14 @@ std::vector<uint8_t> HFV::get_block(const size_t address) const {
 	}
 }
 
-void HFV::set_block(const size_t address, const std::vector<uint8_t> &contents) {
+void HFV::set_block(const size_t address, std::span<const uint8_t> contents) {
 	const auto source_address = mapper_.to_source_address(address);
 	if(source_address >= 0 && size_t(source_address)*get_block_size() < size_t(file_.stats().st_size)) {
 		const long file_offset = long(get_block_size()) * long(source_address);
 		file_.seek(file_offset, Whence::SET);
 		file_.write(contents);
 	} else {
-		writes_[address] = contents;
+		writes_[address] = std::vector(contents.begin(), contents.end());
 	}
 }
 

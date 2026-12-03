@@ -27,7 +27,7 @@ Analyser::Static::TargetList Analyser::Static::AppleII::GetTargets(
 	// any mass storage is present.
 	if(!target->media.mass_storage_devices.empty()) {
 		target->model = Target::Model::EnhancedIIe;
-		target->scsi_controller = Target::SCSIController::AppleSCSI;
+		target->scsi_controller = SCSIController::AppleSCSI;
 	}
 
 	TargetList targets;
