@@ -129,18 +129,18 @@ public:
 				uint8_t status;
 			} partitions[3] = {
 				{
-					volume_provider_.name(),
-					volume_provider_.type(),
-					uint32_t(non_volume_blocks()),
-					uint32_t(number_of_blocks_),
-					0xb7
-				},
-				{
 					"Apple",
 					"Apple_partition_map",
 					0x01,
 					uint32_t(predriver_blocks()) - 1,
 					0x37
+				},
+				{
+					volume_provider_.name(),
+					volume_provider_.type(),
+					uint32_t(non_volume_blocks()),
+					uint32_t(number_of_blocks_),
+					0xb7
 				},
 				{
 					"Macintosh",
@@ -222,7 +222,7 @@ public:
 
 private:
 	DriveType drive_type_;
-	size_t number_of_blocks_;
+	size_t number_of_blocks_ = 0;
 
 	VolumeProvider volume_provider_;
 
