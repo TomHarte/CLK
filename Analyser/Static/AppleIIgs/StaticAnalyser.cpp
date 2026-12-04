@@ -18,6 +18,10 @@ Analyser::Static::TargetList Analyser::Static::AppleIIgs::GetTargets(
 	auto target = std::make_unique<Target>();
 	target->media = media;
 
+	if(!target->media.mass_storage_devices.empty()) {
+		target->scsi_controller = SCSIController::AppleSCSI;
+	}
+
 	TargetList targets;
 	targets.push_back(std::move(target));
 	return targets;
