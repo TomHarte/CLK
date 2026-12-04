@@ -206,8 +206,10 @@ static Media GetMediaAndPlatforms(const std::filesystem::path &path, TargetPlatf
 				} else if constexpr (std::is_same<Type, Disk::DiskImageHolderBase *>::value) {
 					accumulator.insert(TargetPlatform::DiskII, std::shared_ptr<Disk::DiskImageHolderBase>(arg));
 				} else if constexpr (std::is_same<Type, MassStorage::MassStorageDevice *>::value) {
-					// TODO: or is it Apple IIgs?
-					accumulator.insert(TargetPlatform::AppleII, std::shared_ptr<MassStorage::MassStorageDevice>(arg));
+					accumulator.insert(
+						TargetPlatform::AppleIIMassStorage,
+						std::shared_ptr<MassStorage::MassStorageDevice>(arg)
+					);
 				} else {
 					static_assert(always_false_v<Type>, "Unexpected type encountered.");
 				}
@@ -253,7 +255,7 @@ static Media GetMediaAndPlatforms(const std::filesystem::path &path, TargetPlatf
 
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::G64>>(TargetPlatform::Commodore8bit, ".g64");
 
-	accumulator.try_standard<MassStorage::HDV>(TargetPlatform::AppleII, ".hdv");
+	accumulator.try_standard<MassStorage::HDV>(TargetPlatform::AppleIIMassStorage, ".hdv");
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::HFE>>(
 		TargetPlatform::Acorn | TargetPlatform::AmstradCPC | TargetPlatform::Commodore |
 		TargetPlatform::Oric | TargetPlatform::ZXSpectrum,
