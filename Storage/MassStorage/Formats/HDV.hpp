@@ -14,6 +14,7 @@
 
 #include <filesystem>
 #include <limits>
+#include <optional>
 #include <vector>
 
 namespace Storage::MassStorage {
@@ -30,7 +31,7 @@ public:
 
 		Raises an exception if the file doesn't appear to be a valid Apple II mass storage image.
 	*/
-	HDV(const std::filesystem::path &, long start = 0, long size = std::numeric_limits<long>::max());
+	HDV(const std::filesystem::path &, std::optional<long> start = {}, std::optional<long> size = {});
 
 private:
 	mutable FileHolder file_;

@@ -12,14 +12,14 @@
 
 using namespace Storage::MassStorage;
 
-HDV::HDV(const std::filesystem::path &path, const long start, const long size):
+HDV::HDV(const std::filesystem::path &path, const std::optional<long> start, const std::optional<long> size):
 	file_(path),
-	file_start_(start),
-	image_size_(std::min(size, long(file_.stats().st_size)))
+	file_start_(start.value_or(0)),
+	image_size_(size.value_or(long(file_.stats().st_size)))
 {
 	mapper_.set_drive_type(
 		Storage::MassStorage::Encodings::Apple::DriveType::SCSI,
-		size_t(size / 512)
+		size_t(image_size_ / 512)
 	);
 }
 
