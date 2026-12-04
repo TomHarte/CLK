@@ -27,7 +27,7 @@ enum Type: IntType {
 	AmstradCPC			=	bit(3),
 	AppleII				=	bit(4),
 	AppleIIgs			=	bit(5),
-	AppleIIMassStorage	=	AppleIIgs, //bit(6),		// i.e. a mass-storage device for the II or GS
+	AppleIIMassStorage	=	bit(6),		// i.e. a mass-storage device for the II or GS
 	Archimedes			=	bit(7),
 	Atari2600			=	bit(8),
 	AtariST				=	bit(9),

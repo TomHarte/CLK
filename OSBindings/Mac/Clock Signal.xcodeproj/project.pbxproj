@@ -286,8 +286,6 @@
 		4B1414621B58888700E04248 /* KlausDormannTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1414611B58888700E04248 /* KlausDormannTests.swift */; };
 		4B1497881EE4A1DA00CE2596 /* ZX80O81P.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B1497861EE4A1DA00CE2596 /* ZX80O81P.cpp */; };
 		4B1497981EE4B97F00CE2596 /* ZX8081Options.xib in Resources */ = {isa = PBXBuildFile; fileRef = 4B1497961EE4B97F00CE2596 /* ZX8081Options.xib */; };
-		4B15A9FC208249BB005E6C8D /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B15A9FA208249BB005E6C8D /* StaticAnalyser.cpp */; };
-		4B15A9FD208249BB005E6C8D /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B15A9FA208249BB005E6C8D /* StaticAnalyser.cpp */; };
 		4B17B58B20A8A9D9007CCA8F /* StringSerialiser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B17B58920A8A9D9007CCA8F /* StringSerialiser.cpp */; };
 		4B17B58C20A8A9D9007CCA8F /* StringSerialiser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B17B58920A8A9D9007CCA8F /* StringSerialiser.cpp */; };
 		4B1A1B1E27320FBC00119335 /* Disk.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B1A1B1C27320FBB00119335 /* Disk.cpp */; };
@@ -443,6 +441,12 @@
 		4B5E560A30B89D5000FFE0F8 /* Addressing.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E560930B89D5000FFE0F8 /* Addressing.cpp */; };
 		4B5E560B30B89D5000FFE0F8 /* Addressing.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E560930B89D5000FFE0F8 /* Addressing.cpp */; };
 		4B5E560C30B89D5000FFE0F8 /* Addressing.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E560930B89D5000FFE0F8 /* Addressing.cpp */; };
+		4B5E562430C3220600FFE0F8 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E562130C3220600FFE0F8 /* StaticAnalyser.cpp */; };
+		4B5E562530C3220600FFE0F8 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E562130C3220600FFE0F8 /* StaticAnalyser.cpp */; };
+		4B5E562630C3220600FFE0F8 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E562130C3220600FFE0F8 /* StaticAnalyser.cpp */; };
+		4B5E562A30C3221D00FFE0F8 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E562830C3221D00FFE0F8 /* StaticAnalyser.cpp */; };
+		4B5E562B30C3221D00FFE0F8 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E562830C3221D00FFE0F8 /* StaticAnalyser.cpp */; };
+		4B5E562C30C3221D00FFE0F8 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5E562830C3221D00FFE0F8 /* StaticAnalyser.cpp */; };
 		4B5FADBA1DE3151600AEC565 /* FileHolder.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5FADB81DE3151600AEC565 /* FileHolder.cpp */; };
 		4B5FADC01DE3BF2B00AEC565 /* Microdisc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5FADBE1DE3BF2B00AEC565 /* Microdisc.cpp */; };
 		4B6208CB2FD0675A003CBD7B /* 1770.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B6208C92FD0675A003CBD7B /* 1770.cpp */; };
@@ -608,7 +612,6 @@
 		4B778F4E23A5F2160000D260 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BC131752346DE9100E4FF3D /* StaticAnalyser.cpp */; };
 		4B778F4F23A5F21C0000D260 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B7F1896215486A100388727 /* StaticAnalyser.cpp */; };
 		4B778F5023A5F2230000D260 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B894516201967B4007DE474 /* StaticAnalyser.cpp */; };
-		4B778F5123A5F2290000D260 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B15A9FA208249BB005E6C8D /* StaticAnalyser.cpp */; };
 		4B778F5223A5F22F0000D260 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B894506201967B4007DE474 /* StaticAnalyser.cpp */; };
 		4B778F5323A5F23F0000D260 /* SerialBus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4DC8291D2C27A4003C5BF8 /* SerialBus.cpp */; };
 		4B778F5423A5F2600000D260 /* UnformattedTrack.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4518771F75E91800926311 /* UnformattedTrack.cpp */; };
@@ -1535,7 +1538,6 @@
 		4B0F1C3D26095AC600B85C66 /* FDC.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FDC.hpp; sourceTree = "<group>"; };
 		4B0F94FC208C1A1600FE41D9 /* NIB.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = NIB.cpp; sourceTree = "<group>"; };
 		4B0F94FD208C1A1600FE41D9 /* NIB.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = NIB.hpp; sourceTree = "<group>"; };
-		4B0F9500208C42A300FE41D9 /* Target.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; name = Target.hpp; path = AppleII/Target.hpp; sourceTree = "<group>"; };
 		4B1082C02C1A87CA00B07C5D /* CSL.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CSL.cpp; sourceTree = "<group>"; };
 		4B1082C12C1A87CA00B07C5D /* CSL.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = CSL.hpp; sourceTree = "<group>"; };
 		4B121F9A1E06293F00BFDA12 /* PCMSegmentEventSourceTests.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = PCMSegmentEventSourceTests.mm; sourceTree = "<group>"; };
@@ -1549,8 +1551,6 @@
 		4B14978D1EE4B4D200CE2596 /* CSZX8081.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CSZX8081.h; sourceTree = "<group>"; };
 		4B14978E1EE4B4D200CE2596 /* CSZX8081.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = CSZX8081.mm; sourceTree = "<group>"; };
 		4B1497971EE4B97F00CE2596 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = "Clock Signal/Base.lproj/ZX8081Options.xib"; sourceTree = SOURCE_ROOT; };
-		4B15A9FA208249BB005E6C8D /* StaticAnalyser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = StaticAnalyser.cpp; path = AppleII/StaticAnalyser.cpp; sourceTree = "<group>"; };
-		4B15A9FB208249BB005E6C8D /* StaticAnalyser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; name = StaticAnalyser.hpp; path = AppleII/StaticAnalyser.hpp; sourceTree = "<group>"; };
 		4B1667F61FFF1E2400A16032 /* Konami.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Konami.hpp; sourceTree = "<group>"; };
 		4B1667F91FFF215E00A16032 /* ASCII16kb.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = ASCII16kb.hpp; sourceTree = "<group>"; };
 		4B1667FA1FFF215E00A16032 /* ASCII8kb.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = ASCII8kb.hpp; sourceTree = "<group>"; };
@@ -1789,6 +1789,11 @@
 		4B5E560830B89D5000FFE0F8 /* Addressing.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Addressing.hpp; sourceTree = "<group>"; };
 		4B5E560930B89D5000FFE0F8 /* Addressing.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Addressing.cpp; sourceTree = "<group>"; };
 		4B5E560D30BFA60E00FFE0F8 /* CardDecoder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CardDecoder.hpp; sourceTree = "<group>"; };
+		4B5E562030C3220600FFE0F8 /* StaticAnalyser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = StaticAnalyser.hpp; sourceTree = "<group>"; };
+		4B5E562130C3220600FFE0F8 /* StaticAnalyser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = StaticAnalyser.cpp; sourceTree = "<group>"; };
+		4B5E562230C3220600FFE0F8 /* Target.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Target.hpp; sourceTree = "<group>"; };
+		4B5E562730C3221D00FFE0F8 /* StaticAnalyser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = StaticAnalyser.hpp; sourceTree = "<group>"; };
+		4B5E562830C3221D00FFE0F8 /* StaticAnalyser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = StaticAnalyser.cpp; sourceTree = "<group>"; };
 		4B5FADB81DE3151600AEC565 /* FileHolder.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = FileHolder.cpp; sourceTree = "<group>"; };
 		4B5FADB91DE3151600AEC565 /* FileHolder.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = FileHolder.hpp; sourceTree = "<group>"; };
 		4B5FADBE1DE3BF2B00AEC565 /* Microdisc.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Microdisc.cpp; sourceTree = "<group>"; };
@@ -3148,16 +3153,6 @@
 			name = "Test Binaries";
 			sourceTree = "<group>";
 		};
-		4B15A9FE20824C9F005E6C8D /* AppleII */ = {
-			isa = PBXGroup;
-			children = (
-				4B15A9FA208249BB005E6C8D /* StaticAnalyser.cpp */,
-				4B15A9FB208249BB005E6C8D /* StaticAnalyser.hpp */,
-				4B0F9500208C42A300FE41D9 /* Target.hpp */,
-			);
-			name = AppleII;
-			sourceTree = "<group>";
-		};
 		4B1667F81FFF1E2900A16032 /* Cartridges */ = {
 			isa = PBXGroup;
 			children = (
@@ -3800,6 +3795,25 @@
 			path = Plus4;
 			sourceTree = "<group>";
 		};
+		4B5E562330C3220600FFE0F8 /* AppleII */ = {
+			isa = PBXGroup;
+			children = (
+				4B5E562130C3220600FFE0F8 /* StaticAnalyser.cpp */,
+				4B5E562030C3220600FFE0F8 /* StaticAnalyser.hpp */,
+				4B5E562230C3220600FFE0F8 /* Target.hpp */,
+			);
+			path = AppleII;
+			sourceTree = "<group>";
+		};
+		4B5E562930C3221D00FFE0F8 /* AppleIIMassStorage */ = {
+			isa = PBXGroup;
+			children = (
+				4B5E562830C3221D00FFE0F8 /* StaticAnalyser.cpp */,
+				4B5E562730C3221D00FFE0F8 /* StaticAnalyser.hpp */,
+			);
+			path = AppleIIMassStorage;
+			sourceTree = "<group>";
+		};
 		4B6208CA2FD0675A003CBD7B /* Floppy */ = {
 			isa = PBXGroup;
 			children = (
@@ -4216,8 +4230,9 @@
 				4B8944EB201967B4007DE474 /* Acorn */,
 				4BC080CC26A257A200D03FD8 /* Amiga */,
 				4B894514201967B4007DE474 /* AmstradCPC */,
-				4B15A9FE20824C9F005E6C8D /* AppleII */,
+				4B5E562330C3220600FFE0F8 /* AppleII */,
 				4BE211FB253FC80800435408 /* AppleIIgs */,
+				4B5E562930C3221D00FFE0F8 /* AppleIIMassStorage */,
 				4BC1316C2346DE5000E4FF3D /* Atari2600 */,
 				4BC131722346DE9100E4FF3D /* AtariST */,
 				4B7A90EA20410A85008514A2 /* Coleco */,
@@ -6605,7 +6620,6 @@
 				4B92E26B234AE35100CD6D1B /* MFP68901.cpp in Sources */,
 				423820122B17CBC800964EFE /* StaticAnalyser.cpp in Sources */,
 				4B7F1898215486A200388727 /* StaticAnalyser.cpp in Sources */,
-				4B15A9FD208249BB005E6C8D /* StaticAnalyser.cpp in Sources */,
 				4B055AD31FAE9B0B0060FFFF /* Microdisc.cpp in Sources */,
 				4B055AB41FAE860F0060FFFF /* OricTAP.cpp in Sources */,
 				4B055AB71FAE860F0060FFFF /* TZX.cpp in Sources */,
@@ -6739,6 +6753,8 @@
 				4B8DF506254E3C9D00F3433C /* ADB.cpp in Sources */,
 				4B055A941FAE85B50060FFFF /* CommodoreROM.cpp in Sources */,
 				4BCF1AD72ECF884100109999 /* HostFSHandler.cpp in Sources */,
+				4B5E562430C3220600FFE0F8 /* StaticAnalyser.cpp in Sources */,
+				4B5E562C30C3221D00FFE0F8 /* StaticAnalyser.cpp in Sources */,
 				4B56173E2F44B384003CB7FE /* ROMLibrary.cpp in Sources */,
 				4BBB70A5202011C2002FE009 /* MultiMediaTarget.cpp in Sources */,
 				4B8318BC22D3E588006DB630 /* DisplayMetrics.cpp in Sources */,
@@ -6890,6 +6906,8 @@
 				4B1B58F6246CC4E8009C171E /* State.cpp in Sources */,
 				4B2BF19623E10F0100C3AD60 /* CSHighPrecisionTimer.m in Sources */,
 				4BE211FF253FC80900435408 /* StaticAnalyser.cpp in Sources */,
+				4B5E562A30C3221D00FFE0F8 /* StaticAnalyser.cpp in Sources */,
+				4B5E562630C3220600FFE0F8 /* StaticAnalyser.cpp in Sources */,
 				4B0F1BE22602FF9C00B85C66 /* ZX8081.cpp in Sources */,
 				4B8334951F5E25B60097E338 /* C1540.cpp in Sources */,
 				4B8DD39726360DDF00B3C866 /* Z80.cpp in Sources */,
@@ -7106,7 +7124,6 @@
 				4B051CB62680158600CA44E8 /* EXDos.cpp in Sources */,
 				4BB505782B962DDF0031C43C /* SoundGenerator.cpp in Sources */,
 				4B6ED2F0208E2F8A0047B343 /* WOZ.cpp in Sources */,
-				4B15A9FC208249BB005E6C8D /* StaticAnalyser.cpp in Sources */,
 				4B051CAC26783E2000CA44E8 /* Nick.cpp in Sources */,
 				4B5FADC01DE3BF2B00AEC565 /* Microdisc.cpp in Sources */,
 				4B0F1BDA2602FF9800B85C66 /* Video.cpp in Sources */,
@@ -7359,6 +7376,8 @@
 				4B7752A928217E200073E2C5 /* 65816Storage.cpp in Sources */,
 				4B06AAFB2C6460920034D014 /* Keyboard.cpp in Sources */,
 				4BC62FF228A149300036AE59 /* NSData+dataWithContentsOfGZippedFile.m in Sources */,
+				4B5E562B30C3221D00FFE0F8 /* StaticAnalyser.cpp in Sources */,
+				4B5E562530C3220600FFE0F8 /* StaticAnalyser.cpp in Sources */,
 				4B06AB152C6461A20034D014 /* MultiKeyboardMachine.cpp in Sources */,
 				4B6208CD2FD0675A003CBD7B /* 1770.cpp in Sources */,
 				4B7752AC28217E6E0073E2C5 /* StaticAnalyser.cpp in Sources */,
@@ -7463,7 +7482,6 @@
 				4B778F1E23A5EDC00000D260 /* DriveSpeedAccumulator.cpp in Sources */,
 				4B778F4323A5F1B00000D260 /* ImplicitSectors.cpp in Sources */,
 				4B7752B128217EA30073E2C5 /* StaticAnalyser.cpp in Sources */,
-				4B778F5123A5F2290000D260 /* StaticAnalyser.cpp in Sources */,
 				4B06AB0E2C6461700034D014 /* MultiMediaTarget.cpp in Sources */,
 				42437B332AC70833006DFED1 /* HDV.cpp in Sources */,
 				4B06AAE82C645FCD0034D014 /* RP5C01.cpp in Sources */,

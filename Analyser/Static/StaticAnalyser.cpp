@@ -14,6 +14,7 @@
 #include "Analyser/Static/AmstradCPC/StaticAnalyser.hpp"
 #include "Analyser/Static/AppleII/StaticAnalyser.hpp"
 #include "Analyser/Static/AppleIIgs/StaticAnalyser.hpp"
+#include "Analyser/Static/AppleIIMassStorage/StaticAnalyser.hpp"
 #include "Analyser/Static/Atari2600/StaticAnalyser.hpp"
 #include "Analyser/Static/AtariST/StaticAnalyser.hpp"
 #include "Analyser/Static/Coleco/StaticAnalyser.hpp"
@@ -401,6 +402,7 @@ TargetList Analyser::Static::GetTargets(const std::filesystem::path &path) {
 	append(TargetPlatform::AmstradCPC, AmstradCPC::GetTargets);
 	append(TargetPlatform::AppleII, AppleII::GetTargets);
 	append(TargetPlatform::AppleIIgs, AppleIIgs::GetTargets);
+	append(TargetPlatform::AppleIIMassStorage, AppleIIMassStorage::GetTargets);
 	append(TargetPlatform::Amiga, Amiga::GetTargets);
 	append(TargetPlatform::Atari2600, Atari2600::GetTargets);
 	append(TargetPlatform::AtariST, AtariST::GetTargets);
