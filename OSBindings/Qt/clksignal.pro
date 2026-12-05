@@ -48,6 +48,7 @@ SOURCES += \
 	$$SRC/Analyser/Static/AmstradCPC/*.cpp \
 	$$SRC/Analyser/Static/AppleII/*.cpp \
 	$$SRC/Analyser/Static/AppleIIgs/*.cpp \
+	$$SRC/Analyser/Static/AppleIIMassStorage/*.cpp \
 	$$SRC/Analyser/Static/Atari2600/*.cpp \
 	$$SRC/Analyser/Static/AtariST/*.cpp \
 	$$SRC/Analyser/Static/Coleco/*.cpp \
@@ -187,6 +188,7 @@ HEADERS += \
 	$$SRC/Analyser/Static/AmstradCPC/*.hpp \
 	$$SRC/Analyser/Static/AppleII/*.hpp \
 	$$SRC/Analyser/Static/AppleIIgs/*.hpp \
+	$$SRC/Analyser/Static/AppleIIMassStorage/*.hpp \
 	$$SRC/Analyser/Static/Atari2600/*.hpp \
 	$$SRC/Analyser/Static/AtariST/*.hpp \
 	$$SRC/Analyser/Static/Coleco/*.hpp \

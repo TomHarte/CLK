@@ -14,6 +14,7 @@
 #include "Analyser/Static/AmstradCPC/StaticAnalyser.hpp"
 #include "Analyser/Static/AppleII/StaticAnalyser.hpp"
 #include "Analyser/Static/AppleIIgs/StaticAnalyser.hpp"
+#include "Analyser/Static/AppleIIMassStorage/StaticAnalyser.hpp"
 #include "Analyser/Static/Atari2600/StaticAnalyser.hpp"
 #include "Analyser/Static/AtariST/StaticAnalyser.hpp"
 #include "Analyser/Static/Coleco/StaticAnalyser.hpp"
@@ -206,8 +207,10 @@ static Media GetMediaAndPlatforms(const std::filesystem::path &path, TargetPlatf
 				} else if constexpr (std::is_same<Type, Disk::DiskImageHolderBase *>::value) {
 					accumulator.insert(TargetPlatform::DiskII, std::shared_ptr<Disk::DiskImageHolderBase>(arg));
 				} else if constexpr (std::is_same<Type, MassStorage::MassStorageDevice *>::value) {
-					// TODO: or is it Apple IIgs?
-					accumulator.insert(TargetPlatform::AppleII, std::shared_ptr<MassStorage::MassStorageDevice>(arg));
+					accumulator.insert(
+						TargetPlatform::AppleIIMassStorage,
+						std::shared_ptr<MassStorage::MassStorageDevice>(arg)
+					);
 				} else {
 					static_assert(always_false_v<Type>, "Unexpected type encountered.");
 				}
@@ -253,7 +256,7 @@ static Media GetMediaAndPlatforms(const std::filesystem::path &path, TargetPlatf
 
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::G64>>(TargetPlatform::Commodore8bit, ".g64");
 
-	accumulator.try_standard<MassStorage::HDV>(TargetPlatform::AppleII, ".hdv");
+	accumulator.try_standard<MassStorage::HDV>(TargetPlatform::AppleIIMassStorage, ".hdv");
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::HFE>>(
 		TargetPlatform::Acorn | TargetPlatform::AmstradCPC | TargetPlatform::Commodore |
 		TargetPlatform::Oric | TargetPlatform::ZXSpectrum,
@@ -399,6 +402,7 @@ TargetList Analyser::Static::GetTargets(const std::filesystem::path &path) {
 	append(TargetPlatform::AmstradCPC, AmstradCPC::GetTargets);
 	append(TargetPlatform::AppleII, AppleII::GetTargets);
 	append(TargetPlatform::AppleIIgs, AppleIIgs::GetTargets);
+	append(TargetPlatform::AppleIIMassStorage, AppleIIMassStorage::GetTargets);
 	append(TargetPlatform::Amiga, Amiga::GetTargets);
 	append(TargetPlatform::Atari2600, Atari2600::GetTargets);
 	append(TargetPlatform::AtariST, AtariST::GetTargets);

@@ -50,7 +50,7 @@ bool DirectAccessDevice::write(const Target::CommandState &state, Target::Respon
 		device_->get_block_size() * specs.number_of_blocks,
 		[this, specs] (const Target::CommandState &state, Target::Responder &responder) {
 			const auto received_data = state.received_data();
-			const auto block_size = ssize_t(device_->get_block_size());
+			const auto block_size = size_t(device_->get_block_size());
 			for(uint32_t offset = 0; offset < specs.number_of_blocks; ++offset) {
 				std::span<const uint8_t> span(
 					&received_data[offset * block_size],

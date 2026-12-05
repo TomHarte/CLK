@@ -18,6 +18,7 @@ set(CLK_SOURCES
 	Analyser/Static/AmstradCPC/StaticAnalyser.cpp
 	Analyser/Static/AppleII/StaticAnalyser.cpp
 	Analyser/Static/AppleIIgs/StaticAnalyser.cpp
+	Analyser/Static/AppleIIMassStorage/StaticAnalyser.cpp
 	Analyser/Static/Atari2600/StaticAnalyser.cpp
 	Analyser/Static/AtariST/StaticAnalyser.cpp
 	Analyser/Static/Coleco/StaticAnalyser.cpp
