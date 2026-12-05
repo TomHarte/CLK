@@ -12,6 +12,7 @@
 #include "Analyser/Static/AppleIIgs/Target.hpp"
 
 #include <cstdint>
+#include <set>
 
 namespace {
 
@@ -87,6 +88,72 @@ std::optional<BlockRange> prodos_volume(const Storage::MassStorage::MassStorageD
 	return std::nullopt;
 }
 
+struct FileNotes {
+	std::set<uint8_t> types;
+	bool forked = false;
+};
+
+FileNotes scan_files(
+	const Storage::MassStorage::MassStorageDevice &device,
+	const BlockRange volume_range,
+	const uint16_t directory = 2
+) {
+	FileNotes result;
+
+	uint16_t next = directory;
+	while(next) {
+		// Grab directory block.
+		const auto block = device.get_block(next  + volume_range.start);
+		if(block.empty()) {
+			break;
+		}
+		next = uint16_t((block[1] << 8) | block[0]);
+
+		// Parse all contents, recursing on directories but otherwise accumulating
+		// file types.
+		size_t offset = 4;
+
+		while(offset < 512) {
+			const uint8_t *const entry = &block[offset];
+			offset += 39;
+
+			const uint8_t type = entry[0] >> 4;
+			switch(type) {
+				default:
+				break;
+
+				case 0xd: {
+					// Subdirectory. Recurse.
+					const auto key = uint16_t((entry[0x12] << 8) | entry[0x11]);
+					const auto subnotes = scan_files(
+						device,
+						volume_range,
+						key
+					);
+
+					result.forked |= subnotes.forked;
+					result.types.insert(subnotes.types.begin(), subnotes.types.end());
+				} break;
+
+				case 0x5:	// A resource fork, GS/OS style.
+					result.forked = true;
+				break;
+
+				case 0x1:
+				case 0x2:
+				case 0x3:
+						// Various kinds of file; there is a differnece in how to get their
+						// contents, but it doesn't matter here.
+					result.types.insert(entry[0x10]);
+				break;
+			}
+		}
+	}
+
+	return result;
+}
+
+
 bool is_iigs(const Storage::MassStorage::MassStorageDevice &device) {
 	const auto volume = prodos_volume(device);
 	if(!volume) {
@@ -95,13 +162,46 @@ bool is_iigs(const Storage::MassStorage::MassStorageDevice &device) {
 		return true;
 	}
 
-	// TODO: search ProDOS volume for target indicators.
-	//
-	// If there's a GS system, it's IIgs for sure. And it's probably worth installing
-	// the SCSI drivers?
-	//
-	// If it's plain PRODOS then: ideas to come.
-	return true;
+	const auto file_notes = scan_files(device, *volume);
+	if(file_notes.forked) {
+		return true;
+	}
+
+	const std::set<uint8_t> iigs_file_types = {
+		0x50,	// Apple IIgs word processor
+		0x51,	// Apple IIgs spreadsheet
+		0x52,	// Apple IIgs database
+		0xab,	// Apple IIgs BASIC program
+		0xac,	// Apple IIgs BASIC TDF
+		0xad,	// Apple IIgs BASIC data
+		0xb0,	// Apple IIgs source code
+		0xb1,	// Apple IIgs object code
+		0xb2,	// Apple IIgs library file
+		0xb3,	// GS/OS application
+		0xb4,	// GS/OS run-time library
+		0xb5,	// GS/OS shell application
+		0xbb,	// Apple IIgs device driver
+		0xbd,	// GS/OS file system translator
+		0xbf,	// GS/OS document
+		0xc0,	// Packed super hi-res picture
+		0xc1,	// Super hi-res picture
+		0xf9,	// GS/OS system file
+	};
+
+	auto it1 = file_notes.types.begin();
+	auto it2 = iigs_file_types.begin();
+
+	while(it1 != file_notes.types.end() && it2 != iigs_file_types.end()) {
+		if(*it1 == *it2) {
+			return true;
+		}
+		if(*it1 < *it2) {
+			++it1;
+		} else {
+			++it2;
+		}
+	}
+	return false;
 }
 
 }
