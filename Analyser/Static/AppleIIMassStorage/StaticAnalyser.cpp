@@ -158,12 +158,11 @@ FileNotes scan_files(
 }
 
 
-bool is_iigs(const Storage::MassStorage::MassStorageDevice &device) {
+std::optional<bool> is_iigs(const Storage::MassStorage::MassStorageDevice &device) {
 	const auto volume = prodos_volume(device);
 	if(!volume) {
-		// Somewhat arbitrary, but default to the more-capable machine if there's not obviously
-		// a valid volume at all.
-		return true;
+		// No ProDOS volume found => not an Apple II image, for practical purposes.
+		return std::nullopt;
 	}
 
 	const auto file_notes = scan_files(device, *volume);
@@ -226,8 +225,13 @@ Analyser::Static::TargetList Analyser::Static::AppleIIMassStorage::GetTargets(
 	}
 	const auto &device = media.mass_storage_devices[0];
 
+	const auto is_iigs = ::is_iigs(*device);
+	if(!is_iigs.has_value()) {
+		return {};
+	}
+
 	TargetList targets;
-	if(is_iigs(*device)) {
+	if(*is_iigs) {
 		auto target = std::make_unique<AppleIIgs::Target>();
 		target->media = media;
 		target->scsi_controller = AppleIIgs::SCSIController::AppleSCSI;
