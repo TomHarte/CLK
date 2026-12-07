@@ -11,6 +11,10 @@
 #include "Analyser/Static/AppleII/Target.hpp"
 #include "Analyser/Static/AppleIIgs/Target.hpp"
 
+// TODO: one day, maybe, add the Apple III?
+
+#include "Storage/MassStorage/Encodings/ProDOS.hpp"
+
 #include <cstdint>
 #include <set>
 
@@ -167,25 +171,30 @@ bool is_iigs(const Storage::MassStorage::MassStorageDevice &device) {
 		return true;
 	}
 
+	using namespace Storage::MassStorage::Encodings::Apple::ProDOS;
+
+	// Likely non-exhaustive, these are the filetypes that very obviously
+	// indicate an Apple IIgs is expected by having Apple IIgs or GS/OS
+	// in the name..
 	const std::set<uint8_t> iigs_file_types = {
-		0x50,	// Apple IIgs word processor
-		0x51,	// Apple IIgs spreadsheet
-		0x52,	// Apple IIgs database
-		0xab,	// Apple IIgs BASIC program
-		0xac,	// Apple IIgs BASIC TDF
-		0xad,	// Apple IIgs BASIC data
-		0xb0,	// Apple IIgs source code
-		0xb1,	// Apple IIgs object code
-		0xb2,	// Apple IIgs library file
-		0xb3,	// GS/OS application
-		0xb4,	// GS/OS run-time library
-		0xb5,	// GS/OS shell application
-		0xbb,	// Apple IIgs device driver
-		0xbd,	// GS/OS file system translator
-		0xbf,	// GS/OS document
-		0xc0,	// Packed super hi-res picture
-		0xc1,	// Super hi-res picture
-		0xf9,	// GS/OS system file
+		FileType::AppleIIgsWordProcessor,
+		FileType::AppleIIgsSpreadsheet,
+		FileType::AppleIIgsDatabase,
+		FileType::AppleIIgsBASICProgram,
+		FileType::AppleIIgsBASICTDF,
+		FileType::AppleIIgsBASICData,
+		FileType::AppleIIgsSourceCode,
+		FileType::AppleIIgsObjectCode,
+		FileType::AppleIIgsLibraryFile,
+		FileType::GSOSApplication,
+		FileType::GSOSRuntimeLibrary,
+		FileType::GSOSShellLibrary,
+		FileType::AppleIIgsDeviceDriver,
+		FileType::GSOSFileSystemTranslator,
+		FileType::GSOSDocument,
+		FileType::PackedSuperHiresPicture,
+		FileType::SuperHiresPicture,
+		FileType::GSOSSystemFile,
 	};
 
 	auto it1 = file_notes.types.begin();
