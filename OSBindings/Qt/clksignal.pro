@@ -105,8 +105,10 @@ SOURCES += \
 	$$SRC/Machines/Amiga/*.cpp \
 	$$SRC/Machines/AmstradCPC/*.cpp \
 	$$SRC/Machines/Apple/ADB/*.cpp \
-	$$SRC/Machines/Apple/AppleII/*.cpp \
-	$$SRC/Machines/Apple/AppleIIgs/*.cpp \
+	$$SRC/Machines/Apple/AppleII/Cards/*.cpp \
+	$$SRC/Machines/Apple/AppleII/II/*.cpp \
+	$$SRC/Machines/Apple/AppleII/IIgs/*.cpp \
+	$$SRC/Machines/Apple/AppleII/Joystick/*.cpp \
 	$$SRC/Machines/Apple/Macintosh/*.cpp \
 	$$SRC/Machines/Atari/2600/*.cpp \
 	$$SRC/Machines/Atari/ST/*.cpp \
@@ -256,8 +258,11 @@ HEADERS += \
 	$$SRC/Machines/Amiga/*.hpp \
 	$$SRC/Machines/AmstradCPC/*.hpp \
 	$$SRC/Machines/Apple/ADB/*.hpp \
-	$$SRC/Machines/Apple/AppleII/*.hpp \
-	$$SRC/Machines/Apple/AppleIIgs/*.hpp \
+	$$SRC/Machines/Apple/AppleII/Cards/*.hpp \
+	$$SRC/Machines/Apple/AppleII/II/*.hpp \
+	$$SRC/Machines/Apple/AppleII/IIgs/*.hpp \
+	$$SRC/Machines/Apple/AppleII/Joystick/*.hpp \
+	$$SRC/Machines/Apple/AppleII/Switches/*.hpp \
 	$$SRC/Machines/Apple/Macintosh/*.hpp \
 	$$SRC/Machines/Atari/2600/*.hpp \
 	$$SRC/Machines/Atari/ST/*.hpp \

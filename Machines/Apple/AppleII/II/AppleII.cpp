@@ -17,18 +17,20 @@
 #include "Components/AudioToggle/AudioToggle.hpp"
 #include "Components/AY38910/AY38910.hpp"
 
+#include "Outputs/Log.hpp"
 #include "Outputs/Speaker/Implementation/CompoundSource.hpp"
 #include "Outputs/Speaker/Implementation/LowpassSpeaker.hpp"
-#include "Outputs/Log.hpp"
 
-#include "AuxiliaryMemorySwitches.hpp"
-#include "Card.hpp"
-#include "CardDecoder.hpp"
-#include "DiskIICard.hpp"
-#include "Joystick.hpp"
-#include "LanguageCardSwitches.hpp"
-#include "Mockingboard.hpp"
-#include "SCSICard.hpp"
+#include "Machines/Apple/AppleII/Switches/AuxiliaryMemory.hpp"
+#include "Machines/Apple/AppleII/Switches/LanguageCard.hpp"
+
+#include "Machines/Apple/AppleII/Cards/Card.hpp"
+#include "Machines/Apple/AppleII/Cards/CardDecoder.hpp"
+#include "Machines/Apple/AppleII/Cards/DiskII.hpp"
+#include "Machines/Apple/AppleII/Cards/Mockingboard.hpp"
+#include "Machines/Apple/AppleII/Cards/SCSI.hpp"
+
+#include "Machines/Apple/AppleII/Joystick/Joystick.hpp"
 #include "Video.hpp"
 
 #include "Analyser/Static/AppleII/Target.hpp"

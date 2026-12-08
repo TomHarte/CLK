@@ -19,7 +19,7 @@
 #include "../../Activity/Observer.hpp"
 
 // There are machine-specific controls for the following:
-#include "../../Machines/Apple/AppleII/AppleII.hpp"
+#include "../../Machines/Apple/AppleII/II/AppleII.hpp"
 #include "../../Machines/Atari/2600/Atari2600.hpp"
 #include "../../Machines/Sinclair/ZX8081/ZX8081.hpp"
 

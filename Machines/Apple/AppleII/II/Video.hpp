@@ -11,7 +11,7 @@
 #include "Outputs/CRT/CRT.hpp"
 #include "ClockReceiver/ClockReceiver.hpp"
 
-#include "VideoSwitches.hpp"
+#include "Machines/Apple/AppleII/Switches/Video.hpp"
 
 #include <array>
 #include <vector>

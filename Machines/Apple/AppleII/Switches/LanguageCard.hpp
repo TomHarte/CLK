@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "MemorySwitches.hpp"
+#include "Memory.hpp"
 
 namespace Apple::II {
 

@@ -14,8 +14,8 @@
 #include <cstdint>
 #include <vector>
 
-#include "Machines/Apple/AppleII/LanguageCardSwitches.hpp"
-#include "Machines/Apple/AppleII/AuxiliaryMemorySwitches.hpp"
+#include "Machines/Apple/AppleII/Switches/LanguageCard.hpp"
+#include "Machines/Apple/AppleII/Switches/AuxiliaryMemory.hpp"
 
 namespace Apple::IIgs {
 

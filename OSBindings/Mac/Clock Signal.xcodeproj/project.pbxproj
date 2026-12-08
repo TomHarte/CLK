@@ -39,9 +39,6 @@
 		42E5C3932AC46A7700DA093D /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42E5C3922AC46A7700DA093D /* Carbon.framework */; };
 		42EB81282B23AAC300429AF4 /* IMD.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 42EB81262B23AAC300429AF4 /* IMD.cpp */; };
 		42EB81292B23AAC300429AF4 /* IMD.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 42EB81262B23AAC300429AF4 /* IMD.cpp */; };
-		42EB812D2B4700B700429AF4 /* MemoryMap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 42EB812C2B47008D00429AF4 /* MemoryMap.cpp */; };
-		42EB812E2B4700B700429AF4 /* MemoryMap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 42EB812C2B47008D00429AF4 /* MemoryMap.cpp */; };
-		42EB812F2B4700B800429AF4 /* MemoryMap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 42EB812C2B47008D00429AF4 /* MemoryMap.cpp */; };
 		4B01710F2FB6ADA700302CEF /* QuickLoadCompositeDynamicCropOptions.xib in Resources */ = {isa = PBXBuildFile; fileRef = 4B01710D2FB6ADA700302CEF /* QuickLoadCompositeDynamicCropOptions.xib */; };
 		4B0171122FBBA40F00302CEF /* DiskController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B0171112FBBA40F00302CEF /* DiskController.cpp */; };
 		4B0171132FBBA40F00302CEF /* DiskController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B0171112FBBA40F00302CEF /* DiskController.cpp */; };
@@ -168,31 +165,23 @@
 		4B06AAD22C645F190034D014 /* I2C.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2A1CD92BA775C5004496CE /* I2C.cpp */; };
 		4B06AAD32C645F1F0034D014 /* MSX.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B79A4FF1FC913C900EEDAD5 /* MSX.cpp */; };
 		4B06AAD42C645F250034D014 /* Oric.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCF1FA21DADC3DD0039D2E7 /* Oric.cpp */; };
-		4B06AAD52C645F290034D014 /* AppleII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE0050227CE8CA000CA200 /* AppleII.cpp */; };
 		4B06AAD62C645F2D0034D014 /* AtariST.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B0ACC0623775819008902D0 /* AtariST.cpp */; };
-		4B06AAD72C645F330034D014 /* AppleIIgs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BE21214253FCE9C00435408 /* AppleIIgs.cpp */; };
 		4B06AAD82C645F370034D014 /* MasterSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B7F188C2154825D00388727 /* MasterSystem.cpp */; };
 		4B06AAD92C645F5D0034D014 /* SN76489.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BB0A6592044FD3000FB3688 /* SN76489.cpp */; };
 		4B06AADA2C645F650034D014 /* MemorySlotHandler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BF0BC67297108D100CCA2B5 /* MemorySlotHandler.cpp */; };
 		4B06AADB2C645F6D0034D014 /* DiskROM.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BEBFB4F2002DB30000708CC /* DiskROM.cpp */; };
 		4B06AADC2C645F720034D014 /* BD500.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B7BA03523CEB86000B98D9E /* BD500.cpp */; };
 		4B06AADD2C645F790034D014 /* Microdisc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B5FADBE1DE3BF2B00AEC565 /* Microdisc.cpp */; };
-		4B06AADE2C645F7E0034D014 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF4F7254E36AD00F3433C /* Video.cpp */; };
 		4B06AADF2C645F830034D014 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BB5056F2B962DDF0031C43C /* Video.cpp */; };
-		4B06AAE02C645F870034D014 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE004D227CE8CA000CA200 /* Video.cpp */; };
 		4B06AAE12C645F8B0034D014 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2BFDB01DAEF5FF001A68B8 /* Video.cpp */; };
 		4B06AAE22C645F970034D014 /* PCBooter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 423820422B1A90BE00964EFE /* PCBooter.cpp */; };
 		4B06AAE32C645F9E0034D014 /* StringSerialiser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B17B58920A8A9D9007CCA8F /* StringSerialiser.cpp */; };
-		4B06AAE42C645FA50034D014 /* DiskIICard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE004E227CE8CA000CA200 /* DiskIICard.cpp */; };
-		4B06AAE52C645FAA0034D014 /* SCSICard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4C81C328B3C5CD00F84AE9 /* SCSICard.cpp */; };
-		4B06AAE62C645FB10034D014 /* ADB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF503254E3C9D00F3433C /* ADB.cpp */; };
 		4B06AAE72C645FBC0034D014 /* DMAController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B0ACC0723775819008902D0 /* DMAController.cpp */; };
 		4B06AAE82C645FCD0034D014 /* RP5C01.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BF0BC6F2973318E00CCA2B5 /* RP5C01.cpp */; };
 		4B06AAE92C645FD30034D014 /* Jasmin.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B7BA02E23C2B19B00B98D9E /* Jasmin.cpp */; };
 		4B06AAEA2C645FDD0034D014 /* Bus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE1DEF25D4C3FA00AE7A2B /* Bus.cpp */; };
 		4B06AAEB2C645FE80034D014 /* Keyboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B54C0C11F8D91CD0050900F /* Keyboard.cpp */; };
 		4B06AAEC2C645FF50034D014 /* Keyboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2E86CD25D8D8C70024F1E9 /* Keyboard.cpp */; };
-		4B06AAED2C6460040034D014 /* Sound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B1EC714255398B000A1F44B /* Sound.cpp */; };
 		4B06AAEE2C64600C0034D014 /* Vic20.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4DC81F1D2C2425003C5BF8 /* Vic20.cpp */; };
 		4B06AAEF2C6460180034D014 /* Keyboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B051CAE267C1CA200CA44E8 /* Keyboard.cpp */; };
 		4B06AAF02C6460240034D014 /* ReactiveDevice.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2E86B525D7490E0024F1E9 /* ReactiveDevice.cpp */; };
@@ -301,8 +290,6 @@
 		4B1B88C9202E469400B67DFF /* MultiJoystickMachine.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B1B88C6202E469300B67DFF /* MultiJoystickMachine.cpp */; };
 		4B1D08061E0F7A1100763741 /* TimeTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4B1D08051E0F7A1100763741 /* TimeTests.mm */; };
 		4B1E85811D176468001EF87D /* 6532Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1E85801D176468001EF87D /* 6532Tests.swift */; };
-		4B1EC716255398B000A1F44B /* Sound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B1EC714255398B000A1F44B /* Sound.cpp */; };
-		4B1EC717255398B000A1F44B /* Sound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B1EC714255398B000A1F44B /* Sound.cpp */; };
 		4B1EDB451E39A0AC009D6819 /* chip.png in Resources */ = {isa = PBXBuildFile; fileRef = 4B1EDB431E39A0AC009D6819 /* chip.png */; };
 		4B1FBE202D77AAC500BAC888 /* ProcessorByModel.hpp in Resources */ = {isa = PBXBuildFile; fileRef = 4B1FBE1F2D77AAC500BAC888 /* ProcessorByModel.hpp */; };
 		4B1FBE212D77AAC500BAC888 /* ProcessorByModel.hpp in Resources */ = {isa = PBXBuildFile; fileRef = 4B1FBE1F2D77AAC500BAC888 /* ProcessorByModel.hpp */; };
@@ -334,8 +321,6 @@
 		4B2E86C925D892EF0024F1E9 /* DAT.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BE8EB6425C750B50040BC40 /* DAT.cpp */; };
 		4B2E86CF25D8D8C70024F1E9 /* Keyboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2E86CD25D8D8C70024F1E9 /* Keyboard.cpp */; };
 		4B2E86D025D8D8C70024F1E9 /* Keyboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2E86CD25D8D8C70024F1E9 /* Keyboard.cpp */; };
-		4B2E86E225DC95150024F1E9 /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2E86E025DC95150024F1E9 /* Joystick.cpp */; };
-		4B2E86E325DC95150024F1E9 /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B2E86E025DC95150024F1E9 /* Joystick.cpp */; };
 		4B302184208A550100773308 /* DiskII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B302183208A550100773308 /* DiskII.cpp */; };
 		4B302185208A550100773308 /* DiskII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B302183208A550100773308 /* DiskII.cpp */; };
 		4B30512D1D989E2200B4FED8 /* Drive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B30512B1D989E2200B4FED8 /* Drive.cpp */; };
@@ -399,8 +384,6 @@
 		4B4A76301DB1A3FA007AAE2E /* AY38910.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4A762E1DB1A3FA007AAE2E /* AY38910.cpp */; };
 		4B4B1A3C200198CA00A0F866 /* KonamiSCC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4B1A3A200198C900A0F866 /* KonamiSCC.cpp */; };
 		4B4B1A3D200198CA00A0F866 /* KonamiSCC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4B1A3A200198C900A0F866 /* KonamiSCC.cpp */; };
-		4B4C81C528B3C5CD00F84AE9 /* SCSICard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4C81C328B3C5CD00F84AE9 /* SCSICard.cpp */; };
-		4B4C81C628B3C5CD00F84AE9 /* SCSICard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4C81C328B3C5CD00F84AE9 /* SCSICard.cpp */; };
 		4B4C81CA28B56CF800F84AE9 /* MacintoshVolume.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4C81C928B56CF800F84AE9 /* MacintoshVolume.cpp */; };
 		4B4C81CB28B56CF800F84AE9 /* MacintoshVolume.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4C81C928B56CF800F84AE9 /* MacintoshVolume.cpp */; };
 		4B4DC8211D2C2425003C5BF8 /* Vic20.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B4DC81F1D2C2425003C5BF8 /* Vic20.cpp */; };
@@ -657,9 +640,6 @@
 		4B80CD6F2568A82C00176FCC /* DiskIIDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B80CD6D2568A82600176FCC /* DiskIIDrive.cpp */; };
 		4B80CD76256CA16400176FCC /* 2MG.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B80CD74256CA15E00176FCC /* 2MG.cpp */; };
 		4B80CD77256CA16600176FCC /* 2MG.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B80CD74256CA15E00176FCC /* 2MG.cpp */; };
-		4B8318B022D3E531006DB630 /* AppleII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE0050227CE8CA000CA200 /* AppleII.cpp */; };
-		4B8318B122D3E53A006DB630 /* DiskIICard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE004E227CE8CA000CA200 /* DiskIICard.cpp */; };
-		4B8318B222D3E53C006DB630 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE004D227CE8CA000CA200 /* Video.cpp */; };
 		4B8318B322D3E540006DB630 /* Audio.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9378E222A199C600973513 /* Audio.cpp */; };
 		4B8318B422D3E546006DB630 /* DriveSpeedAccumulator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BB4BFAC22A33DE50069048D /* DriveSpeedAccumulator.cpp */; };
 		4B8318B522D3E548006DB630 /* Macintosh.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE0058227CFFCA000CA200 /* Macintosh.cpp */; };
@@ -725,10 +705,6 @@
 		4B8DD39726360DDF00B3C866 /* Z80.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DD39526360DDF00B3C866 /* Z80.cpp */; };
 		4B8DD39826360DDF00B3C866 /* Z80.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DD39526360DDF00B3C866 /* Z80.cpp */; };
 		4B8DF4D825465B7500F3433C /* IIgsMemoryMapTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF4D725465B7500F3433C /* IIgsMemoryMapTests.mm */; };
-		4B8DF4F9254E36AE00F3433C /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF4F7254E36AD00F3433C /* Video.cpp */; };
-		4B8DF4FA254E36AE00F3433C /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF4F7254E36AD00F3433C /* Video.cpp */; };
-		4B8DF505254E3C9D00F3433C /* ADB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF503254E3C9D00F3433C /* ADB.cpp */; };
-		4B8DF506254E3C9D00F3433C /* ADB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF503254E3C9D00F3433C /* ADB.cpp */; };
 		4B8DF5142550D62A00F3433C /* 65816kromTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8DF5132550D62900F3433C /* 65816kromTests.swift */; };
 		4B8DF6212550D91600F3433C /* CPULDR-trace_compare.log in Resources */ = {isa = PBXBuildFile; fileRef = 4B8DF5222550D91400F3433C /* CPULDR-trace_compare.log */; };
 		4B8DF6222550D91600F3433C /* CPULSR-trace_compare.log in Resources */ = {isa = PBXBuildFile; fileRef = 4B8DF5232550D91400F3433C /* CPULSR-trace_compare.log */; };
@@ -813,6 +789,36 @@
 		4B9F11C92272375400701480 /* qltrace.txt.gz in Resources */ = {isa = PBXBuildFile; fileRef = 4B9F11C82272375400701480 /* qltrace.txt.gz */; };
 		4B9F11CA2272433900701480 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 4B69FB451C4D950F00B5F0AA /* libz.tbd */; };
 		4B9F11CC22729B3600701480 /* OPCLOGR2.BIN in Resources */ = {isa = PBXBuildFile; fileRef = 4B9F11CB22729B3500701480 /* OPCLOGR2.BIN */; };
+		4B9F65C830C836F20078CFE3 /* ADB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B530C836F20078CFE3 /* ADB.cpp */; };
+		4B9F65C930C836F20078CFE3 /* AppleII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B030C836F20078CFE3 /* AppleII.cpp */; };
+		4B9F65CA30C836F20078CFE3 /* AppleIIgs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B730C836F20078CFE3 /* AppleIIgs.cpp */; };
+		4B9F65CB30C836F20078CFE3 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65BD30C836F20078CFE3 /* Video.cpp */; };
+		4B9F65CD30C836F20078CFE3 /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65C030C836F20078CFE3 /* Joystick.cpp */; };
+		4B9F65CF30C836F20078CFE3 /* Sound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65BB30C836F20078CFE3 /* Sound.cpp */; };
+		4B9F65D030C836F20078CFE3 /* MemoryMap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B930C836F20078CFE3 /* MemoryMap.cpp */; };
+		4B9F65D130C836F20078CFE3 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B230C836F20078CFE3 /* Video.cpp */; };
+		4B9F65D230C836F20078CFE3 /* ADB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B530C836F20078CFE3 /* ADB.cpp */; };
+		4B9F65D330C836F20078CFE3 /* AppleII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B030C836F20078CFE3 /* AppleII.cpp */; };
+		4B9F65D430C836F20078CFE3 /* AppleIIgs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B730C836F20078CFE3 /* AppleIIgs.cpp */; };
+		4B9F65D530C836F20078CFE3 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65BD30C836F20078CFE3 /* Video.cpp */; };
+		4B9F65D730C836F20078CFE3 /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65C030C836F20078CFE3 /* Joystick.cpp */; };
+		4B9F65D930C836F20078CFE3 /* Sound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65BB30C836F20078CFE3 /* Sound.cpp */; };
+		4B9F65DA30C836F20078CFE3 /* MemoryMap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B930C836F20078CFE3 /* MemoryMap.cpp */; };
+		4B9F65DB30C836F20078CFE3 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B230C836F20078CFE3 /* Video.cpp */; };
+		4B9F65DC30C836F20078CFE3 /* ADB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B530C836F20078CFE3 /* ADB.cpp */; };
+		4B9F65DD30C836F20078CFE3 /* AppleII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B030C836F20078CFE3 /* AppleII.cpp */; };
+		4B9F65DE30C836F20078CFE3 /* AppleIIgs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B730C836F20078CFE3 /* AppleIIgs.cpp */; };
+		4B9F65DF30C836F20078CFE3 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65BD30C836F20078CFE3 /* Video.cpp */; };
+		4B9F65E130C836F20078CFE3 /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65C030C836F20078CFE3 /* Joystick.cpp */; };
+		4B9F65E330C836F20078CFE3 /* Sound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65BB30C836F20078CFE3 /* Sound.cpp */; };
+		4B9F65E430C836F20078CFE3 /* MemoryMap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B930C836F20078CFE3 /* MemoryMap.cpp */; };
+		4B9F65E530C836F20078CFE3 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65B230C836F20078CFE3 /* Video.cpp */; };
+		4B9F65ED30C838950078CFE3 /* DiskII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65EC30C838950078CFE3 /* DiskII.cpp */; };
+		4B9F65EE30C838950078CFE3 /* DiskII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65EC30C838950078CFE3 /* DiskII.cpp */; };
+		4B9F65EF30C838950078CFE3 /* DiskII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65EC30C838950078CFE3 /* DiskII.cpp */; };
+		4B9F65F230C84A020078CFE3 /* SCSI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65F130C84A020078CFE3 /* SCSI.cpp */; };
+		4B9F65F330C84A020078CFE3 /* SCSI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65F130C84A020078CFE3 /* SCSI.cpp */; };
+		4B9F65F430C84A020078CFE3 /* SCSI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65F130C84A020078CFE3 /* SCSI.cpp */; };
 		4BA0F68E1EEA0E8400E9489E /* ZX8081.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BA0F68C1EEA0E8400E9489E /* ZX8081.cpp */; };
 		4BA3AF742F0EC4AD0088C3BC /* CopiesAndFills.metal in Sources */ = {isa = PBXBuildFile; fileRef = 4BA3AF6C2F0EC4AD0088C3BC /* CopiesAndFills.metal */; };
 		4BA3AF752F0EC4AD0088C3BC /* Fragments.metal in Sources */ = {isa = PBXBuildFile; fileRef = 4BA3AF6D2F0EC4AD0088C3BC /* Fragments.metal */; };
@@ -1187,9 +1193,6 @@
 		4BCC76B82E5F899D00F0D39D /* VHD.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCC76B52E5F899D00F0D39D /* VHD.cpp */; };
 		4BCD634922D6756400F567F1 /* MacintoshDoubleDensityDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCD634722D6756400F567F1 /* MacintoshDoubleDensityDrive.cpp */; };
 		4BCD634A22D6756400F567F1 /* MacintoshDoubleDensityDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCD634722D6756400F567F1 /* MacintoshDoubleDensityDrive.cpp */; };
-		4BCE0051227CE8CA000CA200 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE004D227CE8CA000CA200 /* Video.cpp */; };
-		4BCE0052227CE8CA000CA200 /* DiskIICard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE004E227CE8CA000CA200 /* DiskIICard.cpp */; };
-		4BCE0053227CE8CA000CA200 /* AppleII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE0050227CE8CA000CA200 /* AppleII.cpp */; };
 		4BCE005A227CFFCA000CA200 /* Macintosh.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE0058227CFFCA000CA200 /* Macintosh.cpp */; };
 		4BCE005D227D30CC000CA200 /* MemoryPacker.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE005B227D30CC000CA200 /* MemoryPacker.cpp */; };
 		4BCE0060227D39AB000CA200 /* Video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE005E227D39AB000CA200 /* Video.cpp */; };
@@ -1238,8 +1241,6 @@
 		4BE211DE253E4E4800435408 /* 65C02_no_Rockwell_test.bin in Resources */ = {isa = PBXBuildFile; fileRef = 4BE211DD253E4E4800435408 /* 65C02_no_Rockwell_test.bin */; };
 		4BE211FF253FC80900435408 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BE211FE253FC80900435408 /* StaticAnalyser.cpp */; };
 		4BE21200253FC80900435408 /* StaticAnalyser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BE211FE253FC80900435408 /* StaticAnalyser.cpp */; };
-		4BE21219253FCE9C00435408 /* AppleIIgs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BE21214253FCE9C00435408 /* AppleIIgs.cpp */; };
-		4BE2121A253FCE9C00435408 /* AppleIIgs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BE21214253FCE9C00435408 /* AppleIIgs.cpp */; };
 		4BE34438238389E10058E78F /* AtariSTVideoTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4BE34437238389E10058E78F /* AtariSTVideoTests.mm */; };
 		4BE76CF922641ED400ACD6FA /* QLTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4BE76CF822641ED300ACD6FA /* QLTests.mm */; };
 		4BE8EB6625C750B50040BC40 /* DAT.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BE8EB6425C750B50040BC40 /* DAT.cpp */; };
@@ -1415,7 +1416,6 @@
 		42EB81252B21788200429AF4 /* RTC.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RTC.hpp; sourceTree = "<group>"; };
 		42EB81262B23AAC300429AF4 /* IMD.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = IMD.cpp; sourceTree = "<group>"; };
 		42EB81272B23AAC300429AF4 /* IMD.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = IMD.hpp; sourceTree = "<group>"; };
-		42EB812C2B47008D00429AF4 /* MemoryMap.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MemoryMap.cpp; sourceTree = "<group>"; };
 		4B01710E2FB6ADA700302CEF /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/QuickLoadCompositeDynamicCropOptions.xib; sourceTree = "<group>"; };
 		4B0171102FBBA40F00302CEF /* DiskController.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DiskController.hpp; sourceTree = "<group>"; };
 		4B0171112FBBA40F00302CEF /* DiskController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DiskController.cpp; sourceTree = "<group>"; };
@@ -1569,8 +1569,6 @@
 		4B1D08051E0F7A1100763741 /* TimeTests.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = TimeTests.mm; sourceTree = "<group>"; };
 		4B1E857B1D174DEC001EF87D /* 6532.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = 6532.hpp; sourceTree = "<group>"; };
 		4B1E85801D176468001EF87D /* 6532Tests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = 6532Tests.swift; sourceTree = "<group>"; };
-		4B1EC714255398B000A1F44B /* Sound.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Sound.cpp; sourceTree = "<group>"; };
-		4B1EC715255398B000A1F44B /* Sound.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Sound.hpp; sourceTree = "<group>"; };
 		4B1EDB431E39A0AC009D6819 /* chip.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = chip.png; sourceTree = "<group>"; };
 		4B1FBE1F2D77AAC500BAC888 /* ProcessorByModel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProcessorByModel.hpp; sourceTree = "<group>"; };
 		4B1FBE222D7B739700BAC888 /* FloppyController.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FloppyController.hpp; sourceTree = "<group>"; };
@@ -1625,8 +1623,6 @@
 		4B2E86BD25D74F160024F1E9 /* Mouse.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Mouse.hpp; sourceTree = "<group>"; };
 		4B2E86CD25D8D8C70024F1E9 /* Keyboard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Keyboard.cpp; sourceTree = "<group>"; };
 		4B2E86CE25D8D8C70024F1E9 /* Keyboard.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Keyboard.hpp; sourceTree = "<group>"; };
-		4B2E86E025DC95150024F1E9 /* Joystick.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Joystick.cpp; sourceTree = "<group>"; };
-		4B2E86E125DC95150024F1E9 /* Joystick.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Joystick.hpp; sourceTree = "<group>"; };
 		4B302182208A550100773308 /* DiskII.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = DiskII.hpp; sourceTree = "<group>"; };
 		4B302183208A550100773308 /* DiskII.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = DiskII.cpp; sourceTree = "<group>"; };
 		4B30512B1D989E2200B4FED8 /* Drive.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Drive.cpp; sourceTree = "<group>"; };
@@ -1735,8 +1731,6 @@
 		4B4B1A3A200198C900A0F866 /* KonamiSCC.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = KonamiSCC.cpp; sourceTree = "<group>"; };
 		4B4B1A3B200198C900A0F866 /* KonamiSCC.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = KonamiSCC.hpp; sourceTree = "<group>"; };
 		4B4C81C228B0288B00F84AE9 /* BlitterSequencer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BlitterSequencer.hpp; sourceTree = "<group>"; };
-		4B4C81C328B3C5CD00F84AE9 /* SCSICard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SCSICard.cpp; sourceTree = "<group>"; };
-		4B4C81C428B3C5CD00F84AE9 /* SCSICard.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SCSICard.hpp; sourceTree = "<group>"; };
 		4B4C81C828B56CF800F84AE9 /* MacintoshVolume.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = MacintoshVolume.hpp; sourceTree = "<group>"; };
 		4B4C81C928B56CF800F84AE9 /* MacintoshVolume.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MacintoshVolume.cpp; sourceTree = "<group>"; };
 		4B4C81CC28B56DD400F84AE9 /* ApplePartitionMap.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ApplePartitionMap.hpp; sourceTree = "<group>"; };
@@ -1788,7 +1782,6 @@
 		4B5B37302777C7FC0047F238 /* IPF.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IPF.hpp; sourceTree = "<group>"; };
 		4B5E560830B89D5000FFE0F8 /* Addressing.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Addressing.hpp; sourceTree = "<group>"; };
 		4B5E560930B89D5000FFE0F8 /* Addressing.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Addressing.cpp; sourceTree = "<group>"; };
-		4B5E560D30BFA60E00FFE0F8 /* CardDecoder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CardDecoder.hpp; sourceTree = "<group>"; };
 		4B5E562030C3220600FFE0F8 /* StaticAnalyser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = StaticAnalyser.hpp; sourceTree = "<group>"; };
 		4B5E562130C3220600FFE0F8 /* StaticAnalyser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = StaticAnalyser.cpp; sourceTree = "<group>"; };
 		4B5E562230C3220600FFE0F8 /* Target.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Target.hpp; sourceTree = "<group>"; };
@@ -1857,7 +1850,6 @@
 		4B71368D1F788112008B8ED9 /* Parser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Parser.hpp; sourceTree = "<group>"; };
 		4B71368F1F789C93008B8ED9 /* SegmentParser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SegmentParser.cpp; sourceTree = "<group>"; };
 		4B7136901F789C93008B8ED9 /* SegmentParser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SegmentParser.hpp; sourceTree = "<group>"; };
-		4B72FAEF2B7D51BB000C7E90 /* Mockingboard.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Mockingboard.hpp; sourceTree = "<group>"; };
 		4B74CF7F2312FA9C00500CE8 /* HFV.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = HFV.hpp; sourceTree = "<group>"; };
 		4B74CF802312FA9C00500CE8 /* HFV.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = HFV.cpp; sourceTree = "<group>"; };
 		4B75F978280D7C5100121055 /* 68000DecoderTests.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = 68000DecoderTests.mm; sourceTree = "<group>"; };
@@ -1995,14 +1987,8 @@
 		4B8DD3912635A72F00B3C866 /* State.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = State.hpp; sourceTree = "<group>"; };
 		4B8DD39526360DDF00B3C866 /* Z80.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Z80.cpp; sourceTree = "<group>"; };
 		4B8DD39626360DDF00B3C866 /* Z80.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Z80.hpp; sourceTree = "<group>"; };
-		4B8DF4D62546561300F3433C /* MemoryMap.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MemoryMap.hpp; sourceTree = "<group>"; };
 		4B8DF4D725465B7500F3433C /* IIgsMemoryMapTests.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = IIgsMemoryMapTests.mm; sourceTree = "<group>"; };
 		4B8DF4ED254B840B00F3433C /* AppleClock.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = AppleClock.hpp; sourceTree = "<group>"; };
-		4B8DF4F2254E141700F3433C /* VideoSwitches.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = VideoSwitches.hpp; sourceTree = "<group>"; };
-		4B8DF4F7254E36AD00F3433C /* Video.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Video.cpp; sourceTree = "<group>"; };
-		4B8DF4F8254E36AD00F3433C /* Video.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Video.hpp; sourceTree = "<group>"; };
-		4B8DF503254E3C9D00F3433C /* ADB.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ADB.cpp; sourceTree = "<group>"; };
-		4B8DF504254E3C9D00F3433C /* ADB.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ADB.hpp; sourceTree = "<group>"; };
 		4B8DF5132550D62900F3433C /* 65816kromTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = 65816kromTests.swift; sourceTree = "<group>"; };
 		4B8DF5222550D91400F3433C /* CPULDR-trace_compare.log */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "CPULDR-trace_compare.log"; sourceTree = "<group>"; };
 		4B8DF5232550D91400F3433C /* CPULSR-trace_compare.log */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "CPULSR-trace_compare.log"; sourceTree = "<group>"; };
@@ -2103,6 +2089,33 @@
 		4B9F11C82272375400701480 /* qltrace.txt.gz */ = {isa = PBXFileReference; lastKnownFileType = archive.gzip; path = qltrace.txt.gz; sourceTree = "<group>"; };
 		4B9F11CB22729B3500701480 /* OPCLOGR2.BIN */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = OPCLOGR2.BIN; path = "68000 Coverage/OPCLOGR2.BIN"; sourceTree = "<group>"; };
 		4B9F65A630C48C680078CFE3 /* ProDOS.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProDOS.hpp; sourceTree = "<group>"; };
+		4B9F65A730C836F20078CFE3 /* Card.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Card.hpp; sourceTree = "<group>"; };
+		4B9F65A830C836F20078CFE3 /* CardDecoder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CardDecoder.hpp; sourceTree = "<group>"; };
+		4B9F65AB30C836F20078CFE3 /* Mockingboard.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Mockingboard.hpp; sourceTree = "<group>"; };
+		4B9F65AF30C836F20078CFE3 /* AppleII.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AppleII.hpp; sourceTree = "<group>"; };
+		4B9F65B030C836F20078CFE3 /* AppleII.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AppleII.cpp; sourceTree = "<group>"; };
+		4B9F65B130C836F20078CFE3 /* Video.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Video.hpp; sourceTree = "<group>"; };
+		4B9F65B230C836F20078CFE3 /* Video.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Video.cpp; sourceTree = "<group>"; };
+		4B9F65B430C836F20078CFE3 /* ADB.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ADB.hpp; sourceTree = "<group>"; };
+		4B9F65B530C836F20078CFE3 /* ADB.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ADB.cpp; sourceTree = "<group>"; };
+		4B9F65B630C836F20078CFE3 /* AppleIIgs.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AppleIIgs.hpp; sourceTree = "<group>"; };
+		4B9F65B730C836F20078CFE3 /* AppleIIgs.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AppleIIgs.cpp; sourceTree = "<group>"; };
+		4B9F65B830C836F20078CFE3 /* MemoryMap.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MemoryMap.hpp; sourceTree = "<group>"; };
+		4B9F65B930C836F20078CFE3 /* MemoryMap.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MemoryMap.cpp; sourceTree = "<group>"; };
+		4B9F65BA30C836F20078CFE3 /* Sound.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Sound.hpp; sourceTree = "<group>"; };
+		4B9F65BB30C836F20078CFE3 /* Sound.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Sound.cpp; sourceTree = "<group>"; };
+		4B9F65BC30C836F20078CFE3 /* Video.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Video.hpp; sourceTree = "<group>"; };
+		4B9F65BD30C836F20078CFE3 /* Video.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Video.cpp; sourceTree = "<group>"; };
+		4B9F65BF30C836F20078CFE3 /* Joystick.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Joystick.hpp; sourceTree = "<group>"; };
+		4B9F65C030C836F20078CFE3 /* Joystick.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Joystick.cpp; sourceTree = "<group>"; };
+		4B9F65E630C8373D0078CFE3 /* AuxiliaryMemory.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AuxiliaryMemory.hpp; sourceTree = "<group>"; };
+		4B9F65E730C8373D0078CFE3 /* LanguageCard.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LanguageCard.hpp; sourceTree = "<group>"; };
+		4B9F65E830C8373D0078CFE3 /* Memory.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Memory.hpp; sourceTree = "<group>"; };
+		4B9F65E930C8373D0078CFE3 /* Video.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Video.hpp; sourceTree = "<group>"; };
+		4B9F65EB30C838950078CFE3 /* DiskII.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DiskII.hpp; sourceTree = "<group>"; };
+		4B9F65EC30C838950078CFE3 /* DiskII.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DiskII.cpp; sourceTree = "<group>"; };
+		4B9F65F030C84A020078CFE3 /* SCSI.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SCSI.hpp; sourceTree = "<group>"; };
+		4B9F65F130C84A020078CFE3 /* SCSI.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SCSI.cpp; sourceTree = "<group>"; };
 		4BA094C82D92339F00BD78A1 /* LinearMemory.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LinearMemory.hpp; sourceTree = "<group>"; };
 		4BA0F68C1EEA0E8400E9489E /* ZX8081.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ZX8081.cpp; sourceTree = "<group>"; };
 		4BA0F68D1EEA0E8400E9489E /* ZX8081.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = ZX8081.hpp; sourceTree = "<group>"; };
@@ -2550,13 +2563,6 @@
 		4BCC76B52E5F899D00F0D39D /* VHD.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VHD.cpp; sourceTree = "<group>"; };
 		4BCD634722D6756400F567F1 /* MacintoshDoubleDensityDrive.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MacintoshDoubleDensityDrive.cpp; sourceTree = "<group>"; };
 		4BCD634822D6756400F567F1 /* MacintoshDoubleDensityDrive.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MacintoshDoubleDensityDrive.hpp; sourceTree = "<group>"; };
-		4BCE004A227CE8CA000CA200 /* AppleII.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = AppleII.hpp; sourceTree = "<group>"; };
-		4BCE004B227CE8CA000CA200 /* Card.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Card.hpp; sourceTree = "<group>"; };
-		4BCE004C227CE8CA000CA200 /* DiskIICard.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = DiskIICard.hpp; sourceTree = "<group>"; };
-		4BCE004D227CE8CA000CA200 /* Video.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Video.cpp; sourceTree = "<group>"; };
-		4BCE004E227CE8CA000CA200 /* DiskIICard.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = DiskIICard.cpp; sourceTree = "<group>"; };
-		4BCE004F227CE8CA000CA200 /* Video.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Video.hpp; sourceTree = "<group>"; };
-		4BCE0050227CE8CA000CA200 /* AppleII.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AppleII.cpp; sourceTree = "<group>"; };
 		4BCE0058227CFFCA000CA200 /* Macintosh.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Macintosh.cpp; sourceTree = "<group>"; };
 		4BCE0059227CFFCA000CA200 /* Macintosh.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Macintosh.hpp; sourceTree = "<group>"; };
 		4BCE005B227D30CC000CA200 /* MemoryPacker.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MemoryPacker.cpp; sourceTree = "<group>"; };
@@ -2628,13 +2634,10 @@
 		4BDB734F2F6CA1A200964D69 /* 6821.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = 6821.hpp; sourceTree = "<group>"; };
 		4BDCC5F81FB27A5E001220C5 /* ROMMachine.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ROMMachine.hpp; sourceTree = "<group>"; };
 		4BDDBA981EF3451200347E61 /* Z80MachineCycleTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Z80MachineCycleTests.swift; sourceTree = "<group>"; };
-		4BE0151C286A8C8E00EA42E9 /* MemorySwitches.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MemorySwitches.hpp; sourceTree = "<group>"; };
 		4BE211DD253E4E4800435408 /* 65C02_no_Rockwell_test.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = 65C02_no_Rockwell_test.bin; path = "Klaus Dormann/65C02_no_Rockwell_test.bin"; sourceTree = "<group>"; };
 		4BE211FC253FC80800435408 /* StaticAnalyser.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = StaticAnalyser.hpp; sourceTree = "<group>"; };
 		4BE211FD253FC80900435408 /* Target.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Target.hpp; sourceTree = "<group>"; };
 		4BE211FE253FC80900435408 /* StaticAnalyser.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = StaticAnalyser.cpp; sourceTree = "<group>"; };
-		4BE2120E253FCE9C00435408 /* AppleIIgs.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = AppleIIgs.hpp; sourceTree = "<group>"; };
-		4BE21214253FCE9C00435408 /* AppleIIgs.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AppleIIgs.cpp; sourceTree = "<group>"; };
 		4BE3231220532443006EF799 /* Target.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Target.hpp; sourceTree = "<group>"; };
 		4BE32313205327D7006EF799 /* Target.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Target.hpp; sourceTree = "<group>"; };
 		4BE32314205328FF006EF799 /* Target.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Target.hpp; sourceTree = "<group>"; };
@@ -2689,8 +2692,6 @@
 		4BF346AE2FC5E51C00B3AF59 /* Resettable.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Resettable.hpp; sourceTree = "<group>"; };
 		4BF346AF2FC5EDB200B3AF59 /* MultiResettable.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MultiResettable.hpp; sourceTree = "<group>"; };
 		4BF346B02FC5EDB200B3AF59 /* MultiResettable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MultiResettable.cpp; sourceTree = "<group>"; };
-		4BF40A5525424C770033EA39 /* LanguageCardSwitches.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LanguageCardSwitches.hpp; sourceTree = "<group>"; };
-		4BF40A5A254263140033EA39 /* AuxiliaryMemorySwitches.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AuxiliaryMemorySwitches.hpp; sourceTree = "<group>"; };
 		4BF437EC209D0F7E008CBD6B /* SegmentParser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SegmentParser.cpp; sourceTree = "<group>"; };
 		4BF437ED209D0F7E008CBD6B /* SegmentParser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SegmentParser.hpp; sourceTree = "<group>"; };
 		4BF437F0209D112F008CBD6B /* Sector.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Sector.hpp; sourceTree = "<group>"; };
@@ -4654,6 +4655,80 @@
 			path = "QL Startup";
 			sourceTree = "<group>";
 		};
+		4B9F65AE30C836F20078CFE3 /* Cards */ = {
+			isa = PBXGroup;
+			children = (
+				4B9F65EC30C838950078CFE3 /* DiskII.cpp */,
+				4B9F65F130C84A020078CFE3 /* SCSI.cpp */,
+				4B9F65A730C836F20078CFE3 /* Card.hpp */,
+				4B9F65A830C836F20078CFE3 /* CardDecoder.hpp */,
+				4B9F65EB30C838950078CFE3 /* DiskII.hpp */,
+				4B9F65AB30C836F20078CFE3 /* Mockingboard.hpp */,
+				4B9F65F030C84A020078CFE3 /* SCSI.hpp */,
+			);
+			path = Cards;
+			sourceTree = "<group>";
+		};
+		4B9F65B330C836F20078CFE3 /* II */ = {
+			isa = PBXGroup;
+			children = (
+				4B9F65B030C836F20078CFE3 /* AppleII.cpp */,
+				4B9F65B230C836F20078CFE3 /* Video.cpp */,
+				4B9F65AF30C836F20078CFE3 /* AppleII.hpp */,
+				4B9F65B130C836F20078CFE3 /* Video.hpp */,
+			);
+			path = II;
+			sourceTree = "<group>";
+		};
+		4B9F65BE30C836F20078CFE3 /* IIgs */ = {
+			isa = PBXGroup;
+			children = (
+				4B9F65B530C836F20078CFE3 /* ADB.cpp */,
+				4B9F65B730C836F20078CFE3 /* AppleIIgs.cpp */,
+				4B9F65B930C836F20078CFE3 /* MemoryMap.cpp */,
+				4B9F65BB30C836F20078CFE3 /* Sound.cpp */,
+				4B9F65BD30C836F20078CFE3 /* Video.cpp */,
+				4B9F65B430C836F20078CFE3 /* ADB.hpp */,
+				4B9F65B630C836F20078CFE3 /* AppleIIgs.hpp */,
+				4B9F65B830C836F20078CFE3 /* MemoryMap.hpp */,
+				4B9F65BA30C836F20078CFE3 /* Sound.hpp */,
+				4B9F65BC30C836F20078CFE3 /* Video.hpp */,
+			);
+			path = IIgs;
+			sourceTree = "<group>";
+		};
+		4B9F65C130C836F20078CFE3 /* Joystick */ = {
+			isa = PBXGroup;
+			children = (
+				4B9F65C030C836F20078CFE3 /* Joystick.cpp */,
+				4B9F65BF30C836F20078CFE3 /* Joystick.hpp */,
+			);
+			path = Joystick;
+			sourceTree = "<group>";
+		};
+		4B9F65C730C836F20078CFE3 /* AppleII */ = {
+			isa = PBXGroup;
+			children = (
+				4B9F65AE30C836F20078CFE3 /* Cards */,
+				4B9F65B330C836F20078CFE3 /* II */,
+				4B9F65BE30C836F20078CFE3 /* IIgs */,
+				4B9F65C130C836F20078CFE3 /* Joystick */,
+				4B9F65EA30C8373D0078CFE3 /* Switches */,
+			);
+			path = AppleII;
+			sourceTree = "<group>";
+		};
+		4B9F65EA30C8373D0078CFE3 /* Switches */ = {
+			isa = PBXGroup;
+			children = (
+				4B9F65E630C8373D0078CFE3 /* AuxiliaryMemory.hpp */,
+				4B9F65E730C8373D0078CFE3 /* LanguageCard.hpp */,
+				4B9F65E830C8373D0078CFE3 /* Memory.hpp */,
+				4B9F65E930C8373D0078CFE3 /* Video.hpp */,
+			);
+			path = Switches;
+			sourceTree = "<group>";
+		};
 		4BA3AF732F0EC4AD0088C3BC /* Shaders */ = {
 			isa = PBXGroup;
 			children = (
@@ -5562,36 +5637,11 @@
 		4BCE0048227CE8CA000CA200 /* Apple */ = {
 			isa = PBXGroup;
 			children = (
+				4B9F65C730C836F20078CFE3 /* AppleII */,
 				4BCE1DEE25D4C3FA00AE7A2B /* ADB */,
-				4BCE0049227CE8CA000CA200 /* AppleII */,
-				4BE2120D253FCE9C00435408 /* AppleIIgs */,
 				4BCE0057227CFFCA000CA200 /* Macintosh */,
 			);
 			path = Apple;
-			sourceTree = "<group>";
-		};
-		4BCE0049227CE8CA000CA200 /* AppleII */ = {
-			isa = PBXGroup;
-			children = (
-				4BCE0050227CE8CA000CA200 /* AppleII.cpp */,
-				4BCE004E227CE8CA000CA200 /* DiskIICard.cpp */,
-				4B2E86E025DC95150024F1E9 /* Joystick.cpp */,
-				4B4C81C328B3C5CD00F84AE9 /* SCSICard.cpp */,
-				4BCE004D227CE8CA000CA200 /* Video.cpp */,
-				4BCE004A227CE8CA000CA200 /* AppleII.hpp */,
-				4BF40A5A254263140033EA39 /* AuxiliaryMemorySwitches.hpp */,
-				4BCE004B227CE8CA000CA200 /* Card.hpp */,
-				4BCE004C227CE8CA000CA200 /* DiskIICard.hpp */,
-				4B2E86E125DC95150024F1E9 /* Joystick.hpp */,
-				4BF40A5525424C770033EA39 /* LanguageCardSwitches.hpp */,
-				4BE0151C286A8C8E00EA42E9 /* MemorySwitches.hpp */,
-				4B72FAEF2B7D51BB000C7E90 /* Mockingboard.hpp */,
-				4B4C81C428B3C5CD00F84AE9 /* SCSICard.hpp */,
-				4BCE004F227CE8CA000CA200 /* Video.hpp */,
-				4B8DF4F2254E141700F3433C /* VideoSwitches.hpp */,
-				4B5E560D30BFA60E00FFE0F8 /* CardDecoder.hpp */,
-			);
-			path = AppleII;
 			sourceTree = "<group>";
 		};
 		4BCE0057227CFFCA000CA200 /* Macintosh */ = {
@@ -5812,23 +5862,6 @@
 				4BE211FE253FC80900435408 /* StaticAnalyser.cpp */,
 				4BE211FC253FC80800435408 /* StaticAnalyser.hpp */,
 				4BE211FD253FC80900435408 /* Target.hpp */,
-			);
-			path = AppleIIgs;
-			sourceTree = "<group>";
-		};
-		4BE2120D253FCE9C00435408 /* AppleIIgs */ = {
-			isa = PBXGroup;
-			children = (
-				4B8DF503254E3C9D00F3433C /* ADB.cpp */,
-				4BE21214253FCE9C00435408 /* AppleIIgs.cpp */,
-				42EB812C2B47008D00429AF4 /* MemoryMap.cpp */,
-				4B1EC714255398B000A1F44B /* Sound.cpp */,
-				4B8DF4F7254E36AD00F3433C /* Video.cpp */,
-				4B8DF504254E3C9D00F3433C /* ADB.hpp */,
-				4BE2120E253FCE9C00435408 /* AppleIIgs.hpp */,
-				4B8DF4D62546561300F3433C /* MemoryMap.hpp */,
-				4B1EC715255398B000A1F44B /* Sound.hpp */,
-				4B8DF4F8254E36AD00F3433C /* Video.hpp */,
 			);
 			path = AppleIIgs;
 			sourceTree = "<group>";
@@ -6585,7 +6618,6 @@
 				4BC57CDA2436A62900FBC404 /* State.cpp in Sources */,
 				4B055ACB1FAE9AFB0060FFFF /* SerialBus.cpp in Sources */,
 				4B43983B29620FC9006B0BFC /* 9918.cpp in Sources */,
-				4B8318B122D3E53A006DB630 /* DiskIICard.cpp in Sources */,
 				4B055A9B1FAE85DA0060FFFF /* AcornADF.cpp in Sources */,
 				4B0E04F11FC9EA9500F43484 /* MSX.cpp in Sources */,
 				4B055AD51FAE9B0B0060FFFF /* Video.cpp in Sources */,
@@ -6596,7 +6628,6 @@
 				4B47F3B62E7BAB94005D4DEC /* uPD7002.cpp in Sources */,
 				4B8318B522D3E548006DB630 /* Macintosh.cpp in Sources */,
 				4B96DECD2EBEE7D100505298 /* SID.cpp in Sources */,
-				4B8DF4FA254E36AE00F3433C /* Video.cpp in Sources */,
 				4B7BA03123C2B19C00B98D9E /* Jasmin.cpp in Sources */,
 				4B7F188F2154825E00388727 /* MasterSystem.cpp in Sources */,
 				4B5E560B30B89D5000FFE0F8 /* Addressing.cpp in Sources */,
@@ -6675,7 +6706,6 @@
 				4B1082C52C1F60A900B07C5D /* CSL.cpp in Sources */,
 				4B89451D201967B4007DE474 /* Disk.cpp in Sources */,
 				4BFEA2F02682A7B900EBF94C /* Dave.cpp in Sources */,
-				4B4C81C628B3C5CD00F84AE9 /* SCSICard.cpp in Sources */,
 				4BDACBED22FFA5D20045EF7E /* ncr5380.cpp in Sources */,
 				4BC131772346DE9100E4FF3D /* StaticAnalyser.cpp in Sources */,
 				4B7962A22819681F008130F9 /* Decoder.cpp in Sources */,
@@ -6696,7 +6726,6 @@
 				4BB4BFBA22A4372F0069048D /* StaticAnalyser.cpp in Sources */,
 				4B9EC0E326AA27BA0060A31F /* Blitter.cpp in Sources */,
 				4B055AA21FAE85DA0060FFFF /* SSD.cpp in Sources */,
-				4B2E86E325DC95150024F1E9 /* Joystick.cpp in Sources */,
 				4BEBFB4E2002C4BF000708CC /* FAT12.cpp in Sources */,
 				4B055ADD1FAE9B460060FFFF /* i8272.cpp in Sources */,
 				4B055A9C1FAE85DA0060FFFF /* CPCDSK.cpp in Sources */,
@@ -6704,7 +6733,6 @@
 				4B0ACC2723775819008902D0 /* AtariST.cpp in Sources */,
 				423820452B1A90BE00964EFE /* PCBooter.cpp in Sources */,
 				4B8318B922D3E56D006DB630 /* MemoryPacker.cpp in Sources */,
-				42EB812E2B4700B700429AF4 /* MemoryMap.cpp in Sources */,
 				4B0ACC2F23775819008902D0 /* TIA.cpp in Sources */,
 				4B9BE401203A0C0600FFAE60 /* MultiSpeaker.cpp in Sources */,
 				4B055AA61FAE85EF0060FFFF /* Parser.cpp in Sources */,
@@ -6717,14 +6745,12 @@
 				4B055ACA1FAE9AFB0060FFFF /* Vic20.cpp in Sources */,
 				4BE21200253FC80900435408 /* StaticAnalyser.cpp in Sources */,
 				4B051CB72680158600CA44E8 /* EXDos.cpp in Sources */,
-				4B8318B222D3E53C006DB630 /* Video.cpp in Sources */,
 				4B055AC91FAE9AFB0060FFFF /* Keyboard.cpp in Sources */,
 				4B055A991FAE85CB0060FFFF /* DiskController.cpp in Sources */,
 				4B25B5F925BD083C00362C84 /* DiskIIDrive.cpp in Sources */,
 				4B7C681B275196E8001671EC /* MouseJoystick.cpp in Sources */,
 				4B2E86B825D7490E0024F1E9 /* ReactiveDevice.cpp in Sources */,
 				4B74CF822312FA9C00500CE8 /* HFV.cpp in Sources */,
-				4B8318B022D3E531006DB630 /* AppleII.cpp in Sources */,
 				4B4C81CB28B56CF800F84AE9 /* MacintoshVolume.cpp in Sources */,
 				4B1B58F7246CC4E8009C171E /* State.cpp in Sources */,
 				4B0ACC03237756F6008902D0 /* Line.cpp in Sources */,
@@ -6748,17 +6774,25 @@
 				4BC23A2D2467600F001A6030 /* OPLL.cpp in Sources */,
 				4BC6236E26F4235400F83DFE /* Copper.cpp in Sources */,
 				4B055AA11FAE85DA0060FFFF /* OricMFMDSK.cpp in Sources */,
-				4B1EC717255398B000A1F44B /* Sound.cpp in Sources */,
 				4BB8616F24E22DC500A00E03 /* BufferingScanTarget.cpp in Sources */,
+				4B9F65EF30C838950078CFE3 /* DiskII.cpp in Sources */,
 				4B0ACC2923775819008902D0 /* DMAController.cpp in Sources */,
 				4B055AC41FAE9AE80060FFFF /* Keyboard.cpp in Sources */,
-				4B8DF506254E3C9D00F3433C /* ADB.cpp in Sources */,
 				4B055A941FAE85B50060FFFF /* CommodoreROM.cpp in Sources */,
 				4BCF1AD72ECF884100109999 /* HostFSHandler.cpp in Sources */,
 				4B5E562430C3220600FFE0F8 /* StaticAnalyser.cpp in Sources */,
 				4B5E562C30C3221D00FFE0F8 /* StaticAnalyser.cpp in Sources */,
 				4B56173E2F44B384003CB7FE /* ROMLibrary.cpp in Sources */,
+				4B9F65D230C836F20078CFE3 /* ADB.cpp in Sources */,
+				4B9F65D330C836F20078CFE3 /* AppleII.cpp in Sources */,
+				4B9F65D430C836F20078CFE3 /* AppleIIgs.cpp in Sources */,
+				4B9F65D530C836F20078CFE3 /* Video.cpp in Sources */,
+				4B9F65D730C836F20078CFE3 /* Joystick.cpp in Sources */,
+				4B9F65D930C836F20078CFE3 /* Sound.cpp in Sources */,
+				4B9F65DA30C836F20078CFE3 /* MemoryMap.cpp in Sources */,
+				4B9F65DB30C836F20078CFE3 /* Video.cpp in Sources */,
 				4BBB70A5202011C2002FE009 /* MultiMediaTarget.cpp in Sources */,
+				4B9F65F230C84A020078CFE3 /* SCSI.cpp in Sources */,
 				4B8318BC22D3E588006DB630 /* DisplayMetrics.cpp in Sources */,
 				4B03E8372F8D914C008AF203 /* Video.cpp in Sources */,
 				4B03E8382F8D914C008AF203 /* MO.cpp in Sources */,
@@ -6773,7 +6807,6 @@
 				4B2130E3273A7A0A008A77B4 /* Audio.cpp in Sources */,
 				4BD67DD1209BF27B00AB2146 /* Encoder.cpp in Sources */,
 				4B41EF8D2FACD1340086D909 /* CoCoCAS.cpp in Sources */,
-				4BE2121A253FCE9C00435408 /* AppleIIgs.cpp in Sources */,
 				4B051CAD26783E2000CA44E8 /* Nick.cpp in Sources */,
 				4B89451F201967B4007DE474 /* Tape.cpp in Sources */,
 				4BD235C32F312C0C0094AFAE /* CopyShader.cpp in Sources */,
@@ -6886,17 +6919,15 @@
 				4B0CCC451C62D0B3001CAC5F /* CRT.cpp in Sources */,
 				4BC23A2C2467600F001A6030 /* OPLL.cpp in Sources */,
 				4B80CD76256CA16400176FCC /* 2MG.cpp in Sources */,
-				4B8DF505254E3C9D00F3433C /* ADB.cpp in Sources */,
 				4B322E041F5A2E3C004EB04C /* Z80Base.cpp in Sources */,
 				4B0ACC2623775819008902D0 /* AtariST.cpp in Sources */,
-				4B4C81C528B3C5CD00F84AE9 /* SCSICard.cpp in Sources */,
 				4B894530201967B4007DE474 /* StaticAnalyser.cpp in Sources */,
 				4B4518A31F75FD1C00926311 /* HFE.cpp in Sources */,
 				4B1B88BB202E2EC100B67DFF /* MultiKeyboardMachine.cpp in Sources */,
 				4B4518A11F75FD1C00926311 /* D64.cpp in Sources */,
 				4B5617332F42ADB8003CB7FE /* MOOF.cpp in Sources */,
 				4BC3A9A42F147F8900ACC885 /* FilterGenerator.cpp in Sources */,
-				4BCE0052227CE8CA000CA200 /* DiskIICard.cpp in Sources */,
+				4B9F65ED30C838950078CFE3 /* DiskII.cpp in Sources */,
 				4BF0BC68297108D600CCA2B5 /* MemorySlotHandler.cpp in Sources */,
 				4B2A1CDC2BA775C5004496CE /* I2C.cpp in Sources */,
 				4BCF1FA41DADC3DD0039D2E7 /* Oric.cpp in Sources */,
@@ -6916,6 +6947,7 @@
 				4BEDA40C25B2844B000C2DBD /* Decoder.cpp in Sources */,
 				4B89453C201967B4007DE474 /* StaticAnalyser.cpp in Sources */,
 				4B595FAD2086DFBA0083CAA8 /* AudioToggle.cpp in Sources */,
+				4B9F65F430C84A020078CFE3 /* SCSI.cpp in Sources */,
 				4B2E86BE25D74F160024F1E9 /* Mouse.cpp in Sources */,
 				4B2130E2273A7A0A008A77B4 /* Audio.cpp in Sources */,
 				4B643F3F1D77B88000D431D6 /* DocumentController.swift in Sources */,
@@ -6972,13 +7004,11 @@
 				4B7BC4493076BCFF006796C5 /* NSString+StringView.mm in Sources */,
 				4B03E83B2F8D914C008AF203 /* MO.cpp in Sources */,
 				4B03E83C2F8D914C008AF203 /* CD90-640.cpp in Sources */,
-				4B2E86E225DC95150024F1E9 /* Joystick.cpp in Sources */,
 				4BBB70A8202014E2002FE009 /* MultiProducer.cpp in Sources */,
 				4BB505822B962DDF0031C43C /* Keyboard.cpp in Sources */,
 				4B8805F71DCFF6C9003085B1 /* Commodore.cpp in Sources */,
 				4BC76E691C98E31700E6EF73 /* FIRFilter.cpp in Sources */,
 				4B3BF5B01F146265005B6C36 /* CSW.cpp in Sources */,
-				4BE21219253FCE9C00435408 /* AppleIIgs.cpp in Sources */,
 				4B41EF972FB0228B0086D909 /* TandyCoCo.cpp in Sources */,
 				4BCE0060227D39AB000CA200 /* Video.cpp in Sources */,
 				4B0ACC2E23775819008902D0 /* TIA.cpp in Sources */,
@@ -6989,14 +7019,12 @@
 				4B7C681A275196E8001671EC /* MouseJoystick.cpp in Sources */,
 				4B55CE5F1C3B7D960093A61B /* MachineDocument.swift in Sources */,
 				4B2B3A4C1F9B8FA70062DABF /* MemoryFuzzer.cpp in Sources */,
-				42EB812D2B4700B700429AF4 /* MemoryMap.cpp in Sources */,
 				4B9EC0EA26B384080060A31F /* Keyboard.cpp in Sources */,
 				4B69DEB62AB79E4F0055B217 /* Instruction.cpp in Sources */,
 				4B7962A02819681F008130F9 /* Decoder.cpp in Sources */,
 				4BC57CD92436A62900FBC404 /* State.cpp in Sources */,
 				4BDA00E622E699B000AC3CD0 /* CSMachine.mm in Sources */,
 				4B4518831F75E91A00926311 /* PCMTrack.cpp in Sources */,
-				4B8DF4F9254E36AE00F3433C /* Video.cpp in Sources */,
 				4B0ACC3223775819008902D0 /* Atari2600.cpp in Sources */,
 				4BB505862B9634F30031C43C /* Archimedes.cpp in Sources */,
 				4B7C681E2751A104001671EC /* Bitplanes.cpp in Sources */,
@@ -7027,7 +7055,6 @@
 				4B8334841F5DA0360097E338 /* Z80Storage.cpp in Sources */,
 				4BA61EB01D91515900B3C876 /* NSData+StdVector.mm in Sources */,
 				4BDA00E022E644AF00AC3CD0 /* CSROMReceiverView.m in Sources */,
-				4B1EC716255398B000A1F44B /* Sound.cpp in Sources */,
 				4B228CD524D773B40077EF25 /* CSScanTarget.mm in Sources */,
 				4BCD634922D6756400F567F1 /* MacintoshDoubleDensityDrive.cpp in Sources */,
 				4B0F94FE208C1A1600FE41D9 /* NIB.cpp in Sources */,
@@ -7093,6 +7120,14 @@
 				4B4A76301DB1A3FA007AAE2E /* AY38910.cpp in Sources */,
 				4BB5057A2B962DDF0031C43C /* Electron.cpp in Sources */,
 				4B7BA03423C58B1F00B98D9E /* STX.cpp in Sources */,
+				4B9F65C830C836F20078CFE3 /* ADB.cpp in Sources */,
+				4B9F65C930C836F20078CFE3 /* AppleII.cpp in Sources */,
+				4B9F65CA30C836F20078CFE3 /* AppleIIgs.cpp in Sources */,
+				4B9F65CB30C836F20078CFE3 /* Video.cpp in Sources */,
+				4B9F65CD30C836F20078CFE3 /* Joystick.cpp in Sources */,
+				4B9F65CF30C836F20078CFE3 /* Sound.cpp in Sources */,
+				4B9F65D030C836F20078CFE3 /* MemoryMap.cpp in Sources */,
+				4B9F65D130C836F20078CFE3 /* Video.cpp in Sources */,
 				4B98A05E1FFAD3F600ADF63B /* CSROMFetcher.mm in Sources */,
 				4B7F188E2154825E00388727 /* MasterSystem.cpp in Sources */,
 				4B3FCC40201EC24200960631 /* MultiMachine.cpp in Sources */,
@@ -7101,7 +7136,6 @@
 				4B30512D1D989E2200B4FED8 /* Drive.cpp in Sources */,
 				4BCE005D227D30CC000CA200 /* MemoryPacker.cpp in Sources */,
 				4BCE1DF125D4C3FA00AE7A2B /* Bus.cpp in Sources */,
-				4BCE0051227CE8CA000CA200 /* Video.cpp in Sources */,
 				4B894536201967B4007DE474 /* Z80.cpp in Sources */,
 				4BCA6CC81D9DD9F000C2D7B2 /* CommodoreROM.cpp in Sources */,
 				4BA3AF742F0EC4AD0088C3BC /* CopiesAndFills.metal in Sources */,
@@ -7149,7 +7183,6 @@
 				4B96F7CE263E33B10092AEE1 /* DSK.cpp in Sources */,
 				4BC131702346DE5000E4FF3D /* StaticAnalyser.cpp in Sources */,
 				4B37EE821D7345A6006A09A4 /* BinaryDump.cpp in Sources */,
-				4BCE0053227CE8CA000CA200 /* AppleII.cpp in Sources */,
 				4B8334821F5D9FF70097E338 /* PartialMachineCycle.cpp in Sources */,
 				4BCC76B72E5F899D00F0D39D /* VHD.cpp in Sources */,
 				4B1B88C0202E3DB200B67DFF /* MultiConfigurable.cpp in Sources */,
@@ -7168,7 +7201,6 @@
 				4B06AAEA2C645FDD0034D014 /* Bus.cpp in Sources */,
 				4B778EF623A5EB600000D260 /* WOZ.cpp in Sources */,
 				4B596EB42D04B8C700FBF4B1 /* Plus4.cpp in Sources */,
-				42EB812F2B4700B800429AF4 /* MemoryMap.cpp in Sources */,
 				4B778F1423A5EC960000D260 /* Z80Storage.cpp in Sources */,
 				4B778F1F23A5EDC70000D260 /* Audio.cpp in Sources */,
 				4B778F1523A5EC980000D260 /* PartialMachineCycle.cpp in Sources */,
@@ -7208,6 +7240,7 @@
 				4B8855A62E84D51B00E251DD /* SAA5050.cpp in Sources */,
 				4BD91D772401C2B8007BDC91 /* PatrikRakTests.swift in Sources */,
 				4B06AAE22C645F970034D014 /* PCBooter.cpp in Sources */,
+				4B9F65F330C84A020078CFE3 /* SCSI.cpp in Sources */,
 				4B1082C32C1A87CA00B07C5D /* CSL.cpp in Sources */,
 				4B680CE223A5553100451D43 /* 68000ComparativeTests.mm in Sources */,
 				4B778F3723A5F11C0000D260 /* Parser.cpp in Sources */,
@@ -7225,7 +7258,6 @@
 				4B778F5023A5F2230000D260 /* StaticAnalyser.cpp in Sources */,
 				4B06AACB2C645ED00034D014 /* AY38910.cpp in Sources */,
 				4B06AB172C6461B30034D014 /* MultiSpeaker.cpp in Sources */,
-				4B06AADE2C645F7E0034D014 /* Video.cpp in Sources */,
 				4B924E991E74D22700B76AF1 /* AtariStaticAnalyserTests.mm in Sources */,
 				4B90467622C6FD6E000E2074 /* 68000ArithmeticTests.mm in Sources */,
 				4B778F3423A5F1040000D260 /* DirectAccessDevice.cpp in Sources */,
@@ -7250,7 +7282,6 @@
 				4B778F4923A5F1F40000D260 /* StaticAnalyser.cpp in Sources */,
 				4BBF49AF1ED2880200AB3669 /* FUSETests.swift in Sources */,
 				4B778F4D23A5F20F0000D260 /* StaticAnalyser.cpp in Sources */,
-				4B06AAD72C645F330034D014 /* AppleIIgs.cpp in Sources */,
 				4B06AB082C64611F0034D014 /* ColecoVision.cpp in Sources */,
 				4BCC76B62E5F899D00F0D39D /* VHD.cpp in Sources */,
 				4B778F0423A5EBB00000D260 /* OricMFMDSK.cpp in Sources */,
@@ -7270,6 +7301,14 @@
 				4B778F3023A5F0C50000D260 /* Macintosh.cpp in Sources */,
 				4B882F5C2C32199400D84031 /* MachineForTarget.cpp in Sources */,
 				4B06AAD32C645F1F0034D014 /* MSX.cpp in Sources */,
+				4B9F65DC30C836F20078CFE3 /* ADB.cpp in Sources */,
+				4B9F65DD30C836F20078CFE3 /* AppleII.cpp in Sources */,
+				4B9F65DE30C836F20078CFE3 /* AppleIIgs.cpp in Sources */,
+				4B9F65DF30C836F20078CFE3 /* Video.cpp in Sources */,
+				4B9F65E130C836F20078CFE3 /* Joystick.cpp in Sources */,
+				4B9F65E330C836F20078CFE3 /* Sound.cpp in Sources */,
+				4B9F65E430C836F20078CFE3 /* MemoryMap.cpp in Sources */,
+				4B9F65E530C836F20078CFE3 /* Video.cpp in Sources */,
 				4B06AAD02C645F0A0034D014 /* EXDos.cpp in Sources */,
 				4B3BA0D11D318B44005DD7A7 /* TestMachine6502.mm in Sources */,
 				4B778F4623A5F1D80000D260 /* StaticAnalyser.cpp in Sources */,
@@ -7280,7 +7319,6 @@
 				4B778F4823A5F1E70000D260 /* StaticAnalyser.cpp in Sources */,
 				4B92EACA1B7C112B00246143 /* 6502TimingTests.swift in Sources */,
 				4B778F2823A5EEF80000D260 /* Cartridge.cpp in Sources */,
-				4B06AAED2C6460040034D014 /* Sound.cpp in Sources */,
 				4B06AAF12C64602D0034D014 /* 6850.cpp in Sources */,
 				4B06AAF22C6460320034D014 /* MFP68901.cpp in Sources */,
 				4B7752B528217ED30073E2C5 /* SNA.cpp in Sources */,
@@ -7294,7 +7332,6 @@
 				4BB73EB71B587A5100552FC2 /* AllSuiteATests.swift in Sources */,
 				4B7752B228217EAE0073E2C5 /* StaticAnalyser.cpp in Sources */,
 				4B7752BC28217F1D0073E2C5 /* Disk.cpp in Sources */,
-				4B06AAE42C645FA50034D014 /* DiskIICard.cpp in Sources */,
 				4B04C899285E3DC800AA8FD6 /* 65816ComparativeTests.mm in Sources */,
 				4B06AAF92C64607C0034D014 /* AudioToggle.cpp in Sources */,
 				4B56997C2FBE201E00D272F0 /* CoCoDSK.cpp in Sources */,
@@ -7314,6 +7351,7 @@
 				4BD388882239E198002D14B5 /* 68000Tests.mm in Sources */,
 				4B8DF5142550D62A00F3433C /* 65816kromTests.swift in Sources */,
 				4B06AB022C6460CB0034D014 /* Typer.cpp in Sources */,
+				4B9F65EE30C838950078CFE3 /* DiskII.cpp in Sources */,
 				4BA91E1D216D85BA00F79557 /* MasterSystemVDPTests.mm in Sources */,
 				4B98A0611FFADCDE00ADF63B /* MSXStaticAnalyserTests.mm in Sources */,
 				4B0B23A12D6826DE00153879 /* NumericTests.mm in Sources */,
@@ -7358,9 +7396,7 @@
 				4B778F3823A5F11C0000D260 /* SegmentParser.cpp in Sources */,
 				4B778F0723A5EC150000D260 /* CommodoreTAP.cpp in Sources */,
 				4281683A2A37AFB4008ECD27 /* DispatcherTests.mm in Sources */,
-				4B06AAE52C645FAA0034D014 /* SCSICard.cpp in Sources */,
 				4B778F4123A5F19A0000D260 /* MemoryPacker.cpp in Sources */,
-				4B06AAE02C645F870034D014 /* Video.cpp in Sources */,
 				4B778F4423A5F1BE0000D260 /* CommodoreGCR.cpp in Sources */,
 				4B778EF923A5EB740000D260 /* MSA.cpp in Sources */,
 				4B4DEC07252BFA56004583AC /* 65816Base.cpp in Sources */,
@@ -7412,7 +7448,6 @@
 				4B778EF323A5DB230000D260 /* PCMSegment.cpp in Sources */,
 				4B06AB0D2C6461610034D014 /* MultiMachine.cpp in Sources */,
 				4B41EF722FA55F980086D909 /* CoCo.cpp in Sources */,
-				4B06AAD52C645F290034D014 /* AppleII.cpp in Sources */,
 				4B06AAFC2C6460970034D014 /* Keyboard.cpp in Sources */,
 				4B778F0D23A5EC150000D260 /* ZX80O81P.cpp in Sources */,
 				4B5617352F42ADB8003CB7FE /* MOOF.cpp in Sources */,
@@ -7460,7 +7495,6 @@
 				4B778F3F23A5F1890000D260 /* MacintoshDoubleDensityDrive.cpp in Sources */,
 				4B778F1623A5ECA00000D260 /* Z80AllRAM.cpp in Sources */,
 				4BEDA40D25B2844B000C2DBD /* Decoder.cpp in Sources */,
-				4B06AAE62C645FB10034D014 /* ADB.cpp in Sources */,
 				4B778EF723A5EB670000D260 /* SSD.cpp in Sources */,
 				4BDA7F8329C4EA28007A10A5 /* 6809OperationMapperTests.mm in Sources */,
 				4B06AACF2C645EF40034D014 /* i8272.cpp in Sources */,
