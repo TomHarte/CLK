@@ -33,13 +33,13 @@ NCR5380::NCR5380(SCSI::Bus &bus, const int clock_rate) :
 	(void)expected_phase_;
 }
 
-void NCR5380::write(const int address, const uint8_t value, bool) {
+void NCR5380::write(const int address, const uint8_t value, const bool acknowledge) {
 	switch(address & 7) {
 		case 0:
 			Logger::info().append("[0] Set current SCSI bus state to %02x", value);
 
 			data_bus_ = value;
-			if(dma_request_ && dma_operation_ == DMAOperation::Send) {
+			if(acknowledge && dma_request_ && dma_operation_ == DMAOperation::Send) {
 				dma_acknowledge(value);
 			}
 		break;
@@ -143,12 +143,12 @@ void NCR5380::write(const int address, const uint8_t value, bool) {
 	}
 }
 
-uint8_t NCR5380::read(const int address, bool) {
+uint8_t NCR5380::read(const int address, const bool acknowledge) {
 	switch(address & 7) {
 		case 0:
 			Logger::info().append("[0] Get current SCSI bus state: %02x", (bus_.state() & 0xff));
 
-			if(dma_request_ && dma_operation_ == DMAOperation::InitiatorReceive) {
+			if(acknowledge && dma_request_ && dma_operation_ == DMAOperation::InitiatorReceive) {
 				return dma_acknowledge();
 			}
 		return uint8_t(bus_.state());
