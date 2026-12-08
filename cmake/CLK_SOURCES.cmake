@@ -30,16 +30,16 @@ set(CLK_SOURCES
 	Analyser/Static/DiskII/StaticAnalyser.cpp
 	Analyser/Static/Enterprise/StaticAnalyser.cpp
 	Analyser/Static/FAT12/StaticAnalyser.cpp
+	Analyser/Static/Macintosh/StaticAnalyser.cpp
 	Analyser/Static/MSX/StaticAnalyser.cpp
 	Analyser/Static/MSX/Tape.cpp
-	Analyser/Static/Macintosh/StaticAnalyser.cpp
 	Analyser/Static/Oric/StaticAnalyser.cpp
 	Analyser/Static/Oric/Tape.cpp
 	Analyser/Static/PCCompatible/StaticAnalyser.cpp
 	Analyser/Static/Sega/StaticAnalyser.cpp
+	Analyser/Static/StaticAnalyser.cpp
 	Analyser/Static/TandyCoCo/StaticAnalyser.cpp
 	Analyser/Static/Thomson/StaticAnalyser.cpp
-	Analyser/Static/StaticAnalyser.cpp
 	Analyser/Static/ZX8081/StaticAnalyser.cpp
 	Analyser/Static/ZXSpectrum/StaticAnalyser.cpp
 
@@ -53,8 +53,8 @@ set(CLK_SOURCES
 	Components/8272/i8272.cpp
 	Components/8530/z8530.cpp
 	Components/9918/Implementation/9918.cpp
-	Components/AY38910/AY38910.cpp
 	Components/AudioToggle/AudioToggle.cpp
+	Components/AY38910/AY38910.cpp
 	Components/DiskII/DiskII.cpp
 	Components/DiskII/DiskIIDrive.cpp
 	Components/DiskII/IWM.cpp
@@ -64,9 +64,9 @@ set(CLK_SOURCES
 	Components/OPx/OPLL.cpp
 	Components/RP5C01/RP5C01.cpp
 	Components/SAA5050/SAA5050.cpp
+	Components/Serial/Line.cpp
 	Components/SID/SID.cpp
 	Components/SN76489/SN76489.cpp
-	Components/Serial/Line.cpp
 	Components/uPD7002/uPD7002.cpp
 
 	Inputs/Keyboard.cpp
@@ -103,16 +103,16 @@ set(CLK_SOURCES
 	Machines/Apple/ADB/Keyboard.cpp
 	Machines/Apple/ADB/Mouse.cpp
 	Machines/Apple/ADB/ReactiveDevice.cpp
-	Machines/Apple/AppleII/AppleII.cpp
-	Machines/Apple/AppleII/DiskIICard.cpp
-	Machines/Apple/AppleII/Joystick.cpp
-	Machines/Apple/AppleII/SCSICard.cpp
-	Machines/Apple/AppleII/Video.cpp
-	Machines/Apple/AppleIIgs/ADB.cpp
-	Machines/Apple/AppleIIgs/AppleIIgs.cpp
-	Machines/Apple/AppleIIgs/MemoryMap.cpp
-	Machines/Apple/AppleIIgs/Sound.cpp
-	Machines/Apple/AppleIIgs/Video.cpp
+	Machines/Apple/AppleII/Cards/DiskII.cpp
+	Machines/Apple/AppleII/Cards/SCSI.cpp
+	Machines/Apple/AppleII/II/AppleII.cpp
+	Machines/Apple/AppleII/II/Video.cpp
+	Machines/Apple/AppleII/IIgs/ADB.cpp
+	Machines/Apple/AppleII/IIgs/AppleIIgs.cpp
+	Machines/Apple/AppleII/IIgs/MemoryMap.cpp
+	Machines/Apple/AppleII/IIgs/Sound.cpp
+	Machines/Apple/AppleII/IIgs/Video.cpp
+	Machines/Apple/AppleII/Joystick/Joystick.cpp
 	Machines/Apple/Macintosh/Audio.cpp
 	Machines/Apple/Macintosh/DriveSpeedAccumulator.cpp
 	Machines/Apple/Macintosh/Keyboard.cpp
@@ -133,17 +133,17 @@ set(CLK_SOURCES
 	Machines/Commodore/Vic-20/Keyboard.cpp
 	Machines/Commodore/Vic-20/Vic20.cpp
 	Machines/Enterprise/Dave.cpp
-	Machines/Enterprise/EXDos.cpp
 	Machines/Enterprise/Enterprise.cpp
+	Machines/Enterprise/EXDos.cpp
 	Machines/Enterprise/HostFSHandler.cpp
 	Machines/Enterprise/Keyboard.cpp
 	Machines/Enterprise/Nick.cpp
 	Machines/KeyboardMachine.cpp
+	Machines/MasterSystem/MasterSystem.cpp
 	Machines/MSX/DiskROM.cpp
 	Machines/MSX/Keyboard.cpp
-	Machines/MSX/MSX.cpp
 	Machines/MSX/MemorySlotHandler.cpp
-	Machines/MasterSystem/MasterSystem.cpp
+	Machines/MSX/MSX.cpp
 	Machines/Oric/BD500.cpp
 	Machines/Oric/Jasmin.cpp
 	Machines/Oric/Keyboard.cpp
@@ -155,8 +155,8 @@ set(CLK_SOURCES
 	Machines/Sinclair/ZX8081/Video.cpp
 	Machines/Sinclair/ZX8081/ZX8081.cpp
 	Machines/Sinclair/ZXSpectrum/ZXSpectrum.cpp
-	Machines/Tandy/CoCo/DiskController.cpp
 	Machines/Tandy/CoCo/CoCo.cpp
+	Machines/Tandy/CoCo/DiskController.cpp
 	Machines/Thomson/MO/CD90-640.cpp
 	Machines/Thomson/MO/MO.cpp
 	Machines/Thomson/MO/Video.cpp
@@ -174,12 +174,12 @@ set(CLK_SOURCES
 	Outputs/OpenGL/Primitives/Texture.cpp
 	Outputs/OpenGL/Primitives/TextureTarget.cpp
 	Outputs/OpenGL/Primitives/VertexArray.cpp
+	Outputs/OpenGL/ScanTarget.cpp
 	Outputs/OpenGL/Shaders/CompositionShader.cpp
 	Outputs/OpenGL/Shaders/CopyShader.cpp
 	Outputs/OpenGL/Shaders/KernelShaders.cpp
 	Outputs/OpenGL/Shaders/LineOutputShader.cpp
 	Outputs/OpenGL/Shaders/Rectangle.cpp
-	Outputs/OpenGL/ScanTarget.cpp
 	Outputs/ScanTarget.cpp
 	Outputs/ScanTargets/BufferingScanTarget.cpp
 	Outputs/ScanTargets/FilterGenerator.cpp
@@ -197,6 +197,7 @@ set(CLK_SOURCES
 
 	SignalProcessing/FIRFilter.cpp
 
+	Storage/Automation/CSL.cpp
 	Storage/Cartridge/Cartridge.cpp
 	Storage/Cartridge/Encodings/CommodoreROM.cpp
 	Storage/Cartridge/Formats/BinaryDump.cpp
@@ -220,10 +221,10 @@ set(CLK_SOURCES
 	Storage/Disk/DiskImage/Formats/IMD.cpp
 	Storage/Disk/DiskImage/Formats/IPF.cpp
 	Storage/Disk/DiskImage/Formats/JFD.cpp
+	Storage/Disk/DiskImage/Formats/MacintoshIMG.cpp
 	Storage/Disk/DiskImage/Formats/MFMSectorDump.cpp
 	Storage/Disk/DiskImage/Formats/MOOF.cpp
 	Storage/Disk/DiskImage/Formats/MSA.cpp
-	Storage/Disk/DiskImage/Formats/MacintoshIMG.cpp
 	Storage/Disk/DiskImage/Formats/NIB.cpp
 	Storage/Disk/DiskImage/Formats/OricMFMDSK.cpp
 	Storage/Disk/DiskImage/Formats/PCBooter.cpp
@@ -264,15 +265,15 @@ set(CLK_SOURCES
 	Storage/State/SZX.cpp
 	Storage/State/Z80.cpp
 	Storage/Tape/Formats/CoCoCAS.cpp
-	Storage/Tape/Formats/CSW.cpp
 	Storage/Tape/Formats/CommodoreTAP.cpp
+	Storage/Tape/Formats/CSW.cpp
 	Storage/Tape/Formats/K7.cpp
 	Storage/Tape/Formats/LEP.cpp
 	Storage/Tape/Formats/MSXCAS.cpp
 	Storage/Tape/Formats/OricTAP.cpp
-	Storage/Tape/Formats/TZX.cpp
 	Storage/Tape/Formats/TapePRG.cpp
 	Storage/Tape/Formats/TapeUEF.cpp
+	Storage/Tape/Formats/TZX.cpp
 	Storage/Tape/Formats/ZX80O81P.cpp
 	Storage/Tape/Formats/ZXSpectrumTAP.cpp
 	Storage/Tape/Parsers/Acorn.cpp

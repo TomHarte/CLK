@@ -13,9 +13,9 @@
 #include "Video.hpp"
 #include "Sound.hpp"
 
-#include "Machines/Apple/AppleII/CardDecoder.hpp"
-#include "Machines/Apple/AppleII/Joystick.hpp"
-#include "Machines/Apple/AppleII/SCSICard.hpp"
+#include "Machines/Apple/AppleII/Cards/CardDecoder.hpp"
+#include "Machines/Apple/AppleII/Joystick/Joystick.hpp"
+#include "Machines/Apple/AppleII/Cards/SCSI.hpp"
 
 #include "Activity/Source.hpp"
 #include "Machines/MachineTypes.hpp"

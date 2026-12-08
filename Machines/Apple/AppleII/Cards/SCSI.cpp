@@ -47,7 +47,7 @@
 //	bank 0 is also mapped in the IOSEL space ($Cn00-$CnFF).
 //
 
-#include "SCSICard.hpp"
+#include "SCSI.hpp"
 
 #include <algorithm>
 
