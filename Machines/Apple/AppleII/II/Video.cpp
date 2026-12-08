@@ -10,7 +10,7 @@
 
 using namespace Apple::II::Video;
 
-VideoBase::VideoBase(bool is_iie, std::function<void(Cycles)> &&target) :
+VideoBase::VideoBase(const bool is_iie, std::function<void(Cycles)> &&target) :
 	VideoSwitches<Cycles>(is_iie, Cycles(2), std::move(target)),
 	crt_(910, 1, Outputs::Display::Type::NTSC60, Outputs::Display::InputDataType::Luminance1),
 	is_iie_(is_iie) {
@@ -28,15 +28,16 @@ VideoBase::VideoBase(bool is_iie, std::function<void(Cycles)> &&target) :
 void VideoBase::set_use_square_pixels(const bool use_square_pixels) {
 	use_square_pixels_ = use_square_pixels;
 	if(use_square_pixels) {
-		// From what I can make out, many contemporary Apple II monitors were
-		// calibrated slightly to stretch the Apple II's display slightly wider
-		// than it should be per the NTSC standards, for approximately square
-		// pixels. This reproduces that.
+		// From what I can make out, some contemporary Apple II monitors were
+		// calibrated slightly off-spec to stretch the Apple II's display wider
+		// than it should be, to create [approximately] square pixels.
+		// This reproduces that.
 
 		// 243 lines and 52µs are visible.
 		// i.e. to be square, 1 pixel should be: (1/243 * 52) * (3/4) = 156/972 = 39/243 µs
 		// On an Apple II each pixel is actually 1/7µs.
-		// Therefore the adjusted aspect ratio should be (4/3) * (39/243)/(1/7) = (4/3) * 273/243 = 1092/729 = 343/243 ~= 1.412
+		// Therefore the adjusted aspect ratio should be:
+		//	(4/3) * (39/243)/(1/7) = (4/3) * 273/243 = 1092/729 = 343/243 ~= 1.412
 		crt_.set_aspect_ratio(343.0f / 243.0f);
 	} else {
 		// Standard NTSC aspect ratio.
@@ -54,7 +55,7 @@ bool VideoBase::get_use_square_pixels() const {
 	return use_square_pixels_;
 }
 
-void VideoBase::set_scan_target(Outputs::Display::ScanTarget *scan_target) {
+void VideoBase::set_scan_target(Outputs::Display::ScanTarget *const scan_target) {
 	crt_.set_scan_target(scan_target);
 }
 
@@ -62,7 +63,7 @@ Outputs::Display::ScanStatus VideoBase::get_scaled_scan_status() const {
 	return crt_.get_scaled_scan_status() / 14.0f;
 }
 
-void VideoBase::set_display_type(Outputs::Display::DisplayType display_type) {
+void VideoBase::set_display_type(const Outputs::Display::DisplayType display_type) {
 	crt_.set_display_type(display_type);
 }
 
@@ -70,11 +71,16 @@ Outputs::Display::DisplayType VideoBase::get_display_type() const {
 	return crt_.get_display_type();
 }
 
-void VideoBase::output_text(uint8_t *target, const uint8_t *const source, size_t length, size_t pixel_row) const {
+void VideoBase::output_text(
+	uint8_t *target,
+	const uint8_t *const source,
+	const size_t length,
+	const size_t pixel_row
+) const {
 	for(size_t c = 0; c < length; ++c) {
 		const int character = source[c] & character_zones_[source[c] >> 6].address_mask;
 		const uint8_t xor_mask = character_zones_[source[c] >> 6].xor_mask;
-		const std::size_t character_address = size_t(character << 3) + pixel_row;
+		const auto character_address = size_t(character << 3) + pixel_row;
 		const uint8_t character_pattern = character_rom_[character_address] ^ xor_mask;
 
 		// The character ROM is output MSB to LSB rather than LSB to MSB.
@@ -90,9 +96,15 @@ void VideoBase::output_text(uint8_t *target, const uint8_t *const source, size_t
 	}
 }
 
-void VideoBase::output_double_text(uint8_t *target, const uint8_t *const source, const uint8_t *const auxiliary_source, size_t length, size_t pixel_row) const {
+void VideoBase::output_double_text(
+	uint8_t *target,
+	const uint8_t *const source,
+	const uint8_t *const auxiliary_source,
+	const size_t length,
+	const size_t pixel_row
+) const {
 	for(size_t c = 0; c < length; ++c) {
-		const std::size_t character_addresses[2] = {
+		const size_t character_addresses[2] = {
 			size_t(
 				(auxiliary_source[c] & character_zones_[auxiliary_source[c] >> 6].address_mask) << 3
 			) + pixel_row,
@@ -130,7 +142,13 @@ void VideoBase::output_double_text(uint8_t *target, const uint8_t *const source,
 	}
 }
 
-void VideoBase::output_low_resolution(uint8_t *target, const uint8_t *const source, size_t length, int column, int row) const {
+void VideoBase::output_low_resolution(
+	uint8_t *target,
+	const uint8_t *const source,
+	const size_t length,
+	const int column,
+	const int row
+) const {
 	const int row_shift = row&4;
 	for(size_t c = 0; c < length; ++c) {
 		// Low-resolution graphics mode shifts the colour code on a loop, but has to account for whether this
@@ -152,7 +170,13 @@ void VideoBase::output_low_resolution(uint8_t *target, const uint8_t *const sour
 	}
 }
 
-void VideoBase::output_fat_low_resolution(uint8_t *target, const uint8_t *const source, size_t length, int, int row) const {
+void VideoBase::output_fat_low_resolution(
+	uint8_t *target,
+	const uint8_t *const source,
+	const size_t length,
+	int,
+	const int row
+) const {
 	const int row_shift = row&4;
 	for(size_t c = 0; c < length; ++c) {
 		// Fat low-resolution mode appears not to do anything to try to make odd and
@@ -166,7 +190,14 @@ void VideoBase::output_fat_low_resolution(uint8_t *target, const uint8_t *const 
 	}
 }
 
-void VideoBase::output_double_low_resolution(uint8_t *target, const uint8_t *const source, const uint8_t *const auxiliary_source, size_t length, int column, int row) const {
+void VideoBase::output_double_low_resolution(
+	uint8_t *target,
+	const uint8_t *const source,
+	const uint8_t *const auxiliary_source,
+	const size_t length,
+	const int column,
+	const int row
+) const {
 	const int row_shift = row&4;
 	for(size_t c = 0; c < length; ++c) {
 		if((column + int(c))&1) {
@@ -196,7 +227,11 @@ void VideoBase::output_double_low_resolution(uint8_t *target, const uint8_t *con
 	}
 }
 
-void VideoBase::output_high_resolution(uint8_t *target, const uint8_t *const source, size_t length) const {
+void VideoBase::output_high_resolution(
+	uint8_t *target,
+	const uint8_t *const source,
+	const size_t length
+) const {
 	for(size_t c = 0; c < length; ++c) {
 		// High resolution graphics shift out LSB to MSB, optionally with a delay of half a pixel.
 		// If there is a delay, the previous output level is held to bridge the gap.
@@ -225,7 +260,12 @@ void VideoBase::output_high_resolution(uint8_t *target, const uint8_t *const sou
 	}
 }
 
-void VideoBase::output_double_high_resolution(uint8_t *target, const uint8_t *const source, const uint8_t *const auxiliary_source, size_t length) const {
+void VideoBase::output_double_high_resolution(
+	uint8_t *target,
+	const uint8_t *const source,
+	const uint8_t *const auxiliary_source,
+	const size_t length
+) const {
 	for(size_t c = 0; c < length; ++c) {
 		target[0] = auxiliary_source[c] & 0x01;
 		target[1] = auxiliary_source[c] & 0x02;

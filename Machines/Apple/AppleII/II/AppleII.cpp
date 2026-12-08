@@ -126,20 +126,20 @@ template <Analyser::Static::AppleII::Target::Model model, bool has_mockingboard>
 private:
 	struct VideoBusHandler : public Apple::II::Video::BusHandler {
 	public:
-		VideoBusHandler(uint8_t *ram, uint8_t *aux_ram) : ram_(ram), aux_ram_(aux_ram) {}
+		VideoBusHandler(const uint8_t *ram, const uint8_t *aux_ram) : ram_(ram), aux_ram_(aux_ram) {}
 
 		void perform_read(
 			const uint16_t address,
 			const size_t count,
 			uint8_t *const base_target,
 			uint8_t *const auxiliary_target
-		) {
+		) const {
 			std::copy_n(ram_ + address, count, base_target);
 			std::copy_n(aux_ram_ + address, count, auxiliary_target);
 		}
 
 	private:
-		uint8_t *ram_, *aux_ram_;
+		const uint8_t *ram_, *aux_ram_;
 	};
 
 	using Processor = CPU::MOS6502::Processor<

@@ -13,8 +13,10 @@
 
 #include "Machines/Apple/AppleII/Switches/Video.hpp"
 
+#include <algorithm>
 #include <array>
-#include <vector>
+#include <cstdint>
+#include <functional>
 
 namespace Apple::II::Video {
 
@@ -31,7 +33,7 @@ struct BusHandler {
 		[[maybe_unused]] size_t count,
 		[[maybe_unused]] uint8_t *base_target,
 		[[maybe_unused]] uint8_t *auxiliary_target
-	) {}
+	) const {}
 };
 
 class VideoBase: public VideoSwitches<Cycles> {
@@ -84,32 +86,65 @@ protected:
 	/*!
 		Outputs 40-column text to @c target, using @c length bytes from @c source.
 	*/
-	void output_text(uint8_t *target, const uint8_t *source, size_t length, size_t pixel_row) const;
+	void output_text(
+		uint8_t *target,
+		const uint8_t *source,
+		size_t length,
+		size_t pixel_row
+	) const;
 
 	/*!
 		Outputs 80-column text to @c target, drawing @c length columns from @c source and @c auxiliary_source.
 	*/
-	void output_double_text(uint8_t *target, const uint8_t *source, const uint8_t *auxiliary_source, size_t length, size_t pixel_row) const;
+	void output_double_text(
+		uint8_t *target,
+		const uint8_t *source,
+		const uint8_t *auxiliary_source,
+		size_t length,
+		size_t pixel_row
+	) const;
 
 	/*!
 		Outputs 40-column low-resolution graphics to @c target, drawing @c length columns from @c source.
 	*/
-	void output_low_resolution(uint8_t *target, const uint8_t *source, size_t length, int column, int row) const;
+	void output_low_resolution(
+		uint8_t *target,
+		const uint8_t *source,
+		size_t length,
+		int column,
+		int row
+	) const;
 
 	/*!
 		Outputs 80-column low-resolution graphics to @c target, drawing @c length columns from @c source and @c auxiliary_source.
 	*/
-	void output_double_low_resolution(uint8_t *target, const uint8_t *source, const uint8_t *auxiliary_source, size_t length, int column, int row) const;
+	void output_double_low_resolution(
+		uint8_t *target,
+		const uint8_t *source,
+		const uint8_t *auxiliary_source,
+		size_t length,
+		int column,
+		int row
+	) const;
 
 	/*!
 		Outputs 40-column high-resolution graphics to @c target, drawing @c length columns from @c source.
 	*/
-	void output_high_resolution(uint8_t *target, const uint8_t *source, size_t length) const;
+	void output_high_resolution(
+		uint8_t *target,
+		const uint8_t *source,
+		size_t length
+	) const;
 
 	/*!
 		Outputs 80-column double-high-resolution graphics to @c target, drawing @c length columns from @c source.
 	*/
-	void output_double_high_resolution(uint8_t *target, const uint8_t *source, const uint8_t *auxiliary_source, size_t length) const;
+	void output_double_high_resolution(
+		uint8_t *target,
+		const uint8_t *source,
+		const uint8_t *auxiliary_source,
+		size_t length
+	) const;
 
 	/*!
 		Outputs 40-column "fat low resolution" graphics to @c target, drawing @c length columns from @c source.
@@ -117,7 +152,13 @@ protected:
 		Fat low-resolution mode is like regular low-resolution mode except that data is shifted out on the 7M
 		clock rather than the 14M.
 	*/
-	void output_fat_low_resolution(uint8_t *target, const uint8_t *source, size_t length, int column, int row) const;
+	void output_fat_low_resolution(
+		uint8_t *target,
+		const uint8_t *source,
+		size_t length,
+		int column,
+		int row
+	) const;
 };
 
 template <class BusHandler, bool is_iie> class Video: public VideoBase {
@@ -134,7 +175,7 @@ public:
 		Obtains the last value the video read prior to time now+offset, according to the *current*
 		video mode, i.e. not allowing for any changes still enqueued.
 	*/
-	uint8_t get_last_read_value(Cycles offset) {
+	uint8_t get_last_read_value(const Cycles offset) const {
 		// Rules of generation:
 
 		// FOR ALL MODELS IN ALL MODES:
@@ -200,7 +241,7 @@ public:
 		mapped_column %= 65;
 
 		// Remember if we're in a horizontal blanking interval.
-		int hbl = mapped_column < 25;
+		const bool hbl = mapped_column < 25;
 
 		// The first column is read twice.
 		if(mapped_column == 0) {
@@ -245,7 +286,7 @@ public:
 	/*!
 		@returns @c true if the display will be within vertical blank at now + @c offset; @c false otherwise.
 	*/
-	bool get_is_vertical_blank(Cycles offset) {
+	bool get_is_vertical_blank(const Cycles offset) const {
 		// Determine column at offset.
 		int mapped_column = column_ + offset.as<int>();
 
@@ -433,8 +474,10 @@ private:
 						if(pixel_end == 40) {
 							if(pixel_pointer_) {
 								if(was_double_) {
-									pixel_pointer_[560] = pixel_pointer_[561] = pixel_pointer_[562] = pixel_pointer_[563] =
-									pixel_pointer_[564] = pixel_pointer_[565] = pixel_pointer_[566] = pixel_pointer_[567] = 0;
+									pixel_pointer_[560] = pixel_pointer_[561] =
+									pixel_pointer_[562] = pixel_pointer_[563] =
+									pixel_pointer_[564] = pixel_pointer_[565] =
+									pixel_pointer_[566] = pixel_pointer_[567] = 0;
 								} else {
 									if(line_mode == GraphicsMode::HighRes && base_stream_[39]&0x80)
 										pixel_pointer_[567] = graphics_carry_;
