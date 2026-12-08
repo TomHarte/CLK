@@ -767,6 +767,7 @@
 		<dict>
 			<key>CFBundleTypeExtensions</key>
 			<array>
+				<string>hda</string>
 				<string>hdv</string>
 			</array>
 			<key>CFBundleTypeIconFile</key>

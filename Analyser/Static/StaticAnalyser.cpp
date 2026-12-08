@@ -256,6 +256,7 @@ static Media GetMediaAndPlatforms(const std::filesystem::path &path, TargetPlatf
 
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::G64>>(TargetPlatform::Commodore8bit, ".g64");
 
+	accumulator.try_standard<MassStorage::DSK>(TargetPlatform::AppleIIMassStorage, ".hda");
 	accumulator.try_standard<MassStorage::HDV>(TargetPlatform::AppleIIMassStorage, ".hdv");
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::HFE>>(
 		TargetPlatform::Acorn | TargetPlatform::AmstradCPC | TargetPlatform::Commodore |
@@ -266,6 +267,7 @@ static Media GetMediaAndPlatforms(const std::filesystem::path &path, TargetPlatf
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::MacintoshIMG>>(TargetPlatform::Macintosh, ".image");
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::IMD>>(TargetPlatform::PCCompatible, ".imd");
 	accumulator.try_standard<Disk::DiskImageHolder<Disk::MacintoshIMG>>(TargetPlatform::Macintosh, ".img");
+	accumulator.try_standard<MassStorage::DSK>(TargetPlatform::AppleIIMassStorage, ".img");
 
 	// Treat PC booter as a potential backup only if this doesn't parse as a FAT12.
 	if(accumulator.extension_matches(".img")) {
