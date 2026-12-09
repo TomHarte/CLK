@@ -70,7 +70,7 @@ void Keyboard::did_receive_data(const Command &, const std::vector<uint8_t> &dat
 }
 
 
-bool Keyboard::set_key_pressed(Key key, bool is_pressed) {
+bool Keyboard::set_key_pressed(const Key key, const bool is_pressed) {
 	std::lock_guard lock_guard(keys_mutex_);
 	if(pressed_keys_[size_t(key)] == is_pressed) {
 		return true;
@@ -105,37 +105,41 @@ bool Keyboard::set_key_pressed(Key key, bool is_pressed) {
 		b0:		Num Lock LED
 	*/
 
-#define SetModifierBit(x)		modifiers_ = (modifiers_ & ~x) | (is_pressed ? 0 : x);
-#define ToggleModifierBit(x)	if(is_pressed) modifiers_ ^= x;
+	const auto set_modifier_bit = [&](const uint16_t x) {
+		modifiers_ = (modifiers_ & ~x) | (is_pressed ? 0 : x);
+	};
+	const auto toggle_modifier_bit = [&](const uint16_t x) {
+		if(is_pressed) modifiers_ ^= x;
+	};
+
 	switch(key) {
 		default: break;
-		case Key::Delete:	SetModifierBit(0x4000);		break;
-		case Key::CapsLock:	ToggleModifierBit(0x2000);	break;
-		case Key::Power:	SetModifierBit(0x1000);		break;
+		case Key::Delete:	set_modifier_bit(0x4000);		break;
+		case Key::CapsLock:	toggle_modifier_bit(0x2000);	break;
+		case Key::Power:	set_modifier_bit(0x1000);		break;
 
 		case Key::LeftControl:
 		case Key::RightControl:
-			SetModifierBit(0x0800);
+			set_modifier_bit(0x0800);
 		break;
 
 		case Key::LeftShift:
 		case Key::RightShift:
-			SetModifierBit(0x0400);
+			set_modifier_bit(0x0400);
 		break;
 
 		case Key::LeftOption:
 		case Key::RightOption:
-			SetModifierBit(0x0200);
+			set_modifier_bit(0x0200);
 		break;
 
 		case Key::Command:
-			SetModifierBit(0x0100);
+			set_modifier_bit(0x0100);
 		break;
 
-		case Key::KeypadClear:	ToggleModifierBit(0x0080);	break;
-		case Key::Help:			ToggleModifierBit(0x0040);	break;
+		case Key::KeypadClear:	toggle_modifier_bit(0x0080);	break;
+		case Key::Help:			toggle_modifier_bit(0x0040);	break;
 	}
-#undef SetModifierBit
 
 	// Ensure service occurs.
 	post_service_request();
@@ -162,7 +166,7 @@ void Keyboard::clear_all_keys() {
 
 // MARK: - KeyboardMapper
 
-uint16_t KeyboardMapper::mapped_key_for_key(Inputs::Keyboard::Key key) const {
+uint16_t KeyboardMapper::mapped_key_for_key(const Inputs::Keyboard::Key key) const {
 	using Key = Inputs::Keyboard::Key;
 	using ADBKey = Apple::ADB::Key;
 	switch(key) {
