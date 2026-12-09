@@ -35,8 +35,10 @@
 #include <iostream>
 #include <map>
 #include <memory>
+
 #include <pwd.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #include <SDL.h>
 
