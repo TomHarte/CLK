@@ -127,20 +127,7 @@ void NCR5380::write(const int address, const uint8_t value, const bool acknowled
 		break;
 	}
 
-	// Data is output only if the data bus is asserted.
-	if(assert_data_bus_) {
-		bus_output_ = (bus_output_ & ~SCSI::Line::Data) | data_bus_;
-	} else {
-		bus_output_ &= ~SCSI::Line::Data;
-	}
-
-	// In test mode, still nothing is output. Otherwise throw out
-	// the current value of bus_output_.
-	if(test_mode_) {
-		bus_.set_device_output(device_id_, SCSI::DefaultBusState);
-	} else {
-		bus_.set_device_output(device_id_, bus_output_);
-	}
+	did_update_data_bus();
 }
 
 uint8_t NCR5380::read(const int address, const bool acknowledge) {
@@ -362,11 +349,11 @@ uint8_t NCR5380::dma_acknowledge() {
 
 void NCR5380::dma_acknowledge(const uint8_t value) {
 	data_bus_ = value;
+	did_update_data_bus();
 
 	dma_acknowledge_ = true;
 	dma_request_ = false;
 	update_control_output();
-	bus_.set_device_output(device_id_, bus_output_);
 }
 
 bool NCR5380::phase_matches() const {
@@ -374,4 +361,21 @@ bool NCR5380::phase_matches() const {
 	return
 		(target_output() & (Line::Message | Line::Control | Line::Input)) ==
 		(bus_state & (Line::Message | Line::Control | Line::Input));
+}
+
+void NCR5380::did_update_data_bus() {
+	// Data is output only if the data bus is asserted.
+	if(assert_data_bus_) {
+		bus_output_ = (bus_output_ & ~SCSI::Line::Data) | data_bus_;
+	} else {
+		bus_output_ &= ~SCSI::Line::Data;
+	}
+
+	// In test mode, still nothing is output. Otherwise throw out
+	// the current value of bus_output_.
+	if(test_mode_) {
+		bus_.set_device_output(device_id_, SCSI::DefaultBusState);
+	} else {
+		bus_.set_device_output(device_id_, bus_output_);
+	}
 }
