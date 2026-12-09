@@ -978,6 +978,14 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		});
 	}
 
+	// Obtain a source for render command encoders.
+	//
+	// Do this outside of the critical region because there is a separate synchronisation on self within the
+	// callbacks attacked to each command buffer, creating a risk of deadlock in which this code can't finish a
+	// command buffer callback because it's waiting to acquire the lock on self, but similarly Metal is blocking
+	// on returning a command buffer because it wants to finish disposing of an old one.
+	id<MTLCommandBuffer> commandBuffer = [_commandQueue commandBuffer];
+
 	@synchronized(self) {
 		if(!_frameBufferRenderPasses[0]) return;
 
@@ -998,9 +1006,6 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 				[_writeAreaBuffer didModifyRange:NSMakeRange(start, size)];
 			}
 		);
-
-		// Obtain a source for render command encoders.
-		id<MTLCommandBuffer> commandBuffer = [_commandQueue commandBuffer];
 
 		//
 		// Drawing algorithm used below, in broad terms:
