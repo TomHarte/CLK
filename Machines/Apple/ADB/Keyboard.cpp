@@ -34,10 +34,9 @@ void Keyboard::perform_command(const Command &command) {
 							post_response({pending_events_[0], pending_events_[1]});
 							pending_events_.erase(pending_events_.begin(), pending_events_.begin()+2);
 						} else {
-							// Two bytes are required; provide a key up of the fictional
-							// key zero as the second.
-							// That's arbitrary; verify with real machines.
-							post_response({pending_events_[0], 0x80});
+							// Two bytes are required; I couldn't find a first-party source on what to do
+							// with only a single keypress but TMK seems to pad with all 1s.
+							post_response({pending_events_[0], 0xff});
 							pending_events_.clear();
 						}
 					}
