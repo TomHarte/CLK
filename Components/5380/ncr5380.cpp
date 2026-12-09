@@ -89,7 +89,6 @@ void NCR5380::write(const int address, const uint8_t value, const bool acknowled
 				break;
 
 				default:
-					assert_data_bus_ = false;
 					set_execution_state(ExecutionState::PerformingDMA);
 					bus_.update_observers();
 				break;
