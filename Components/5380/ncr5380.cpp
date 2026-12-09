@@ -33,13 +33,14 @@ NCR5380::NCR5380(SCSI::Bus &bus, const int clock_rate) :
 	(void)expected_phase_;
 }
 
-void NCR5380::write(const int address, const uint8_t value, bool) {
+void NCR5380::write(const int address, const uint8_t value, const bool acknowledge) {
+	const auto lock = bus_lock();
 	switch(address & 7) {
 		case 0:
 			Logger::info().append("[0] Set current SCSI bus state to %02x", value);
 
 			data_bus_ = value;
-			if(dma_request_ && dma_operation_ == DMAOperation::Send) {
+			if(acknowledge && dma_request_ && dma_operation_ == DMAOperation::Send) {
 				dma_acknowledge(value);
 			}
 		break;
@@ -88,7 +89,6 @@ void NCR5380::write(const int address, const uint8_t value, bool) {
 				break;
 
 				default:
-					assert_data_bus_ = false;
 					set_execution_state(ExecutionState::PerformingDMA);
 					bus_.update_observers();
 				break;
@@ -126,29 +126,15 @@ void NCR5380::write(const int address, const uint8_t value, bool) {
 			dma_operation_ = DMAOperation::InitiatorReceive;
 		break;
 	}
-
-	// Data is output only if the data bus is asserted.
-	if(assert_data_bus_) {
-		bus_output_ = (bus_output_ & ~SCSI::Line::Data) | data_bus_;
-	} else {
-		bus_output_ &= ~SCSI::Line::Data;
-	}
-
-	// In test mode, still nothing is output. Otherwise throw out
-	// the current value of bus_output_.
-	if(test_mode_) {
-		bus_.set_device_output(device_id_, SCSI::DefaultBusState);
-	} else {
-		bus_.set_device_output(device_id_, bus_output_);
-	}
 }
 
-uint8_t NCR5380::read(const int address, bool) {
+uint8_t NCR5380::read(const int address, const bool acknowledge) {
+	const auto lock = bus_lock();
 	switch(address & 7) {
 		case 0:
 			Logger::info().append("[0] Get current SCSI bus state: %02x", (bus_.state() & 0xff));
 
-			if(dma_request_ && dma_operation_ == DMAOperation::InitiatorReceive) {
+			if(acknowledge && dma_request_ && dma_operation_ == DMAOperation::InitiatorReceive) {
 				return dma_acknowledge();
 			}
 		return uint8_t(bus_.state());
@@ -228,6 +214,8 @@ SCSI::BusState NCR5380::target_output() const {
 }
 
 void NCR5380::update_control_output() {
+	const auto lock = bus_lock();
+
 	bus_output_ &= ~(Line::Request | Line::Message | Line::Control | Line::Input | Line::Acknowledge | Line::Attention);
 	if(mode_ & 0x40) {
 		// This is a target; C/D, I/O, /MSG and /REQ are signalled on the bus.
@@ -243,6 +231,8 @@ void NCR5380::update_control_output() {
 }
 
 void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, const double time_since_change) {
+	const auto lock = bus_lock();
+
 	/*
 		When connected as an Initiator with DMA Mode True,
 		if the phase lines I//O, C//D, and /MSG do not match the
@@ -315,12 +305,8 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 				break;
 				case SCSI::Line::Request:
 					// Don't issue a new DMA request if a phase mismatch has
-					// been detected and this is an intiator receiving.
-					// This is a bit of reading between the lines.
-					// (i.e. guesswork, partly)
-					dma_request_ =
-						!phase_mismatch_ ||
-						(dma_operation_ != DMAOperation::InitiatorReceive);
+					// been detected.
+					dma_request_ = !phase_mismatch_;
 				break;
 				case SCSI::Line::Request | SCSI::Line::Acknowledge:
 					dma_request_ = false;
@@ -329,7 +315,6 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 					dma_acknowledge_ = false;
 					dma_request_ = false;
 					update_control_output();
-					bus_.set_device_output(device_id_, bus_output_);
 				break;
 			}
 		break;
@@ -338,7 +323,9 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 
 void NCR5380::set_execution_state(const ExecutionState state) {
 	state_ = state;
-	if(state != ExecutionState::PerformingDMA) dma_operation_ = DMAOperation::Ready;
+	if(state != ExecutionState::PerformingDMA) {
+		dma_operation_ = DMAOperation::Ready;
+	}
 }
 
 size_t NCR5380::scsi_id() {
@@ -350,23 +337,25 @@ bool NCR5380::dma_request() {
 }
 
 uint8_t NCR5380::dma_acknowledge() {
+	const auto lock = bus_lock();
+
 	const uint8_t bus_state = uint8_t(bus_.state());
 
 	dma_acknowledge_ = true;
 	dma_request_ = false;
 	update_control_output();
-	bus_.set_device_output(device_id_, bus_output_);
 
 	return bus_state;
 }
 
 void NCR5380::dma_acknowledge(const uint8_t value) {
+	const auto lock = bus_lock();
+
 	data_bus_ = value;
 
 	dma_acknowledge_ = true;
 	dma_request_ = false;
 	update_control_output();
-	bus_.set_device_output(device_id_, bus_output_);
 }
 
 bool NCR5380::phase_matches() const {
@@ -374,4 +363,21 @@ bool NCR5380::phase_matches() const {
 	return
 		(target_output() & (Line::Message | Line::Control | Line::Input)) ==
 		(bus_state & (Line::Message | Line::Control | Line::Input));
+}
+
+void NCR5380::update_bus() {
+	// Data is output only if the data bus is asserted.
+	if(assert_data_bus_) {
+		bus_output_ = (bus_output_ & ~SCSI::Line::Data) | data_bus_;
+	} else {
+		bus_output_ &= ~SCSI::Line::Data;
+	}
+
+	// In test mode, still nothing is output. Otherwise throw out
+	// the current value of bus_output_.
+	if(test_mode_) {
+		bus_.set_device_output(device_id_, SCSI::DefaultBusState);
+	} else {
+		bus_.set_device_output(device_id_, bus_output_);
+	}
 }

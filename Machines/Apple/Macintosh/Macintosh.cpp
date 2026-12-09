@@ -293,7 +293,7 @@ public:
 					if(cycle.operation & CPU::MC68000::Operation::Read) {
 						scsi_.write(register_address, 0xff, dma_acknowledge);
 					} else {
-						scsi_.write(register_address, cycle.value8_high());
+						scsi_.write(register_address, cycle.value8_high(), dma_acknowledge);
 					}
 				} else {
 					// Even access => this is a read.
