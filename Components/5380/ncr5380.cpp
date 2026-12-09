@@ -305,12 +305,8 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 				break;
 				case SCSI::Line::Request:
 					// Don't issue a new DMA request if a phase mismatch has
-					// been detected and this is an intiator receiving.
-					// This is a bit of reading between the lines.
-					// (i.e. guesswork, partly)
-					dma_request_ =
-						!phase_mismatch_ ||
-						(dma_operation_ != DMAOperation::InitiatorReceive);
+					// been detected.
+					dma_request_ = !phase_mismatch_;
 				break;
 				case SCSI::Line::Request | SCSI::Line::Acknowledge:
 					dma_request_ = false;
