@@ -25,20 +25,19 @@ void Keyboard::perform_command(const Command &command) {
 		case Command::Type::Talk:
 			switch(command.reg) {
 				case 0: {
-					// Post up to two key events, or nothing if there are
-					// no events pending.
+					// Post up to two key events.
 					std::lock_guard lock_guard(keys_mutex_);
 
-					if(!pending_events_.empty()) {
-						if(pending_events_.size() > 1) {
-							post_response({pending_events_[0], pending_events_[1]});
-							pending_events_.erase(pending_events_.begin(), pending_events_.begin()+2);
-						} else {
-							// Two bytes are required; I couldn't find a first-party source on what to do
-							// with only a single keypress but TMK seems to pad with all 1s.
-							post_response({pending_events_[0], 0xff});
-							pending_events_.clear();
-						}
+					// Two bytes are required; I couldn't find a first-party source on what to do
+					// with only a single keypress but TMK seems to pad with all 1s.
+					if(pending_events_.empty()) {
+						post_response({0xff, 0xff});
+					} else if(pending_events_.size() == 1) {
+						post_response({pending_events_[0], 0xff});
+						pending_events_.clear();
+					} else {
+						post_response({pending_events_[0], pending_events_[1]});
+						pending_events_.erase(pending_events_.begin(), pending_events_.begin()+2);
 					}
 				} break;
 
