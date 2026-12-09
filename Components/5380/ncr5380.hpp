@@ -41,6 +41,33 @@ public:
 private:
 	SCSI::Bus &bus_;
 
+	struct BusLock {
+		BusLock(NCR5380 &owner) : owner_(owner) {
+			owner_.bus_acquire();
+		}
+		~BusLock() {
+			owner_.bus_release();
+		}
+	private:
+		NCR5380 &owner_;
+	};
+	friend BusLock;
+
+	BusLock bus_lock() {
+		return BusLock(*this);
+	}
+
+	int bus_retain_count_ = 0;
+	void bus_acquire() {
+		++bus_retain_count_;
+	}
+	void bus_release() {
+		--bus_retain_count_;
+		if(!bus_retain_count_) {
+			update_bus();
+		}
+	}
+
 	const int clock_rate_;
 	size_t device_id_;
 
@@ -80,7 +107,7 @@ private:
 
 	void scsi_bus_did_change(SCSI::Bus &, SCSI::BusState, double) final;
 	bool phase_matches() const;
-	void did_update_data_bus();
+	void update_bus();
 };
 
 }
