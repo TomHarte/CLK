@@ -147,7 +147,7 @@ Instruction Decoder::instrucion_for_opcode(const uint8_t opcode) {
 		Map(0x98, TYA, Implied);					Map(0x99, STA, AbsoluteY);
 		Map(0x9a, TXS, Implied);					Map(0x9b, CLB4, Accumulator);
 
-													Map(0x9d, ADC, AbsoluteX);
+													Map(0x9d, STA, AbsoluteX);
 													Map(0x9f, CLB4, ZeroPage);
 
 	/* 0xa0 – 0xaf */
