@@ -16,10 +16,15 @@ namespace {
 using Logger = Log::Logger<Log::Source::ADBDevice>;
 }
 
-ReactiveDevice::ReactiveDevice(Apple::ADB::Bus &bus, const uint8_t adb_device_id) :
+ReactiveDevice::ReactiveDevice(
+	Apple::ADB::Bus &bus,
+	const uint8_t adb_device_id,
+	const uint8_t adb_handler_id
+) :
 	bus_(bus),
 	device_id_(bus.add_device(this)),
-	default_adb_device_id_(adb_device_id) {
+	default_adb_device_id_(adb_device_id),
+	default_adb_handler_id_(adb_handler_id) {
 	reset();
 }
 
@@ -116,7 +121,7 @@ void ReactiveDevice::adb_bus_did_observe_event(const Bus::Event event, const uin
 			phase_ = Phase::AwaitingAttention;
 
 			if(command_.reg == 3) {
-				const auto device_handler_id = posit_device_handler_id(content_[1]);
+				const uint8_t device_handler_id = posit_device_handler_id(content_[1]);
 				register3_ = uint16_t((content_[0] << 8) | device_handler_id);
 			} else {
 				did_receive_data(command_, content_);
@@ -176,8 +181,8 @@ void ReactiveDevice::receive_bytes(const size_t count) {
 }
 
 void ReactiveDevice::reset() {
-	posit_device_handler_id(default_adb_device_id_);
-	register3_ = uint16_t(0x6001 | (default_adb_device_id_ << 8));
+	posit_device_handler_id(default_adb_handler_id_);
+	register3_ = uint16_t(0x6000 | (default_adb_device_id_ << 8) | default_adb_handler_id_);
 }
 
 void ReactiveDevice::post_service_request() {

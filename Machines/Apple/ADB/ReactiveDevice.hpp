@@ -18,7 +18,7 @@ namespace Apple::ADB {
 
 class ReactiveDevice: public Bus::Device {
 protected:
-	ReactiveDevice(Bus &, uint8_t adb_device_id);
+	ReactiveDevice(Bus &, uint8_t adb_device_id, uint8_t handler_id);
 
 	void post_response(const std::vector<uint8_t> &&);
 	void post_service_request();
@@ -26,7 +26,9 @@ protected:
 
 	virtual void perform_command(const Command &) = 0;
 	virtual void did_receive_data(const Command &, const std::vector<uint8_t> &) {}
-	virtual bool posit_device_handler_id(uint8_t) = 0;
+	virtual uint8_t posit_device_handler_id(uint8_t) {
+		return default_adb_handler_id_;
+	}
 
 private:
 	void advance_state(double microseconds, bool current_level) override;
@@ -52,6 +54,7 @@ private:
 
 	uint16_t register3_;
 	const uint8_t default_adb_device_id_;
+	const uint8_t default_adb_handler_id_;
 
 	std::atomic<bool> service_desired_ = false;
 

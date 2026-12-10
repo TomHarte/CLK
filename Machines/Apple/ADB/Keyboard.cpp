@@ -10,7 +10,7 @@
 
 using namespace Apple::ADB;
 
-Keyboard::Keyboard(Bus &bus) : ReactiveDevice(bus, 2) {}
+Keyboard::Keyboard(Bus &bus) : ReactiveDevice(bus, 2, 2) {}
 
 void Keyboard::perform_command(const Command &command) {
 	switch(command.type) {
@@ -68,11 +68,36 @@ void Keyboard::did_receive_data(const Command &, const std::vector<uint8_t> &dat
 	modifiers_ = (modifiers_ & 0xfff8) | (data[1] & 7);
 }
 
-
-bool Keyboard::set_key_pressed(const Key key, const bool is_pressed) {
+bool Keyboard::set_key_pressed(Key key, const bool is_pressed) {
 	std::lock_guard lock_guard(keys_mutex_);
 	if(pressed_keys_[size_t(key)] == is_pressed) {
 		return true;
+	}
+
+	// Non-extended keyboards don't differentiate left and right shifts or
+	// provide other extended keys. Map those downward here where possible
+	if(!is_extended_) {
+		const auto new_key = [&]() -> std::optional<Key> {
+			switch(key) {
+				case Key::RightShift:	return Key::LeftShift;
+				case Key::RightControl:	return Key::LeftControl;
+				case Key::RightOption:	return Key::LeftOption;
+
+				default:
+					if(int(key) <= 0x5d) {
+						return key;
+					}
+					return {};
+			}
+		} ();
+
+		// Ignore all keys that didn't map downward.
+		if(!new_key.has_value()) {
+			return false;
+		}
+
+		// Otherwise accept.
+		key = *new_key;
 	}
 
 	// ADB keyboard events: low 7 bits are a key code;
@@ -143,6 +168,19 @@ bool Keyboard::set_key_pressed(const Key key, const bool is_pressed) {
 	// Ensure service occurs.
 	post_service_request();
 	return true;
+}
+
+uint8_t Keyboard::posit_device_handler_id(const uint8_t id) {
+	// Support IDs 1 and 2, indicating whether this currently acts
+	// as an extended keyboard.
+	switch(id) {
+		case 2:
+		case 3:
+			is_extended_ = id == 3;
+		return id;
+
+		default: return is_extended_ ? 3 : 2;
+	}
 }
 
 void Keyboard::clear_all_keys() {
