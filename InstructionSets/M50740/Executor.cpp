@@ -385,7 +385,7 @@ template <Operation operation, AddressingMode addressing_mode> void Executor::pe
 	const auto next16 = [&] {
 		return uint16_t(memory_[(program_counter_ + 1) & 0x1fff] | (memory_[(program_counter_ + 2) & 0x1fff] << 8));
 	};
-	const auto bcc = [&](auto condition) {
+	const auto bcc = [&](const auto condition) {
 		if(condition) {
 			set_program_counter(uint16_t(address));
 			subtract_duration(2);
@@ -731,7 +731,12 @@ template <Operation operation> void Executor::perform(uint8_t *operand [[maybe_u
 					uint16_t partials = 0;
 					int result = carry_flag_;
 
-					const auto nibble = [&](uint16_t mask, uint16_t limit, uint16_t adjustment, uint16_t carry) {
+					const auto nibble = [&](
+						const uint16_t mask,
+						const uint16_t limit,
+						const uint16_t adjustment,
+						const uint16_t carry
+					) {
 						result += (a & mask) + (*operand & mask);
 						partials += result & mask;
 						if(result >= limit) result = ((result + (adjustment)) & (carry - 1)) + carry;
@@ -749,7 +754,11 @@ template <Operation operation> void Executor::perform(uint8_t *operand [[maybe_u
 					unsigned int borrow = carry_flag_ ^ 1;
 					const uint16_t decimal_result = uint16_t(a - *operand - borrow);
 
-					const auto nibble = [&](uint16_t mask, uint16_t adjustment, uint16_t carry) {
+					const auto nibble = [&](
+						const uint16_t mask,
+						const uint16_t adjustment,
+						const uint16_t carry
+					) {
 						result += (a & mask) - (*operand & mask) - borrow;
 						if(result > mask) result -= adjustment;
 						borrow = (result > mask) ? carry : 0;
