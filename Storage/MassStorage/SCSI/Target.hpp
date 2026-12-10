@@ -234,7 +234,7 @@ struct Executor {
 			Communications = 9,
 		} device_type = DeviceType::DirectAccess;
 		bool is_removeable = false;
-		uint8_t iso_standard = 0, ecma_standard = 0, ansi_standard = 0;
+		uint8_t iso_standard = 0, ecma_standard = 0, ansi_standard = 1;	// i.e. conforms to ANSI X3.131-1986 (SCSI 1).
 		bool supports_asynchronous_events = false;
 		bool supports_terminate_io_process = false;
 		bool supports_relative_addressing = false;
