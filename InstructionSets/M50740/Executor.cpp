@@ -483,9 +483,10 @@ template <Operation operation, AddressingMode addressing_mode> void Executor::pe
 				address = unsigned(memory_[address] | (memory_[(address + 1)&0xff] << 8));
 			break;
 
-			case AddressingMode::IndirectY:
-				address = unsigned((memory_[next8()] | (memory_[(next8()+1)&0xff] << 8)) + y_);
-			break;
+			case AddressingMode::IndirectY: {
+				const uint8_t base = next8();
+				address = unsigned((memory_[base] | (memory_[(base+1)&0xff] << 8)) + y_);
+			} break;
 
 			case AddressingMode::AbsoluteIndirect:
 				address = next16();
