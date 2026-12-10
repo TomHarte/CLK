@@ -543,16 +543,16 @@ template <Operation operation, AddressingMode addressing_mode> void Executor::pe
 }
 
 template <Operation operation> void Executor::perform(uint8_t *operand [[maybe_unused]]) {
-	const auto set_nz = [&](uint8_t result) {
+	const auto set_nz = [&](const uint8_t result) {
 		negative_result_ = zero_result_ = result;
 	};
-	const auto op_cmp = [&](uint8_t x) {
+	const auto op_cmp = [&](const uint8_t x) {
 		const uint16_t temp16 = x - *operand;
 		set_nz(uint8_t(temp16));
 		carry_flag_ = (~temp16 >> 8)&1;
 	};
 
-	const auto index = [&](auto op) {
+	const auto index = [&](auto &&op) {
 		if(index_mode_) {
 			uint8_t t = read(x_);
 			op(t);
@@ -724,7 +724,7 @@ template <Operation operation> void Executor::perform(uint8_t *operand [[maybe_u
 
 		case Operation::SBC:
 		case Operation::ADC: {
-			const uint8_t a = index_mode_ ? read(x_) : a_;
+			uint8_t a = index_mode_ ? read(x_) : a_;
 
 			if(decimal_mode_) {
 				if(operation == Operation::ADC) {
@@ -743,6 +743,7 @@ template <Operation operation> void Executor::perform(uint8_t *operand [[maybe_u
 					overflow_result_ = uint8_t((partials ^ a) & (partials ^ *operand));
 					set_nz(uint8_t(result));
 					carry_flag_ = (result >> 8) & 1;
+					a = uint8_t(result);
 				} else {
 					unsigned int result = 0;
 					unsigned int borrow = carry_flag_ ^ 1;
@@ -761,6 +762,7 @@ template <Operation operation> void Executor::perform(uint8_t *operand [[maybe_u
 					overflow_result_ = uint8_t((decimal_result ^ a) & (~decimal_result ^ *operand));
 					set_nz(uint8_t(result));
 					carry_flag_ = ((borrow >> 8)&1)^1;
+					a = uint8_t(result);
 				}
 			} else {
 				int result;
@@ -773,6 +775,7 @@ template <Operation operation> void Executor::perform(uint8_t *operand [[maybe_u
 				}
 				set_nz(uint8_t(result));
 				carry_flag_ = (result >> 8) & 1;
+				a = uint8_t(result);
 			}
 
 			if(index_mode_) {
