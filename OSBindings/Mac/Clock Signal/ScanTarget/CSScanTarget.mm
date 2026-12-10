@@ -95,6 +95,8 @@
 */
 
 namespace {
+constexpr bool isUsingSupersampling = true;		// This was previously selected at runtime but I think we're beyond
+												// disabling of supersampling being a performance improvement.
 constexpr size_t NumBufferedLines = 500;
 constexpr size_t NumBufferedScans = NumBufferedLines * 4;
 
@@ -257,9 +259,6 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	BufferingScanTarget _scanTarget;
 	std::atomic_flag _isDrawing;
 
-	// Additional pipeline information.
-	std::atomic<bool> _isUsingSupersampling;
-
 	// The output view and its aspect ratio.
 	__weak MTKView *_view;
 	CGFloat _viewAspectRatio;	// To avoid accessing .bounds away from the main thread.
@@ -383,7 +382,6 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	@synchronized(self) {
 		// Always [re]try multisampling upon a resize.
 		_scanTarget.display_metrics_.announce_did_resize();
-		_isUsingSupersampling = true;
 		[self updateSizeBuffersToSize:size];
 	}
 }
@@ -421,8 +419,8 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	//
 	// 16384 has been the maximum texture size in all Mac versions of Metal so far, and
 	// I haven't yet found a way to query it dynamically. So it's hard-coded.
-	const NSUInteger frameBufferWidth = MIN(NSUInteger(size.width) * (_isUsingSupersampling ? 2 : 1), 16384);
-	const NSUInteger frameBufferHeight = MIN(NSUInteger(size.height) * (_isUsingSupersampling ? 2 : 1), 16384);
+	const NSUInteger frameBufferWidth = MIN(NSUInteger(size.width) * (isUsingSupersampling ? 2 : 1), 16384);
+	const NSUInteger frameBufferHeight = MIN(NSUInteger(size.height) * (isUsingSupersampling ? 2 : 1), 16384);
 
 	// Generate stencil.
 	MTLTextureDescriptor *const stencilTextureDescriptor = [MTLTextureDescriptor
@@ -922,10 +920,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	}
 
 	// Disable supersampling if performance requires it.
-	if(_isUsingSupersampling && _scanTarget.display_metrics_.should_lower_resolution()) {
-		_isUsingSupersampling = false;
-		[self updateSizeBuffers];
-	}
+//	if(_isUsingSupersampling && _scanTarget.display_metrics_.should_lower_resolution()) {
+//		_isUsingSupersampling = false;
+//		[self updateSizeBuffers];
+//	}
 
 	// Schedule a copy from the current framebuffer to the view;
 	// blitting is unavailable as the target is a framebuffer texture.
@@ -939,7 +937,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			[commandBuffer renderCommandEncoderWithDescriptor:view.currentRenderPassDescriptor];
 
 		[encoder setRenderPipelineState:
-			_isUsingSupersampling ?
+			isUsingSupersampling ?
 				(_isInterlaced ? _supersampleEqualMixPipeline : _supersampleWeightedMixPipeline) :
 				(_isInterlaced ? _equalMixPipeline : _weightedMixPipeline)
 		];
