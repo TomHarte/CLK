@@ -231,14 +231,14 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	MTLRenderPassDescriptor *_compositionRenderPass;	// The render pass for _drawing to_ the composition buffer.
 
 	enum class Pipeline {
-		/// Scans are painted directly to the frame buffer.
+		/// Scans are painted directly to the frame buffer. Applies to both unfiltered RGB and composite monochrome.
 		DirectToDisplay,
 		/// Scans are painted to the composition buffer, which is processed to the finalised line buffer,
 		/// from which lines are painted to the frame buffer.
 		SVideo,
 		/// Scans are painted to the composition buffer, which is processed to the separated luma buffer and then the finalised line buffer,
 		/// from which lines are painted to the frame buffer.
-		CompositeColour
+		CompositeColour,
 	};
 	Pipeline _pipeline;
 
@@ -651,8 +651,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		id<MTLLibrary> library = [_view.device newDefaultLibrary];
 		MTLRenderPipelineDescriptor *pipelineDescriptor = [[MTLRenderPipelineDescriptor alloc] init];
 
-		// Occasions when the composition buffer isn't required are slender: the output must be neither RGB
-		// nor composite monochrome.
+		// Intermediary composition is required for composite colour, S-Video and filtered RGB processing.
 		const bool isComposition =
 			modals.display_type != Outputs::Display::DisplayType::RGB &&
 			modals.display_type != Outputs::Display::DisplayType::CompositeMonochrome;

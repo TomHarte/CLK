@@ -440,6 +440,13 @@ struct ScanTarget {
 
 		/// Describes the intended display aspect ratio.
 		float aspect_ratio = 4.0f / 3.0f;
+
+		/// Optionally attempts to create the approximate effect of a higher-dot-pitch screen
+		/// by limiting luminance and chrominanc bandwidth **when outputting to an RGB display type**.
+		///
+		/// Specify the expected number of visible chrominance lines horizontally. A decision as to
+		/// luminance will be made automatically.
+		std::optional<float> rgb_horizontal_chroma_limit = {};
 	};
 
 	/// Sets the total format of input data.

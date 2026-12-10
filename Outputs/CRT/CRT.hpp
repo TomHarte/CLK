@@ -142,6 +142,10 @@ public:
 	*/
 	void set_aspect_ratio(float);
 
+	/*!	Sets a limit on horizontal chroma resolution when outputting as RGB.
+	*/
+	void set_rgb_horizontal_chroma_limit(std::optional<float>);
+
 	/*!	Output at the sync level.
 
 		@param number_of_cycles The amount of time to putput sync for.
