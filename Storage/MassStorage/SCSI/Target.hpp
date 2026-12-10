@@ -234,7 +234,7 @@ struct Executor {
 			Communications = 9,
 		} device_type = DeviceType::DirectAccess;
 		bool is_removeable = false;
-		uint8_t iso_standard = 0, ecma_standard = 0, ansi_standard = 0;
+		uint8_t iso_standard = 0, ecma_standard = 0, ansi_standard = 1;	// i.e. conforms to ANSI X3.131-1986 (SCSI 1).
 		bool supports_asynchronous_events = false;
 		bool supports_terminate_io_process = false;
 		bool supports_relative_addressing = false;
@@ -259,9 +259,7 @@ struct Executor {
 	Inquiry inquiry_values() {
 		return Inquiry();
 	}
-	bool inquiry(const CommandState &state, Responder &responder) {
-		const Inquiry inq = inquiry_values();
-
+	bool inquiry(const CommandState &state, Responder &responder, const Inquiry &inq) {
 		// Set up the easy fields.
 		std::vector<uint8_t> response = {
 			uint8_t(inq.device_type),
@@ -289,7 +287,11 @@ struct Executor {
 			0x00, 0x00, 0x00, 0x00							/* Space for the revision level. */
 		};
 
-		auto copy_string = [] (uint8_t *const destination, const char *const source, const size_t length) -> void {
+		const auto copy_string = [] (
+			uint8_t *const destination,
+			const char *const source,
+			const size_t length
+		) -> void {
 			// Determine length of source and copy in as much as possible.
 			const auto source_length = std::min(strlen(source), length);
 			std::copy_n(source, source_length, destination);
@@ -373,10 +375,10 @@ private:
 	void scsi_bus_did_change(Bus &, BusState, double) final;
 
 	// Responder
-	void send_data(std::vector<uint8_t> &&data, continuation next) final;
-	void receive_data(size_t length, continuation next) final;
-	void send_status(Status, continuation next) final;
-	void send_message(Message, continuation next) final;
+	void send_data(std::vector<uint8_t> &&data, continuation) final;
+	void receive_data(size_t length, continuation) final;
+	void send_status(Status, continuation) final;
+	void send_message(Message, continuation) final;
 	void end_command() final;
 
 	// Instance storage.
@@ -394,7 +396,7 @@ private:
 	} phase_ = Phase::AwaitingSelection;
 	BusState bus_state_ = DefaultBusState;
 
-	void set_device_output(BusState state) {
+	void set_device_output(const BusState state) {
 		expected_control_state_ = state & (Line::Control | Line::Input | Line::Message);
 		bus_.set_device_output(scsi_bus_device_id_, state);
 	}

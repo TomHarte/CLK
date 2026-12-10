@@ -193,7 +193,15 @@ template <typename Executor> bool Target<Executor>::dispatch_command() {
 		case G0(0x08):	return executor_.read(arguments, *this);
 		case G0(0x0a):	return executor_.write(arguments, *this);
 		case G0(0x0b):	return executor_.seek(arguments, *this);
-		case G0(0x12):	return executor_.inquiry(arguments, *this);
+		case G0(0x12):	{
+			// An Executor may implement `inquiry` entirely of its own volition if it wishes but the
+			// `inquiry_values()` path is provided as probably more convenient.
+			if constexpr (requires{executor_.inquiry(arguments, *this);}) {
+				executor_.inquiry(arguments, *this);
+			} else {
+				return executor_.inquiry(arguments, *this, executor_.inquiry_values());
+			}
+		}
 		case G0(0x15):	return executor_.mode_select(arguments, *this);
 		case G0(0x16):	return executor_.reserve_unit(arguments, *this);
 		case G0(0x17):	return executor_.release_unit(arguments, *this);

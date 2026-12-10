@@ -38,6 +38,9 @@ public:
 	/*! Signals DMA acknowledge with a simultaneous write. */
 	void dma_acknowledge(uint8_t);
 
+	/*! Deasserts all signals, resets all registers. */
+	void reset();
+
 private:
 	SCSI::Bus &bus_;
 
@@ -71,34 +74,41 @@ private:
 	const int clock_rate_;
 	size_t device_id_;
 
-	SCSI::BusState bus_output_ = SCSI::DefaultBusState;
-	SCSI::BusState expected_phase_ = SCSI::DefaultBusState;
-	uint8_t mode_ = 0xff;
-	uint8_t initiator_command_ = 0xff;
-	uint8_t data_bus_ = 0xff;
-	uint8_t target_command_ = 0xff;
-	bool test_mode_ = false;
-	bool assert_data_bus_ = false;
-	bool dma_request_ = false;
-	bool dma_acknowledge_ = false;
-	bool end_of_dma_ = false;
-
-	bool irq_ = false;
-	bool phase_mismatch_ = false;
-
 	enum class ExecutionState {
 		None,
 		WaitingForBusy,
 		WatchingBusy,
 		PerformingDMA,
-	} state_ = ExecutionState::None;
+	};
 	enum class DMAOperation {
 		Ready,
 		Send,
 		TargetReceive,
 		InitiatorReceive
-	} dma_operation_ = DMAOperation::Ready;
-	bool lost_arbitration_ = false, arbitration_in_progress_ = false;
+	};
+
+	struct State {
+		SCSI::BusState bus_output = SCSI::DefaultBusState;
+		SCSI::BusState expected_phase = SCSI::DefaultBusState;
+
+		uint8_t mode = 0x00;
+		uint8_t initiator_command = 0x00;
+		uint8_t data_bus = 0x00;
+		uint8_t target_command = 0x00;
+		bool test_mode = false;
+		bool assert_data_bus = false;
+		bool dma_request = false;
+		bool dma_acknowledge = false;
+		bool end_of_dma = false;
+
+		bool irq = false;
+		bool phase_mismatch = false;
+
+		ExecutionState execution_state = ExecutionState::None;
+		DMAOperation dma_operation = DMAOperation::Ready;
+		bool lost_arbitration = false;
+		bool arbitration_in_progress = false;
+	} state_;
 
 	void set_execution_state(ExecutionState state);
 
