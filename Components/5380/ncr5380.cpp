@@ -26,11 +26,6 @@ NCR5380::NCR5380(SCSI::Bus &bus, const int clock_rate) :
 	clock_rate_(clock_rate) {
 	device_id_ = bus_.add_device();
 	bus_.add_observer(*this);
-
-	// TODO: use clock rate and expected phase. This implementation currently
-	// provides only CPU-driven polling behaviour.
-	(void)clock_rate_;
-	(void)expected_phase_;
 }
 
 void NCR5380::write(const int address, const uint8_t value, const bool acknowledge) {
@@ -39,31 +34,31 @@ void NCR5380::write(const int address, const uint8_t value, const bool acknowled
 		case 0:
 			Logger::info().append("[0] Set current SCSI bus state to %02x", value);
 
-			data_bus_ = value;
-			if(acknowledge && dma_request_ && dma_operation_ == DMAOperation::Send) {
+			state_.data_bus = value;
+			if(acknowledge && state_.dma_request && state_.dma_operation == DMAOperation::Send) {
 				dma_acknowledge(value);
 			}
 		break;
 
 		case 1: {
 			Logger::info().append("[1] Initiator command register set: %02x", value);
-			initiator_command_ = value;
+			state_.initiator_command = value;
 
-			bus_output_ &= ~(Line::Reset | Line::Acknowledge | Line::Busy | Line::SelectTarget | Line::Attention);
-			if(value & 0x80) bus_output_ |= Line::Reset;
-			if(value & 0x08) bus_output_ |= Line::Busy;
-			if(value & 0x04) bus_output_ |= Line::SelectTarget;
+			state_.bus_output &= ~(Line::Reset | Line::Acknowledge | Line::Busy | Line::SelectTarget | Line::Attention);
+			if(value & 0x80) state_.bus_output |= Line::Reset;
+			if(value & 0x08) state_.bus_output |= Line::Busy;
+			if(value & 0x04) state_.bus_output |= Line::SelectTarget;
 
 			/* bit 5 = differential enable if this were a 5381 */
 
-			test_mode_ = value & 0x40;
-			assert_data_bus_ = value & 0x01;
+			state_.test_mode = value & 0x40;
+			state_.assert_data_bus = value & 0x01;
 			update_control_output();
 		} break;
 
 		case 2:
 			Logger::info().append("[2] Set mode: %02x", value);
-			mode_ = value;
+			state_.mode = value;
 
 			// bit 7: 1 = use block mode DMA mode (if DMA mode is also enabled)
 			// bit 6: 1 = be a SCSI target; 0 = be an initiator
@@ -73,19 +68,19 @@ void NCR5380::write(const int address, const uint8_t value, const bool acknowled
 			// bit 2: 1 = generate an interrupt and reset low 6 bits of register 1 if an unexpected loss of Line::Busy occurs
 			// bit 1: 1 = use DMA mode
 			// bit 0: 1 = begin arbitration mode (device ID should be in register 0)
-			arbitration_in_progress_ = false;
-			phase_mismatch_ = false;
-			switch(mode_ & 0x3) {
+			state_.arbitration_in_progress = false;
+			state_.phase_mismatch = false;
+			switch(state_.mode & 0x3) {
 				case 0x0:
-					bus_output_ &= ~SCSI::Line::Busy;
-					dma_request_ = false;
+					state_.bus_output &= ~SCSI::Line::Busy;
+					state_.dma_request = false;
 					set_execution_state(ExecutionState::None);
 				break;
 
 				case 0x1:
-					arbitration_in_progress_ = true;
+					state_.arbitration_in_progress = true;
 					set_execution_state(ExecutionState::WaitingForBusy);
-					lost_arbitration_ = false;
+					state_.lost_arbitration = false;
 				break;
 
 				default:
@@ -96,14 +91,14 @@ void NCR5380::write(const int address, const uint8_t value, const bool acknowled
 
 			// "[The End of DMA Transfer] bit is reset when the DMA MODE bit
 			// is reset (0) in the Mode Register".
-			end_of_dma_ &= bool(value & 0x2);
+			state_.end_of_dma &= bool(value & 0x2);
 
 			update_control_output();
 		break;
 
 		case 3:
 			Logger::info().append("[3] Set target command: %02x", value);
-			target_command_ = value;
+			state_.target_command = value;
 			update_control_output();
 		break;
 
@@ -113,17 +108,17 @@ void NCR5380::write(const int address, const uint8_t value, const bool acknowled
 
 		case 5:
 			Logger::info().append("[5] Start DMA send: %02x", value);
-			dma_operation_ = DMAOperation::Send;
+			state_.dma_operation = DMAOperation::Send;
 		break;
 
 		case 6:
 			Logger::info().append("[6] Start DMA target receive: %02x", value);
-			dma_operation_ = DMAOperation::TargetReceive;
+			state_.dma_operation = DMAOperation::TargetReceive;
 		break;
 
 		case 7:
 			Logger::info().append("[7] Start DMA initiator receive: %02x", value);
-			dma_operation_ = DMAOperation::InitiatorReceive;
+			state_.dma_operation = DMAOperation::InitiatorReceive;
 		break;
 	}
 }
@@ -134,7 +129,7 @@ uint8_t NCR5380::read(const int address, const bool acknowledge) {
 		case 0:
 			Logger::info().append("[0] Get current SCSI bus state: %02x", (bus_.state() & 0xff));
 
-			if(acknowledge && dma_request_ && dma_operation_ == DMAOperation::InitiatorReceive) {
+			if(acknowledge && state_.dma_request && state_.dma_operation == DMAOperation::InitiatorReceive) {
 				return dma_acknowledge();
 			}
 		return uint8_t(bus_.state());
@@ -142,25 +137,25 @@ uint8_t NCR5380::read(const int address, const bool acknowledge) {
 		case 1:
 			Logger::info().append(
 				"[1] Initiator command register get: %c%c",
-				arbitration_in_progress_ ? 'p' : '-',
-				lost_arbitration_ ? 'l' : '-');
+				state_.arbitration_in_progress ? 'p' : '-',
+				state_.lost_arbitration ? 'l' : '-');
 		return
 			// Bits repeated as they were set.
-			(initiator_command_ & ~0x60) |
+			(state_.initiator_command & ~0x60) |
 
 			// Arbitration in progress.
-			(arbitration_in_progress_ ? 0x40 : 0x00) |
+			(state_.arbitration_in_progress ? 0x40 : 0x00) |
 
 			// Lost arbitration.
-			(lost_arbitration_ ? 0x20 : 0x00);
+			(state_.lost_arbitration ? 0x20 : 0x00);
 
 		case 2:
 			Logger::info().append("[2] Get mode");
-		return mode_;
+		return state_.mode;
 
 		case 3:
 			Logger::info().append("[3] Get target command");
-		return target_command_;
+		return state_.target_command;
 
 		case 4: {
 			const auto bus_state = bus_.state();
@@ -180,10 +175,10 @@ uint8_t NCR5380::read(const int address, const bool acknowledge) {
 		case 5: {
 			const auto bus_state = bus_.state();
 			const uint8_t result =
-				(end_of_dma_ ? 0x80 : 0x00) |
-				((dma_request_ && state_ == ExecutionState::PerformingDMA) ? 0x40 : 0x00)	|
+				(state_.end_of_dma ? 0x80 : 0x00) |
+				((state_.dma_request && state_.execution_state == ExecutionState::PerformingDMA) ? 0x40 : 0x00)	|
 				/* b5 = parity error */
-				(irq_ ? 0x10 : 0x00) |
+				(state_.irq ? 0x10 : 0x00) |
 				(phase_matches() ? 0x08 : 0x00)	|
 				/* b2 = busy error */
 				((bus_state & Line::Attention) ? 0x02 : 0x00) |
@@ -198,7 +193,7 @@ uint8_t NCR5380::read(const int address, const bool acknowledge) {
 
 		case 7:
 			Logger::info().append("[7] Reset parity/interrupt");
-			irq_ = false;
+			state_.irq = false;
 		return 0xff;
 	}
 	return 0;
@@ -206,27 +201,27 @@ uint8_t NCR5380::read(const int address, const bool acknowledge) {
 
 SCSI::BusState NCR5380::target_output() const {
 	SCSI::BusState output = SCSI::DefaultBusState;
-	if(target_command_ & 0x08) output |= Line::Request;
-	if(target_command_ & 0x04) output |= Line::Message;
-	if(target_command_ & 0x02) output |= Line::Control;
-	if(target_command_ & 0x01) output |= Line::Input;
+	if(state_.target_command & 0x08) output |= Line::Request;
+	if(state_.target_command & 0x04) output |= Line::Message;
+	if(state_.target_command & 0x02) output |= Line::Control;
+	if(state_.target_command & 0x01) output |= Line::Input;
 	return output;
 }
 
 void NCR5380::update_control_output() {
 	const auto lock = bus_lock();
 
-	bus_output_ &= ~(Line::Request | Line::Message | Line::Control | Line::Input | Line::Acknowledge | Line::Attention);
-	if(mode_ & 0x40) {
+	state_.bus_output &= ~(Line::Request | Line::Message | Line::Control | Line::Input | Line::Acknowledge | Line::Attention);
+	if(state_.mode & 0x40) {
 		// This is a target; C/D, I/O, /MSG and /REQ are signalled on the bus.
-		bus_output_ |= target_output();
+		state_.bus_output |= target_output();
 	} else {
 		// This is an initiator; /ATN and /ACK are signalled on the bus.
 		if(
-			(initiator_command_ & 0x10) ||
-			(state_ == ExecutionState::PerformingDMA && dma_acknowledge_)
-		) bus_output_ |= Line::Acknowledge;
-		if(initiator_command_ & 0x02) bus_output_ |= Line::Attention;
+			(state_.initiator_command & 0x10) ||
+			(state_.execution_state == ExecutionState::PerformingDMA && state_.dma_acknowledge)
+		) state_.bus_output |= Line::Acknowledge;
+		if(state_.initiator_command & 0x02) state_.bus_output |= Line::Attention;
 	}
 }
 
@@ -239,12 +234,12 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 		phase bits in the Target Command Register, a phase mismatch
 		interrupt is generated when /REQ goes active.
 	*/
-	if((mode_ & 0x42) == 0x02 && new_state & SCSI::Line::Request && !phase_matches()) {
-		irq_ = true;
-		phase_mismatch_ = true;
+	if((state_.mode & 0x42) == 0x02 && new_state & SCSI::Line::Request && !phase_matches()) {
+		state_.irq = true;
+		state_.phase_mismatch = true;
 	}
 
-	switch(state_) {
+	switch(state_.execution_state) {
 		default: break;
 
 		/*
@@ -270,12 +265,12 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 
 		case ExecutionState::WaitingForBusy:
 			if(!(new_state & SCSI::Line::Busy) || time_since_change < SCSI::DeskewDelay) return;
-			state_ = ExecutionState::WatchingBusy;
+			state_.execution_state = ExecutionState::WatchingBusy;
 			[[fallthrough]];
 
 		case ExecutionState::WatchingBusy:
 			if(!(new_state & SCSI::Line::Busy)) {
-				lost_arbitration_ = true;
+				state_.lost_arbitration = true;
 				set_execution_state(ExecutionState::None);
 			}
 
@@ -283,10 +278,10 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 			if(time_since_change >= SCSI::BusSettleDelay) {
 //				arbitration_in_progress_ = false;
 				if(new_state & SCSI::Line::SelectTarget) {
-					lost_arbitration_ = true;
+					state_.lost_arbitration = true;
 					set_execution_state(ExecutionState::None);
 				} else {
-					bus_output_ &= ~SCSI::Line::Busy;
+					state_.bus_output &= ~SCSI::Line::Busy;
 					set_execution_state(ExecutionState::None);
 				}
 			}
@@ -301,19 +296,19 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 			// on the bus, and this device hasn't yet acknowledged it.
 			switch(new_state & (SCSI::Line::Request | SCSI::Line::Acknowledge)) {
 				case 0:
-					dma_request_ = false;
+					state_.dma_request = false;
 				break;
 				case SCSI::Line::Request:
 					// Don't issue a new DMA request if a phase mismatch has
 					// been detected.
-					dma_request_ = !phase_mismatch_;
+					state_.dma_request = !state_.phase_mismatch;
 				break;
 				case SCSI::Line::Request | SCSI::Line::Acknowledge:
-					dma_request_ = false;
+					state_.dma_request = false;
 				break;
 				case SCSI::Line::Acknowledge:
-					dma_acknowledge_ = false;
-					dma_request_ = false;
+					state_.dma_acknowledge = false;
+					state_.dma_request = false;
 					update_control_output();
 				break;
 			}
@@ -322,9 +317,9 @@ void NCR5380::scsi_bus_did_change(SCSI::Bus &, const SCSI::BusState new_state, c
 }
 
 void NCR5380::set_execution_state(const ExecutionState state) {
-	state_ = state;
+	state_.execution_state = state;
 	if(state != ExecutionState::PerformingDMA) {
-		dma_operation_ = DMAOperation::Ready;
+		state_.dma_operation = DMAOperation::Ready;
 	}
 }
 
@@ -333,7 +328,7 @@ size_t NCR5380::scsi_id() {
 }
 
 bool NCR5380::dma_request() {
-	return dma_request_;
+	return state_.dma_request;
 }
 
 uint8_t NCR5380::dma_acknowledge() {
@@ -341,20 +336,25 @@ uint8_t NCR5380::dma_acknowledge() {
 
 	const uint8_t bus_state = uint8_t(bus_.state());
 
-	dma_acknowledge_ = true;
-	dma_request_ = false;
+	state_.dma_acknowledge = true;
+	state_.dma_request = false;
 	update_control_output();
 
 	return bus_state;
 }
 
+void NCR5380::reset() {
+	const auto lock = bus_lock();
+	state_ = State();
+}
+
 void NCR5380::dma_acknowledge(const uint8_t value) {
 	const auto lock = bus_lock();
 
-	data_bus_ = value;
+	state_.data_bus = value;
 
-	dma_acknowledge_ = true;
-	dma_request_ = false;
+	state_.dma_acknowledge = true;
+	state_.dma_request = false;
 	update_control_output();
 }
 
@@ -367,17 +367,17 @@ bool NCR5380::phase_matches() const {
 
 void NCR5380::update_bus() {
 	// Data is output only if the data bus is asserted.
-	if(assert_data_bus_) {
-		bus_output_ = (bus_output_ & ~SCSI::Line::Data) | data_bus_;
+	if(state_.assert_data_bus) {
+		state_.bus_output = (state_.bus_output & ~SCSI::Line::Data) | state_.data_bus;
 	} else {
-		bus_output_ &= ~SCSI::Line::Data;
+		state_.bus_output &= ~SCSI::Line::Data;
 	}
 
 	// In test mode, still nothing is output. Otherwise throw out
 	// the current value of bus_output_.
-	if(test_mode_) {
+	if(state_.test_mode) {
 		bus_.set_device_output(device_id_, SCSI::DefaultBusState);
 	} else {
-		bus_.set_device_output(device_id_, bus_output_);
+		bus_.set_device_output(device_id_, state_.bus_output);
 	}
 }

@@ -130,7 +130,7 @@ void SCSICard::perform_bus_operation(
 
 				case 0xb:
 					if(!is_read) {
-						Logger::error().append("TODO: NCR reset");
+						ncr5380_.reset();
 					}
 				break;
 
