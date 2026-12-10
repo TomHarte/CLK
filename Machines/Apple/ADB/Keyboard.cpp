@@ -8,6 +8,8 @@
 
 #include "Keyboard.hpp"
 
+#include <optional>
+
 using namespace Apple::ADB;
 
 Keyboard::Keyboard(Bus &bus) : ReactiveDevice(bus, 2, 2) {}
