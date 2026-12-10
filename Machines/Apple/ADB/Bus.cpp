@@ -10,14 +10,14 @@
 
 using namespace Apple::ADB;
 
-Bus::Bus(HalfCycles clock_speed) : half_cycles_to_microseconds_(1'000'000.0 / clock_speed.as<double>()) {}
+Bus::Bus(const HalfCycles clock_speed) : half_cycles_to_microseconds_(1'000'000.0 / clock_speed.as<double>()) {}
 
-void Bus::run_for(HalfCycles duration) {
+void Bus::run_for(const HalfCycles duration) {
 	time_in_state_ += duration;
 	time_since_get_state_ += duration;
 }
 
-void Bus::set_device_output(size_t device_id, bool output) {
+void Bus::set_device_output(const size_t device_id, const bool output) {
 	// Modify the all-devices bus state.
 	bus_state_[device_id] = output;
 
@@ -71,7 +71,7 @@ void Bus::set_device_output(size_t device_id, bool output) {
 	}
 }
 
-void Bus::shift(unsigned int value) {
+void Bus::shift(const unsigned int value) {
 	shift_register_ = (shift_register_ << 1) | value;
 
 	// Trigger a byte whenever either:

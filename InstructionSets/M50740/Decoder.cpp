@@ -147,7 +147,7 @@ Instruction Decoder::instrucion_for_opcode(const uint8_t opcode) {
 		Map(0x98, TYA, Implied);					Map(0x99, STA, AbsoluteY);
 		Map(0x9a, TXS, Implied);					Map(0x9b, CLB4, Accumulator);
 
-													Map(0x9d, ADC, AbsoluteX);
+													Map(0x9d, STA, AbsoluteX);
 													Map(0x9f, CLB4, ZeroPage);
 
 	/* 0xa0 – 0xaf */
@@ -164,7 +164,7 @@ Instruction Decoder::instrucion_for_opcode(const uint8_t opcode) {
 		Map(0xae, LDX, Absolute);					Map(0xaf, SEB5, ZeroPage);
 
 	/* 0xb0 – 0xbf */
-		Map(0xb0, BCS, Relative);					Map(0xb1, STA, IndirectY);
+		Map(0xb0, BCS, Relative);					Map(0xb1, LDA, IndirectY);
 		Map(0xb2, JMP, ZeroPageIndirect);			Map(0xb3, BBC5, AccumulatorRelative);
 
 		Map(0xb4, LDY, ZeroPageX);					Map(0xb5, LDA, ZeroPageX);

@@ -103,11 +103,13 @@ public:
 private:
 	void perform_command(const Command &command) override;
 	void did_receive_data(const Command &, const std::vector<uint8_t> &) override;
+	uint8_t posit_device_handler_id(uint8_t) override;
 
 	std::mutex keys_mutex_;
 	std::array<bool, 128> pressed_keys_{};
 	std::vector<uint8_t> pending_events_;
 	uint16_t modifiers_ = 0xffff;
+	bool is_extended_ = false;
 };
 
 /*!

@@ -12,7 +12,7 @@
 
 using namespace Apple::ADB;
 
-Mouse::Mouse(Bus &bus) : ReactiveDevice(bus, 3) {}
+Mouse::Mouse(Bus &bus) : ReactiveDevice(bus, 3, 1) {}
 
 void Mouse::perform_command(const Command &command) {
 	// Mouse deltas are confined to a seven-bit signed field; this implementation keeps things symmetrical by

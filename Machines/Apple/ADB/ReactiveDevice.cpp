@@ -16,10 +16,15 @@ namespace {
 using Logger = Log::Logger<Log::Source::ADBDevice>;
 }
 
-ReactiveDevice::ReactiveDevice(Apple::ADB::Bus &bus, uint8_t adb_device_id) :
+ReactiveDevice::ReactiveDevice(
+	Apple::ADB::Bus &bus,
+	const uint8_t adb_device_id,
+	const uint8_t adb_handler_id
+) :
 	bus_(bus),
 	device_id_(bus.add_device(this)),
-	default_adb_device_id_(adb_device_id) {
+	default_adb_device_id_(adb_device_id),
+	default_adb_handler_id_(adb_handler_id) {
 	reset();
 }
 
@@ -29,7 +34,7 @@ void ReactiveDevice::post_response(const std::vector<uint8_t> &&response) {
 	bit_offset_ = -2;
 }
 
-void ReactiveDevice::advance_state(double microseconds, bool current_level) {
+void ReactiveDevice::advance_state(const double microseconds, const bool current_level) {
 	// First test: is a service request desired?
 	if(phase_ == Phase::ServiceRequestPending) {
 		microseconds_at_bit_ += microseconds;
@@ -101,7 +106,7 @@ void ReactiveDevice::advance_state(double microseconds, bool current_level) {
 	bus_.set_device_output(device_id_, microseconds_at_bit_ > low_periods[bit]);
 }
 
-void ReactiveDevice::adb_bus_did_observe_event(Bus::Event event, uint8_t value) {
+void ReactiveDevice::adb_bus_did_observe_event(const Bus::Event event, const uint8_t value) {
 	if(phase_ == Phase::AwaitingAttention) {
 		if(event != Bus::Event::Attention) return;
 		phase_ = Phase::AwaitingCommand;
@@ -116,7 +121,8 @@ void ReactiveDevice::adb_bus_did_observe_event(Bus::Event event, uint8_t value) 
 			phase_ = Phase::AwaitingAttention;
 
 			if(command_.reg == 3) {
-				register3_ = uint16_t((content_[0] << 8) | content_[1]);
+				const uint8_t device_handler_id = posit_device_handler_id(content_[1]);
+				register3_ = uint16_t((content_[0] << 8) | device_handler_id);
 			} else {
 				did_receive_data(command_, content_);
 			}
@@ -168,14 +174,15 @@ void ReactiveDevice::adb_bus_did_observe_event(Bus::Event event, uint8_t value) 
 	}
 }
 
-void ReactiveDevice::receive_bytes(size_t count) {
+void ReactiveDevice::receive_bytes(const size_t count) {
 	content_.clear();
 	expected_content_size_ = count;
 	phase_ = Phase::AwaitingContent;
 }
 
 void ReactiveDevice::reset() {
-	register3_ = uint16_t(0x6001 | (default_adb_device_id_ << 8));
+	posit_device_handler_id(default_adb_handler_id_);
+	register3_ = uint16_t(0x6000 | (default_adb_device_id_ << 8) | default_adb_handler_id_);
 }
 
 void ReactiveDevice::post_service_request() {

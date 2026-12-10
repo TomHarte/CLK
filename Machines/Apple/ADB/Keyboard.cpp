@@ -8,9 +8,11 @@
 
 #include "Keyboard.hpp"
 
+#include <optional>
+
 using namespace Apple::ADB;
 
-Keyboard::Keyboard(Bus &bus) : ReactiveDevice(bus, 2) {}
+Keyboard::Keyboard(Bus &bus) : ReactiveDevice(bus, 2, 2) {}
 
 void Keyboard::perform_command(const Command &command) {
 	switch(command.type) {
@@ -25,21 +27,19 @@ void Keyboard::perform_command(const Command &command) {
 		case Command::Type::Talk:
 			switch(command.reg) {
 				case 0: {
-					// Post up to two key events, or nothing if there are
-					// no events pending.
+					// Post up to two key events.
 					std::lock_guard lock_guard(keys_mutex_);
 
-					if(!pending_events_.empty()) {
-						if(pending_events_.size() > 1) {
-							post_response({pending_events_[0], pending_events_[1]});
-							pending_events_.erase(pending_events_.begin(), pending_events_.begin()+2);
-						} else {
-							// Two bytes are required; provide a key up of the fictional
-							// key zero as the second.
-							// That's arbitrary; verify with real machines.
-							post_response({pending_events_[0], 0x80});
-							pending_events_.clear();
-						}
+					// Two bytes are required; I couldn't find a first-party source on what to do
+					// with only a single keypress but TMK seems to pad with all 1s.
+					if(pending_events_.empty()) {
+						post_response({0xff, 0xff});
+					} else if(pending_events_.size() == 1) {
+						post_response({pending_events_[0], 0xff});
+						pending_events_.clear();
+					} else {
+						post_response({pending_events_[0], pending_events_[1]});
+						pending_events_.erase(pending_events_.begin(), pending_events_.begin()+2);
 					}
 				} break;
 
@@ -70,11 +70,36 @@ void Keyboard::did_receive_data(const Command &, const std::vector<uint8_t> &dat
 	modifiers_ = (modifiers_ & 0xfff8) | (data[1] & 7);
 }
 
-
-bool Keyboard::set_key_pressed(Key key, bool is_pressed) {
+bool Keyboard::set_key_pressed(Key key, const bool is_pressed) {
 	std::lock_guard lock_guard(keys_mutex_);
 	if(pressed_keys_[size_t(key)] == is_pressed) {
 		return true;
+	}
+
+	// Non-extended keyboards don't differentiate left and right shifts or
+	// provide other extended keys. Map those downward here where possible
+	if(!is_extended_) {
+		const auto new_key = [&]() -> std::optional<Key> {
+			switch(key) {
+				case Key::RightShift:	return Key::LeftShift;
+				case Key::RightControl:	return Key::LeftControl;
+				case Key::RightOption:	return Key::LeftOption;
+
+				default:
+					if(int(key) <= 0x5d) {
+						return key;
+					}
+					return {};
+			}
+		} ();
+
+		// Ignore all keys that didn't map downward.
+		if(!new_key.has_value()) {
+			return false;
+		}
+
+		// Otherwise accept.
+		key = *new_key;
 	}
 
 	// ADB keyboard events: low 7 bits are a key code;
@@ -106,41 +131,58 @@ bool Keyboard::set_key_pressed(Key key, bool is_pressed) {
 		b0:		Num Lock LED
 	*/
 
-#define SetModifierBit(x)		modifiers_ = (modifiers_ & ~x) | (is_pressed ? 0 : x);
-#define ToggleModifierBit(x)	if(is_pressed) modifiers_ ^= x;
+	const auto set_modifier_bit = [&](const uint16_t x) {
+		modifiers_ = (modifiers_ & ~x) | (is_pressed ? 0 : x);
+	};
+	const auto toggle_modifier_bit = [&](const uint16_t x) {
+		if(is_pressed) modifiers_ ^= x;
+	};
+
 	switch(key) {
 		default: break;
-		case Key::Delete:	SetModifierBit(0x4000);		break;
-		case Key::CapsLock:	ToggleModifierBit(0x2000);	break;
-		case Key::Power:	SetModifierBit(0x1000);		break;
+		case Key::Delete:	set_modifier_bit(0x4000);		break;
+		case Key::CapsLock:	toggle_modifier_bit(0x2000);	break;
+		case Key::Power:	set_modifier_bit(0x1000);		break;
 
 		case Key::LeftControl:
 		case Key::RightControl:
-			SetModifierBit(0x0800);
+			set_modifier_bit(0x0800);
 		break;
 
 		case Key::LeftShift:
 		case Key::RightShift:
-			SetModifierBit(0x0400);
+			set_modifier_bit(0x0400);
 		break;
 
 		case Key::LeftOption:
 		case Key::RightOption:
-			SetModifierBit(0x0200);
+			set_modifier_bit(0x0200);
 		break;
 
 		case Key::Command:
-			SetModifierBit(0x0100);
+			set_modifier_bit(0x0100);
 		break;
 
-		case Key::KeypadClear:	ToggleModifierBit(0x0080);	break;
-		case Key::Help:			ToggleModifierBit(0x0040);	break;
+		case Key::KeypadClear:	toggle_modifier_bit(0x0080);	break;
+		case Key::Help:			toggle_modifier_bit(0x0040);	break;
 	}
-#undef SetModifierBit
 
 	// Ensure service occurs.
 	post_service_request();
 	return true;
+}
+
+uint8_t Keyboard::posit_device_handler_id(const uint8_t id) {
+	// Support IDs 1 and 2, indicating whether this currently acts
+	// as an extended keyboard.
+	switch(id) {
+		case 2:
+		case 3:
+			is_extended_ = id == 3;
+		return id;
+
+		default: return is_extended_ ? 3 : 2;
+	}
 }
 
 void Keyboard::clear_all_keys() {
@@ -163,7 +205,7 @@ void Keyboard::clear_all_keys() {
 
 // MARK: - KeyboardMapper
 
-uint16_t KeyboardMapper::mapped_key_for_key(Inputs::Keyboard::Key key) const {
+uint16_t KeyboardMapper::mapped_key_for_key(const Inputs::Keyboard::Key key) const {
 	using Key = Inputs::Keyboard::Key;
 	using ADBKey = Apple::ADB::Key;
 	switch(key) {
