@@ -164,7 +164,7 @@ Instruction Decoder::instrucion_for_opcode(const uint8_t opcode) {
 		Map(0xae, LDX, Absolute);					Map(0xaf, SEB5, ZeroPage);
 
 	/* 0xb0 – 0xbf */
-		Map(0xb0, BCS, Relative);					Map(0xb1, STA, IndirectY);
+		Map(0xb0, BCS, Relative);					Map(0xb1, LDA, IndirectY);
 		Map(0xb2, JMP, ZeroPageIndirect);			Map(0xb3, BBC5, AccumulatorRelative);
 
 		Map(0xb4, LDY, ZeroPageX);					Map(0xb5, LDA, ZeroPageX);
