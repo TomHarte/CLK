@@ -149,6 +149,7 @@ public:
 				case TwoHundredAndFiftySixKB:	return 256;
 				case OneMB:						return 128 + 1024;
 				case EightMB:					return 128 + 8 * 1024;
+				default:						__builtin_unreachable();
 			}
 		} ();
 		ram_.resize(ram_size * 1024);

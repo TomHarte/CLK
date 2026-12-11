@@ -63,7 +63,8 @@ struct CardDecoder {
 
 			if(!(enabled & (1 << result.card))) {
 				return Access{
-					.card = NoActiveCard
+					.card = NoActiveCard,
+					.select = Card::Select::None,
 				};
 			}
 			active_card_ = result.card;
@@ -76,7 +77,8 @@ struct CardDecoder {
 			result.card = (address - 0xc080) >> 4;
 			if(!(enabled & (1 << result.card))) {
 				return Access{
-					.card = NoActiveCard
+					.card = NoActiveCard,
+					.select = Card::Select::None,
 				};
 			}
 			result.select = Apple::II::Card::Device;
