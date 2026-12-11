@@ -593,12 +593,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		simd::float3{fromRGB[6], fromRGB[7], fromRGB[8]}
 	);
 
-	// This is fixed for now; consider making it a function of frame rate and/or of whether frame syncing
-	// is ongoing (which would require a way to signal that to this scan target).
 	[self setAlpha];
 	self.uniforms->outputMultiplier = __fp16(modals.brightness);
 
-	const float displayGamma = 2.2f;	// This is assumed.
+	const float displayGamma = 2.2f;	// This is assumed. It should be the gamma of the Mac's display.
 	self.uniforms->outputGamma = __fp16(displayGamma / modals.intended_gamma);
 
 	if(
@@ -653,8 +651,12 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 
 		// Intermediary composition is required for composite colour, S-Video and filtered RGB processing.
 		const bool isComposition =
-			modals.display_type != Outputs::Display::DisplayType::RGB &&
-			modals.display_type != Outputs::Display::DisplayType::CompositeMonochrome;
+			modals.display_type == Outputs::Display::DisplayType::CompositeColour ||
+			modals.display_type != Outputs::Display::DisplayType::SVideo ||
+			(
+				modals.display_type != Outputs::Display::DisplayType::RGB &&
+				modals.rgb_horizontal_chroma_limit.has_value()
+			);
 		const bool isSVideoOutput = modals.display_type == Outputs::Display::DisplayType::SVideo;
 
 		if(!isComposition) {
