@@ -769,7 +769,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			pipelineDescriptor.colorAttachments[0].pixelFormat = _compositionTexture.pixelFormat;
 			pipelineDescriptor.vertexFunction = [library newFunctionWithName:@"scanToComposition"];
 
-			pipelineDescriptor.fragmentFunction =fragment_function(
+			pipelineDescriptor.fragmentFunction = fragment_function(
 				[&] {
 					switch(modals.display_type) {
 						case Outputs::Display::DisplayType::CompositeColour:
@@ -780,7 +780,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 							return @"internalSVideo";
 
 						case Outputs::Display::DisplayType::RGB:
-							return @"outputRGB";		// TODO: an `internalToColourSpace` or similar.
+							return @"internalToColourSpace";
 					}
 				} ());
 
@@ -1084,8 +1084,15 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			break;
 
 			case Pipeline::ComposeAndFilter: {
+				//
+				// Join all scans into the composition buffer.
+				//
 				[self composeOutputArea:outputArea commandBuffer:commandBuffer];
 
+				//
+				// Apply the compute encoder to filter whatever is in the composition buffer
+				// into the finalised line texture.
+				//
 				id<MTLComputeCommandEncoder> computeEncoder = [commandBuffer computeCommandEncoder];
 				[computeEncoder setTexture:_compositionTexture atIndex:0];
 				[computeEncoder setTexture:_finalisedLineTexture atIndex:1];
@@ -1120,6 +1127,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 				}
 
 				[computeEncoder endEncoding];
+
+				//
+				// Output final lines from the finalised line texture.
+				//
 				_scanTarget.output_lines(outputArea, output_items, end_field);
 			} break;
 
@@ -1226,7 +1237,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 
 - (NSBitmapImageRep *)imageRepresentation {
 	// Create an NSBitmapRep as somewhere to copy pixel data to.
-	const auto &buffer = _frameBuffers[0];
+	const auto &buffer = _compositionTexture;//_frameBuffers[0];
 	NSBitmapImageRep *const result =
 		[[NSBitmapImageRep alloc]
 			initWithBitmapDataPlanes:NULL
@@ -1279,9 +1290,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		}
 	};
 
-	composite(_frameBuffers[_fieldIndex], std::nullopt);
-	composite(_frameBuffers[_fieldIndex ^ 1],
-		_isInterlaced ? 0.5f : self.uniforms->weightedMixAlpha);
+//	composite(_frameBuffers[_fieldIndex], std::nullopt);
+//	composite(_frameBuffers[_fieldIndex ^ 1],
+//		_isInterlaced ? 0.5f : self.uniforms->weightedMixAlpha);
+	composite(_compositionTexture, std::nullopt);
 
 	// Set alpha to fully opaque and do some byte shuffling if necessary;
 	// Apple likes BGR for output but RGB is the best I can specify to NSBitmapImageRep.

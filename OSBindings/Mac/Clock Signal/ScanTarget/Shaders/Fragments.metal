@@ -231,6 +231,20 @@ UnfilteredYUVAmplitude internal_svideo(
 	);
 }
 
+/// Take a perfect RGB or composite sample and merely apply the colour space conversion matrix to it.
+template <InputEncoding encoding>
+UnfilteredYUVAmplitude internal_to_colour_space(
+	const SourceInterpolator vert,
+	const texture_t<encoding> texture,
+	const constant Uniforms &uniforms
+) {
+	const auto rgb = sample_rgb<encoding>(vert, texture);
+	return half4(
+		uniforms.fromRGB * rgb,
+		half(1.0f)
+	);
+}
+
 /// Output RGB = direct RGB, subject to the uniforms-defined output alpha.
 /// So as with output composite, it's for direct presentation to a user.
 template <InputEncoding encoding, bool with_gamma>
@@ -285,6 +299,14 @@ half4 output_rgb(
 		const constant Uniforms &uniforms [[buffer(0)]]\
 	) {	\
 		return internal_svideo<InputEncoding::name>(vert, texture, uniforms);	\
+	} \
+	\
+	fragment half4 internalToColourSpace##name(\
+		SourceInterpolator vert [[stage_in]],\
+		texture_t<InputEncoding::name> texture [[texture(0)]],\
+		const constant Uniforms &uniforms [[buffer(0)]]\
+	) {	\
+		return internal_to_colour_space<InputEncoding::name>(vert, texture, uniforms);	\
 	} \
 	\
 	fragment half4 outputRGB##name(\
