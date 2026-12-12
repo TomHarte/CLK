@@ -17,7 +17,7 @@
 #include <optional>
 
 #include "BufferingScanTarget.hpp"
-#include "FilterGenerator.hpp"
+#include "SubcarrierFilterGenerator.hpp"
 #include "Numeric/CircularCounter.hpp"
 
 /*
@@ -136,7 +136,7 @@ struct Uniforms {
 };
 
 // Kernel sizes above and in the shaders themselves assume a maximum filter kernel size.
-static_assert(Outputs::Display::FilterGenerator::MaxKernelSize <= 31);
+static_assert(Outputs::Display::SubcarrierFilterGenerator::MaxKernelSize <= 31);
 
 /// The shared resource options this app would most favour; applied as widely as possible.
 constexpr MTLResourceOptions SharedResourceOptionsStandard =
@@ -508,7 +508,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	// Build a descriptor for any intermediate line texture.
 	MTLTextureDescriptor *const lineTextureDescriptor = [MTLTextureDescriptor
 		texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
-		width:Outputs::Display::FilterGenerator::SuggestedBufferWidth
+		width:Outputs::Display::SubcarrierFilterGenerator::SuggestedBufferWidth
 		height:NumBufferedLines
 		mipmapped:NO];
 	lineTextureDescriptor.resourceOptions = MTLResourceStorageModePrivate;
@@ -668,12 +668,35 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		const bool isSVideoOutput = modals.display_type == Outputs::Display::DisplayType::SVideo;
 
 		auto &cyclesMultiplier = self.uniforms->cyclesMultiplier;
+		const auto install_demodulation = [&](const Outputs::Display::SubcarrierFilterGenerator::FilterPair &demodulation) {
+			using Coefficients3 = std::array<simd::float3, 31>;
+			Coefficients3 demodulation_multiplexed{};
+			demodulation.luma.copy_to<Coefficients3::iterator>(
+				demodulation_multiplexed.begin(),
+				demodulation_multiplexed.end(),
+				[](const auto destination, const float value) {
+					destination->x = value;
+				}
+			);
+			demodulation.chroma.copy_to<Coefficients3::iterator>(
+				demodulation_multiplexed.begin(),
+				demodulation_multiplexed.end(),
+				[](const auto destination, const float value) {
+					destination->y = destination->z = value;
+				}
+			);
+			// Convert to half-size floats.
+			for(size_t c = 0; c < 16; ++c) {
+				self.uniforms->chromaKernel[c] = demodulation_multiplexed[c];
+			}
+		};
+
 		if(
 			modals.display_type == Outputs::Display::DisplayType::CompositeColour ||
 			modals.display_type == Outputs::Display::DisplayType::SVideo
 		) {
 			cyclesMultiplier =
-				Outputs::Display::FilterGenerator::suggested_sample_multiplier(
+				Outputs::Display::SubcarrierFilterGenerator::suggested_sample_multiplier(
 					modals.input_data_type,
 					float(modals.colour_cycle_numerator) / float(modals.colour_cycle_denominator),
 					modals.cycles_per_line
@@ -683,9 +706,9 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			_lineBufferPixelsPerLine = NSUInteger(float(modals.cycles_per_line) * cyclesMultiplier);
 			const float colourCyclesPerLine =
 				float(modals.colour_cycle_numerator) / float(modals.colour_cycle_denominator);
-			using DecodingPath = Outputs::Display::FilterGenerator::DecodingPath;
+			using DecodingPath = Outputs::Display::SubcarrierFilterGenerator::DecodingPath;
 
-			Outputs::Display::FilterGenerator generator(
+			Outputs::Display::SubcarrierFilterGenerator generator(
 				float(_lineBufferPixelsPerLine),
 				colourCyclesPerLine,
 				isSVideoOutput ? DecodingPath::SVideo : DecodingPath::Composite
@@ -712,33 +735,13 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 				self.uniforms->lumaKernel[c] = separation_multiplexed[c];
 			}
 
-			const auto demodulation = generator.demouldation_filter();
-			using Coefficients3 = std::array<simd::float3, 31>;
-			Coefficients3 demodulation_multiplexed{};
-			demodulation.luma.copy_to<Coefficients3::iterator>(
-				demodulation_multiplexed.begin(),
-				demodulation_multiplexed.end(),
-				[](const auto destination, const float value) {
-					destination->x = value;
-				}
-			);
-			demodulation.chroma.copy_to<Coefficients3::iterator>(
-				demodulation_multiplexed.begin(),
-				demodulation_multiplexed.end(),
-				[](const auto destination, const float value) {
-					destination->y = destination->z = value;
-				}
-			);
-			// Convert to half-size floats.
-			for(size_t c = 0; c < 16; ++c) {
-				self.uniforms->chromaKernel[c] = demodulation_multiplexed[c];
-			}
+			install_demodulation(generator.demodulation_filter());
 		} else if(modals.horizontal_direct_resolution_limit.has_value()) {
 			// Ensure there are, arbitrarily, at least three source samples in each bucket for the lowest intended
 			// visible frequency.
-			const auto numerator = 3 * *modals.horizontal_direct_resolution_limit;
-			const auto denominator = modals.cycles_per_line;
-			cyclesMultiplier = (numerator + denominator - 1) / denominator;
+			const int numerator = 3 * *modals.horizontal_direct_resolution_limit;
+			const int denominator = modals.cycles_per_line;
+			cyclesMultiplier = float((numerator + denominator - 1) / denominator);
 
 			// TODO: create filters as per modals.horizontal_direct_resolution_limit.
 			_pipeline = Pipeline::DirectToDisplay;

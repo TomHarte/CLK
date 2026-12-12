@@ -6,14 +6,14 @@
 //  Copyright © 2026 Thomas Harte. All rights reserved.
 //
 
-#include "FilterGenerator.hpp"
+#include "SubcarrierFilterGenerator.hpp"
 
 #include <cmath>
 #include <numbers>
 
 using namespace Outputs::Display;
 
-FilterGenerator::FilterGenerator(
+SubcarrierFilterGenerator::SubcarrierFilterGenerator(
 	const float samples_per_line,
 	const float subcarrier_frequency,
 	DecodingPath decoding_path
@@ -22,11 +22,11 @@ FilterGenerator::FilterGenerator(
 	subcarrier_frequency_(subcarrier_frequency),
 	decoding_path_(decoding_path) {}
 
-float FilterGenerator::radians_per_sample() const {
+float SubcarrierFilterGenerator::radians_per_sample() const {
 	return std::numbers::pi_v<float> * 2.0f * subcarrier_frequency_ / samples_per_line_;
 }
 
-FilterGenerator::FilterPair FilterGenerator::separation_filter() const {
+SubcarrierFilterGenerator::FilterPair SubcarrierFilterGenerator::separation_filter() const {
 	FilterPair result{};
 
 	// Luminance.
@@ -65,7 +65,7 @@ FilterGenerator::FilterPair FilterGenerator::separation_filter() const {
 	return result;
 }
 
-FilterGenerator::FilterPair FilterGenerator::demouldation_filter() const {
+SubcarrierFilterGenerator::FilterPair SubcarrierFilterGenerator::demodulation_filter() const {
 	FilterPair result{};
 
 	// Don't filter luminance at all.
@@ -88,7 +88,7 @@ FilterGenerator::FilterPair FilterGenerator::demouldation_filter() const {
 	return result;
 }
 
-float FilterGenerator::suggested_sample_multiplier(
+float SubcarrierFilterGenerator::suggested_sample_multiplier(
 	const InputDataType input_type,
 	const float per_line_subcarrier_frequency,
 	const int samples_per_line,

@@ -10,7 +10,7 @@
 
 #include "OpenGL.hpp"
 
-#include "Outputs/ScanTargets/FilterGenerator.hpp"
+#include "Outputs/ScanTargets/SubcarrierFilterGenerator.hpp"
 #include "Outputs/OpenGL/Shaders/CompositionShader.hpp"
 #include "Outputs/OpenGL/Shaders/CopyShader.hpp"
 #include "Outputs/OpenGL/Shaders/KernelShaders.hpp"
@@ -156,12 +156,12 @@ void ScanTarget::setup_pipeline() {
 	}
 
 	// Determine new sizing metrics.
-	const auto buffer_width = FilterGenerator::SuggestedBufferWidth;
+	const auto buffer_width = SubcarrierFilterGenerator::SuggestedBufferWidth;
 	const auto subcarrier_frequency = [](const Modals &modals) {
 		return float(modals.colour_cycle_numerator) / float(modals.colour_cycle_denominator);
 	};
 	const float sample_multiplier =
-		FilterGenerator::suggested_sample_multiplier(
+		SubcarrierFilterGenerator::suggested_sample_multiplier(
 			modals.input_data_type,
 			subcarrier_frequency(modals),
 			modals.cycles_per_line
