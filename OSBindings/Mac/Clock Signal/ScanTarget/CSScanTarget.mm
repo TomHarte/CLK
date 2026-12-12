@@ -747,7 +747,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		} else if(modals.horizontal_direct_resolution_limit.has_value()) {
 			// Ensure there are, arbitrarily, at least three source samples in each bucket for the lowest intended
 			// visible frequency.
-			const int numerator = 3 * *modals.horizontal_direct_resolution_limit;
+			const int numerator = 8 * *modals.horizontal_direct_resolution_limit;
 			const int denominator = modals.cycles_per_line;
 			cyclesMultiplier = float((numerator + denominator - 1) / denominator);
 
@@ -759,7 +759,6 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 					float(*modals.horizontal_direct_resolution_limit)
 				).filter()
 			);
-//			_pipeline = Pipeline::DirectToDisplay;
 		}
 
 		// Update intermediate storage.

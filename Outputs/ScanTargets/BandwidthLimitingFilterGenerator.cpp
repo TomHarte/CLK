@@ -19,20 +19,24 @@ FilterPair BandwidthLimitingFilterGenerator::filter() const {
 	FilterPair result{};
 
 	result.chroma =
-		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
-			Filter::MaxKernelSize,
-			samples_per_line_,
-			0.0f,
-			visible_samples_
+		SignalProcessing::Box::filter<SignalProcessing::ScalarType::Float>(
+			1.0f,
+			8.0f
 		);
+//		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
+//			Filter::MaxKernelSize,
+//			samples_per_line_,
+//			0.0f,
+//			visible_samples_ * 0.25f
+//		);
 
-	result.luma =
-		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
-			Filter::MaxKernelSize,
-			samples_per_line_ * 1.5f,
-			0.0f,
-			visible_samples_
-		);
+	result.luma = result.chroma;
+//		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
+//			Filter::MaxKernelSize,
+//			samples_per_line_,
+//			0.0f,
+//			visible_samples_
+//		);
 
 	return result;
 }
