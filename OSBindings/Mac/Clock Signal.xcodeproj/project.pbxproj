@@ -819,6 +819,8 @@
 		4B9F65F230C84A020078CFE3 /* SCSI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65F130C84A020078CFE3 /* SCSI.cpp */; };
 		4B9F65F330C84A020078CFE3 /* SCSI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65F130C84A020078CFE3 /* SCSI.cpp */; };
 		4B9F65F430C84A020078CFE3 /* SCSI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65F130C84A020078CFE3 /* SCSI.cpp */; };
+		4B9F65FD30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65FC30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp */; };
+		4B9F65FE30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65FC30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp */; };
 		4BA0F68E1EEA0E8400E9489E /* ZX8081.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BA0F68C1EEA0E8400E9489E /* ZX8081.cpp */; };
 		4BA3AF742F0EC4AD0088C3BC /* CopiesAndFills.metal in Sources */ = {isa = PBXBuildFile; fileRef = 4BA3AF6C2F0EC4AD0088C3BC /* CopiesAndFills.metal */; };
 		4BA3AF752F0EC4AD0088C3BC /* Fragments.metal in Sources */ = {isa = PBXBuildFile; fileRef = 4BA3AF6D2F0EC4AD0088C3BC /* Fragments.metal */; };
@@ -2116,6 +2118,9 @@
 		4B9F65EC30C838950078CFE3 /* DiskII.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DiskII.cpp; sourceTree = "<group>"; };
 		4B9F65F030C84A020078CFE3 /* SCSI.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SCSI.hpp; sourceTree = "<group>"; };
 		4B9F65F130C84A020078CFE3 /* SCSI.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SCSI.cpp; sourceTree = "<group>"; };
+		4B9F65FB30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BandwidthLimitingFilterGenerator.hpp; sourceTree = "<group>"; };
+		4B9F65FC30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = BandwidthLimitingFilterGenerator.cpp; sourceTree = "<group>"; };
+		4B9F65FF30CDB3AB0078CFE3 /* Filter.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Filter.hpp; sourceTree = "<group>"; };
 		4BA094C82D92339F00BD78A1 /* LinearMemory.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LinearMemory.hpp; sourceTree = "<group>"; };
 		4BA0F68C1EEA0E8400E9489E /* ZX8081.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ZX8081.cpp; sourceTree = "<group>"; };
 		4BA0F68D1EEA0E8400E9489E /* ZX8081.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = ZX8081.hpp; sourceTree = "<group>"; };
@@ -5364,9 +5369,12 @@
 		4BB8616B24E22DC500A00E03 /* ScanTargets */ = {
 			isa = PBXGroup;
 			children = (
+				4B9F65FC30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp */,
 				4BB8616D24E22DC500A00E03 /* BufferingScanTarget.cpp */,
 				4BC3A9A22F147F8900ACC885 /* SubcarrierFilterGenerator.cpp */,
+				4B9F65FB30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.hpp */,
 				4BB8616C24E22DC500A00E03 /* BufferingScanTarget.hpp */,
+				4B9F65FF30CDB3AB0078CFE3 /* Filter.hpp */,
 				4BC3A9A12F147F8900ACC885 /* SubcarrierFilterGenerator.hpp */,
 			);
 			path = ScanTargets;
@@ -6665,6 +6673,7 @@
 				4B0F1BE62602FF9D00B85C66 /* ZX8081.cpp in Sources */,
 				4B0F1BDE2602FF9900B85C66 /* Video.cpp in Sources */,
 				4B055ADC1FAE9B460060FFFF /* AY38910.cpp in Sources */,
+				4B9F65FD30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp in Sources */,
 				4BD67DCC209BE4D700AB2146 /* StaticAnalyser.cpp in Sources */,
 				4B055AB61FAE860F0060FFFF /* TapeUEF.cpp in Sources */,
 				4B055A9D1FAE85DA0060FFFF /* D64.cpp in Sources */,
@@ -7061,6 +7070,7 @@
 				4BC080D026A257A200D03FD8 /* StaticAnalyser.cpp in Sources */,
 				4B4DC8211D2C2425003C5BF8 /* Vic20.cpp in Sources */,
 				4B71368E1F788112008B8ED9 /* Parser.cpp in Sources */,
+				4B9F65FE30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp in Sources */,
 				4B96DECC2EBEE7D100505298 /* SID.cpp in Sources */,
 				4B12C0ED1FCFA98D005BFD93 /* Keyboard.cpp in Sources */,
 				4BA0F68E1EEA0E8400E9489E /* ZX8081.cpp in Sources */,

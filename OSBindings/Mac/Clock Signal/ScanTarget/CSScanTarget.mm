@@ -16,6 +16,7 @@
 #include <concepts>
 #include <optional>
 
+#include "BandwidthLimitingFilterGenerator.hpp"
 #include "BufferingScanTarget.hpp"
 #include "SubcarrierFilterGenerator.hpp"
 #include "Numeric/CircularCounter.hpp"
@@ -136,7 +137,7 @@ struct Uniforms {
 };
 
 // Kernel sizes above and in the shaders themselves assume a maximum filter kernel size.
-static_assert(Outputs::Display::SubcarrierFilterGenerator::MaxKernelSize <= 31);
+static_assert(Outputs::Display::Filter::MaxKernelSize <= 31);
 
 /// The shared resource options this app would most favour; applied as widely as possible.
 constexpr MTLResourceOptions SharedResourceOptionsStandard =
@@ -508,7 +509,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	// Build a descriptor for any intermediate line texture.
 	MTLTextureDescriptor *const lineTextureDescriptor = [MTLTextureDescriptor
 		texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
-		width:Outputs::Display::SubcarrierFilterGenerator::SuggestedBufferWidth
+		width:Outputs::Display::Filter::SuggestedBufferWidth
 		height:NumBufferedLines
 		mipmapped:NO];
 	lineTextureDescriptor.resourceOptions = MTLResourceStorageModePrivate;
@@ -665,10 +666,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			}
 		} ();
 
-		const bool isSVideoOutput = modals.display_type == Outputs::Display::DisplayType::SVideo;
-
 		auto &cyclesMultiplier = self.uniforms->cyclesMultiplier;
-		const auto install_demodulation = [&](const Outputs::Display::SubcarrierFilterGenerator::FilterPair &demodulation) {
+		const auto install_demodulation = [&](
+			const Outputs::Display::FilterPair &demodulation
+		) {
 			using Coefficients3 = std::array<simd::float3, 31>;
 			Coefficients3 demodulation_multiplexed{};
 			demodulation.luma.copy_to<Coefficients3::iterator>(
@@ -689,6 +690,12 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			for(size_t c = 0; c < 16; ++c) {
 				self.uniforms->chromaKernel[c] = demodulation_multiplexed[c];
 			}
+		};
+		const auto fragment_function = [&](NSString *const prefix) -> id <MTLFunction> {
+			NSString *const functionName = [prefix stringByAppendingFormat:@"%s", name(modals.input_data_type)];
+			id <MTLFunction> function = [library newFunctionWithName:functionName];
+			assert(function);
+			return function;
 		};
 
 		if(
@@ -711,7 +718,8 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			Outputs::Display::SubcarrierFilterGenerator generator(
 				float(_lineBufferPixelsPerLine),
 				colourCyclesPerLine,
-				isSVideoOutput ? DecodingPath::SVideo : DecodingPath::Composite
+				modals.display_type == Outputs::Display::DisplayType::SVideo
+					? DecodingPath::SVideo : DecodingPath::Composite
 			);
 
 			const auto separation = generator.separation_filter();
@@ -743,26 +751,39 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			const int denominator = modals.cycles_per_line;
 			cyclesMultiplier = float((numerator + denominator - 1) / denominator);
 
-			// TODO: create filters as per modals.horizontal_direct_resolution_limit.
-			_pipeline = Pipeline::DirectToDisplay;
+			_lineBufferPixelsPerLine = NSUInteger(float(modals.cycles_per_line) * cyclesMultiplier);
+
+			install_demodulation(
+				Outputs::Display::BandwidthLimitingFilterGenerator(
+					float(_lineBufferPixelsPerLine),
+					float(*modals.horizontal_direct_resolution_limit)
+				).filter()
+			);
+//			_pipeline = Pipeline::DirectToDisplay;
 		}
 
 		// Update intermediate storage.
 		[self updateModalBuffers];
 
-		const auto fragment_function = [&](NSString *const prefix) {
-			NSString *const functionName = [prefix stringByAppendingFormat:@"%s", name(modals.input_data_type)];
-			id <MTLFunction> function = [library newFunctionWithName:functionName];
-			assert(function);
-			return function;
-		};
-
 		if(_pipeline != Pipeline::DirectToDisplay) {
 			// Create the composition render pass.
 			pipelineDescriptor.colorAttachments[0].pixelFormat = _compositionTexture.pixelFormat;
 			pipelineDescriptor.vertexFunction = [library newFunctionWithName:@"scanToComposition"];
-			pipelineDescriptor.fragmentFunction =
-				fragment_function(isSVideoOutput ? @"internalSVideo" : @"internalComposite");
+
+			pipelineDescriptor.fragmentFunction =fragment_function(
+				[&] {
+					switch(modals.display_type) {
+						case Outputs::Display::DisplayType::CompositeColour:
+						case Outputs::Display::DisplayType::CompositeMonochrome:
+							return @"internalComposite";
+
+						case Outputs::Display::DisplayType::SVideo:
+							return @"internalSVideo";
+
+						case Outputs::Display::DisplayType::RGB:
+							return @"outputRGB";		// TODO: an `internalToColourSpace` or similar.
+					}
+				} ());
 
 			_composePipeline = [_view.device newRenderPipelineStateWithDescriptor:pipelineDescriptor error:nil];
 

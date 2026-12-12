@@ -181,6 +181,7 @@ set(CLK_SOURCES
 	Outputs/OpenGL/Shaders/LineOutputShader.cpp
 	Outputs/OpenGL/Shaders/Rectangle.cpp
 	Outputs/ScanTarget.cpp
+	Outputs/ScanTargets/BandwidthLimitingFilterGenerator.cpp
 	Outputs/ScanTargets/BufferingScanTarget.cpp
 	Outputs/ScanTargets/SubcarrierFilterGenerator.cpp
 

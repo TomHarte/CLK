@@ -1,0 +1,38 @@
+//
+//  BandwidthLimitingFilterGenerator.cpp
+//  Clock Signal
+//
+//  Created by Thomas Harte on 12/12/2026.
+//  Copyright © 2026 Thomas Harte. All rights reserved.
+//
+
+#include "BandwidthLimitingFilterGenerator.hpp"
+
+using namespace Outputs::Display;
+
+BandwidthLimitingFilterGenerator::BandwidthLimitingFilterGenerator(
+	float samples_per_line,
+	float visible_samples
+) : samples_per_line_(samples_per_line), visible_samples_(visible_samples) {}
+
+FilterPair BandwidthLimitingFilterGenerator::filter() const {
+	FilterPair result{};
+
+	result.chroma =
+		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
+			Filter::MaxKernelSize,
+			samples_per_line_,
+			0.0f,
+			visible_samples_
+		);
+
+	result.luma =
+		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
+			Filter::MaxKernelSize,
+			samples_per_line_ * 1.5f,
+			0.0f,
+			visible_samples_
+		);
+
+	return result;
+}

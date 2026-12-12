@@ -26,13 +26,13 @@ float SubcarrierFilterGenerator::radians_per_sample() const {
 	return std::numbers::pi_v<float> * 2.0f * subcarrier_frequency_ / samples_per_line_;
 }
 
-SubcarrierFilterGenerator::FilterPair SubcarrierFilterGenerator::separation_filter() const {
+FilterPair SubcarrierFilterGenerator::separation_filter() const {
 	FilterPair result{};
 
 	// Luminance.
 	result.luma =
 		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
-			MaxKernelSize,
+			Filter::MaxKernelSize,
 			samples_per_line_,
 			subcarrier_frequency_ / 6.0f,	// Based on the broad logic that artefact colour 'sort of' assumes  that
 											// subcarrier_frequency_/4 pixels won't be discernable, and /6 is a bit
@@ -65,7 +65,7 @@ SubcarrierFilterGenerator::FilterPair SubcarrierFilterGenerator::separation_filt
 	return result;
 }
 
-SubcarrierFilterGenerator::FilterPair SubcarrierFilterGenerator::demodulation_filter() const {
+FilterPair SubcarrierFilterGenerator::demodulation_filter() const {
 	FilterPair result{};
 
 	// Don't filter luminance at all.
@@ -78,7 +78,7 @@ SubcarrierFilterGenerator::FilterPair SubcarrierFilterGenerator::demodulation_fi
 
 	result.chroma =
 		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
-			MaxKernelSize,
+			Filter::MaxKernelSize,
 			samples_per_line_,
 			subcarrier_frequency_ * 0.05f,
 			subcarrier_frequency_ * 0.5f
@@ -103,7 +103,7 @@ float SubcarrierFilterGenerator::suggested_sample_multiplier(
 	}
 
 	// Determine the minimum output width that will capture sufficient colour subcarrier information.
-	const float minimum = MinColourSubcarrierMultiplier * per_line_subcarrier_frequency;
+	const float minimum = Filter::MinColourSubcarrierMultiplier * per_line_subcarrier_frequency;
 
 	// Prefer the minimum integer multiple that is at or above that minimum width.
 	const float ideal = std::ceil(minimum / float(samples_per_line));
