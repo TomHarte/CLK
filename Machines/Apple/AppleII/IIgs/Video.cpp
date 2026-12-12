@@ -119,7 +119,7 @@ Video::Video() :
 	crt_(CyclesPerLine - 1, 1, Outputs::Display::Type::NTSC60, Outputs::Display::InputDataType::Red4Green4Blue4) {
 	crt_.set_display_type(Outputs::Display::DisplayType::RGB);
 
-	crt_.set_rgb_horizontal_chroma_limit(400.0f);	// Arbitrary and empirical.
+	crt_.set_horizontal_direct_resolution_limit(400.0f);	// Arbitrary and empirical.
 
 	// Establish the shift lookup table for NTSC -> RGB output.
 	for(size_t c = 0; c < sizeof(ntsc_delay_lookup_) / sizeof(*ntsc_delay_lookup_); c++) {
