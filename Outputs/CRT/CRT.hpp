@@ -144,7 +144,7 @@ public:
 
 	/*!	Sets a limit on horizontal chroma resolution when outputting as RGB.
 	*/
-	void set_horizontal_direct_resolution_limit(std::optional<float>);
+	void set_horizontal_direct_resolution_limit(std::optional<int>);
 
 	/*!	Output at the sync level.
 

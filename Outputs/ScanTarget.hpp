@@ -447,7 +447,8 @@ struct ScanTarget {
 		/// Specify the expected number of visible lines horizontally..
 		///
 		/// For RGB devices this is the chrominance limit; a decision as to luminance will be made automatically.
-		std::optional<float> horizontal_direct_resolution_limit = {};
+		/// The specified colour space is used as an intermediary.
+		std::optional<int> horizontal_direct_resolution_limit = {};
 	};
 
 	/// Sets the total format of input data.

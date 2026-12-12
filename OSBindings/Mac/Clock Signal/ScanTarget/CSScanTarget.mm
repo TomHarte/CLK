@@ -658,11 +658,9 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 					return Pipeline::ComposeAndFilter;
 
 				case Outputs::Display::DisplayType::CompositeMonochrome:
-					return Pipeline::DirectToDisplay;
-
 				case Outputs::Display::DisplayType::RGB:
-					return /* modals.horizontal_direct_resolution_limit.has_value() ?
-						Pipeline::ComposeAndFilter : */
+					return modals.horizontal_direct_resolution_limit.has_value() ?
+						Pipeline::ComposeAndFilter :
 						Pipeline::DirectToDisplay;
 			}
 		} ();
@@ -670,7 +668,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		const bool isSVideoOutput = modals.display_type == Outputs::Display::DisplayType::SVideo;
 
 		auto &cyclesMultiplier = self.uniforms->cyclesMultiplier;
-		if(_pipeline != Pipeline::DirectToDisplay) {
+		if(
+			modals.display_type == Outputs::Display::DisplayType::CompositeColour ||
+			modals.display_type == Outputs::Display::DisplayType::SVideo
+		) {
 			cyclesMultiplier =
 				Outputs::Display::FilterGenerator::suggested_sample_multiplier(
 					modals.input_data_type,
@@ -732,6 +733,15 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			for(size_t c = 0; c < 16; ++c) {
 				self.uniforms->chromaKernel[c] = demodulation_multiplexed[c];
 			}
+		} else if(modals.horizontal_direct_resolution_limit.has_value()) {
+			// Ensure there are, arbitrarily, at least three source samples in each bucket for the lowest intended
+			// visible frequency.
+			const auto numerator = 3 * *modals.horizontal_direct_resolution_limit;
+			const auto denominator = modals.cycles_per_line;
+			cyclesMultiplier = (numerator + denominator - 1) / denominator;
+
+			// TODO: create filters as per modals.horizontal_direct_resolution_limit.
+			_pipeline = Pipeline::DirectToDisplay;
 		}
 
 		// Update intermediate storage.

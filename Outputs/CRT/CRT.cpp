@@ -796,7 +796,7 @@ void CRT::set_aspect_ratio(const float aspect_ratio) {
 	scan_target_->set_modals(scan_target_modals_);
 }
 
-void CRT::set_horizontal_direct_resolution_limit(const std::optional<float> limit) {
+void CRT::set_horizontal_direct_resolution_limit(const std::optional<int> limit) {
 	scan_target_modals_.horizontal_direct_resolution_limit = limit;
 	std::lock_guard guard(scan_target_lock_);
 	scan_target_->set_modals(scan_target_modals_);
