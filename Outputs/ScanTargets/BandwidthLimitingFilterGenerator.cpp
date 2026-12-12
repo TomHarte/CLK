@@ -21,7 +21,7 @@ FilterPair BandwidthLimitingFilterGenerator::filter() const {
 	result.chroma =
 		SignalProcessing::Box::filter<SignalProcessing::ScalarType::Float>(
 			1.0f,
-			8.0f
+			1.0f
 		);
 //		SignalProcessing::KaiserBessel::filter<SignalProcessing::ScalarType::Float>(
 //			Filter::MaxKernelSize,
