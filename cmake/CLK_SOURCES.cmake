@@ -182,7 +182,7 @@ set(CLK_SOURCES
 	Outputs/OpenGL/Shaders/Rectangle.cpp
 	Outputs/ScanTarget.cpp
 	Outputs/ScanTargets/BufferingScanTarget.cpp
-	Outputs/ScanTargets/FilterGenerator.cpp
+	Outputs/ScanTargets/SubcarrierFilterGenerator.cpp
 
 	Processors/6502/Implementation/6502Storage.cpp
 	Processors/6502/State/State.cpp

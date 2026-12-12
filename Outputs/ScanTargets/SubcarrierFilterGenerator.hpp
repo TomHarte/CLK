@@ -15,7 +15,7 @@
 
 namespace Outputs::Display {
 
-class FilterGenerator {
+class SubcarrierFilterGenerator {
 private:
 	static constexpr float MinColourSubcarrierMultiplier = 8.0f;
 
@@ -42,7 +42,7 @@ public:
 		SVideo
 	};
 
-	FilterGenerator(
+	SubcarrierFilterGenerator(
 		float samples_per_line,
 		float subcarrier_frequency,
 		DecodingPath
@@ -63,7 +63,7 @@ public:
 
 	/// Pairs a post-demodulation filter to apply to the chrominance channels after the trigonmetric part of
 	/// QAM demodulation, to either a passthrough or a sharpen on luminance.
-	FilterPair demouldation_filter() const;
+	FilterPair demodulation_filter() const;
 
 private:
 	float samples_per_line_;

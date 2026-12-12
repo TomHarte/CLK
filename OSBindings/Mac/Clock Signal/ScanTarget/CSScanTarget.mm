@@ -17,7 +17,7 @@
 #include <optional>
 
 #include "BufferingScanTarget.hpp"
-#include "FilterGenerator.hpp"
+#include "SubcarrierFilterGenerator.hpp"
 #include "Numeric/CircularCounter.hpp"
 
 /*
@@ -95,6 +95,8 @@
 */
 
 namespace {
+constexpr bool isUsingSupersampling = true;		// This was previously selected at runtime but I think we're beyond
+												// disabling of supersampling being a performance improvement.
 constexpr size_t NumBufferedLines = 500;
 constexpr size_t NumBufferedScans = NumBufferedLines * 4;
 
@@ -134,7 +136,7 @@ struct Uniforms {
 };
 
 // Kernel sizes above and in the shaders themselves assume a maximum filter kernel size.
-static_assert(Outputs::Display::FilterGenerator::MaxKernelSize <= 31);
+static_assert(Outputs::Display::SubcarrierFilterGenerator::MaxKernelSize <= 31);
 
 /// The shared resource options this app would most favour; applied as widely as possible.
 constexpr MTLResourceOptions SharedResourceOptionsStandard =
@@ -229,14 +231,14 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	MTLRenderPassDescriptor *_compositionRenderPass;	// The render pass for _drawing to_ the composition buffer.
 
 	enum class Pipeline {
-		/// Scans are painted directly to the frame buffer.
+		/// Scans are painted directly to the frame buffer. Applies to both unfiltered RGB and composite monochrome.
 		DirectToDisplay,
 		/// Scans are painted to the composition buffer, which is processed to the finalised line buffer,
 		/// from which lines are painted to the frame buffer.
-		SVideo,
+		ComposeAndFilter,
 		/// Scans are painted to the composition buffer, which is processed to the separated luma buffer and then the finalised line buffer,
 		/// from which lines are painted to the frame buffer.
-		CompositeColour
+		ComposeSeparateAndFilter,
 	};
 	Pipeline _pipeline;
 
@@ -256,9 +258,6 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	// The scan target in C++-world terms and the non-GPU storage for it.
 	BufferingScanTarget _scanTarget;
 	std::atomic_flag _isDrawing;
-
-	// Additional pipeline information.
-	std::atomic<bool> _isUsingSupersampling;
 
 	// The output view and its aspect ratio.
 	__weak MTKView *_view;
@@ -383,7 +382,6 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	@synchronized(self) {
 		// Always [re]try multisampling upon a resize.
 		_scanTarget.display_metrics_.announce_did_resize();
-		_isUsingSupersampling = true;
 		[self updateSizeBuffersToSize:size];
 	}
 }
@@ -421,8 +419,8 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	//
 	// 16384 has been the maximum texture size in all Mac versions of Metal so far, and
 	// I haven't yet found a way to query it dynamically. So it's hard-coded.
-	const NSUInteger frameBufferWidth = MIN(NSUInteger(size.width) * (_isUsingSupersampling ? 2 : 1), 16384);
-	const NSUInteger frameBufferHeight = MIN(NSUInteger(size.height) * (_isUsingSupersampling ? 2 : 1), 16384);
+	const NSUInteger frameBufferWidth = MIN(NSUInteger(size.width) * (isUsingSupersampling ? 2 : 1), 16384);
+	const NSUInteger frameBufferHeight = MIN(NSUInteger(size.height) * (isUsingSupersampling ? 2 : 1), 16384);
 
 	// Generate stencil.
 	MTLTextureDescriptor *const stencilTextureDescriptor = [MTLTextureDescriptor
@@ -510,7 +508,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	// Build a descriptor for any intermediate line texture.
 	MTLTextureDescriptor *const lineTextureDescriptor = [MTLTextureDescriptor
 		texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
-		width:Outputs::Display::FilterGenerator::SuggestedBufferWidth
+		width:Outputs::Display::SubcarrierFilterGenerator::SuggestedBufferWidth
 		height:NumBufferedLines
 		mipmapped:NO];
 	lineTextureDescriptor.resourceOptions = MTLResourceStorageModePrivate;
@@ -549,7 +547,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	}
 
 	// A luma separation texture will exist only for composite colour.
-	if(_pipeline == Pipeline::CompositeColour) {
+	if(_pipeline == Pipeline::ComposeSeparateAndFilter) {
 		if(!_separatedLumaTexture) {
 			_separatedLumaTexture = [_view.device newTextureWithDescriptor:lineTextureDescriptor];
 			_separatedLumaState =
@@ -595,12 +593,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		simd::float3{fromRGB[6], fromRGB[7], fromRGB[8]}
 	);
 
-	// This is fixed for now; consider making it a function of frame rate and/or of whether frame syncing
-	// is ongoing (which would require a way to signal that to this scan target).
 	[self setAlpha];
 	self.uniforms->outputMultiplier = __fp16(modals.brightness);
 
-	const float displayGamma = 2.2f;	// This is assumed.
+	const float displayGamma = 2.2f;	// This is assumed. It should be the gamma of the Mac's display.
 	self.uniforms->outputGamma = __fp16(displayGamma / modals.intended_gamma);
 
 	if(
@@ -653,23 +649,54 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		id<MTLLibrary> library = [_view.device newDefaultLibrary];
 		MTLRenderPipelineDescriptor *pipelineDescriptor = [[MTLRenderPipelineDescriptor alloc] init];
 
-		// Occasions when the composition buffer isn't required are slender: the output must be neither RGB
-		// nor composite monochrome.
-		const bool isComposition =
-			modals.display_type != Outputs::Display::DisplayType::RGB &&
-			modals.display_type != Outputs::Display::DisplayType::CompositeMonochrome;
+		_pipeline = [&] {
+			switch(modals.display_type) {
+				case Outputs::Display::DisplayType::CompositeColour:
+					return Pipeline::ComposeSeparateAndFilter;
+
+				case Outputs::Display::DisplayType::SVideo:
+					return Pipeline::ComposeAndFilter;
+
+				case Outputs::Display::DisplayType::CompositeMonochrome:
+				case Outputs::Display::DisplayType::RGB:
+					return modals.horizontal_direct_resolution_limit.has_value() ?
+						Pipeline::ComposeAndFilter :
+						Pipeline::DirectToDisplay;
+			}
+		} ();
+
 		const bool isSVideoOutput = modals.display_type == Outputs::Display::DisplayType::SVideo;
 
-		if(!isComposition) {
-			_pipeline = Pipeline::DirectToDisplay;
-		} else {
-			_pipeline = isSVideoOutput ? Pipeline::SVideo : Pipeline::CompositeColour;
-		}
+		auto &cyclesMultiplier = self.uniforms->cyclesMultiplier;
+		const auto install_demodulation = [&](const Outputs::Display::SubcarrierFilterGenerator::FilterPair &demodulation) {
+			using Coefficients3 = std::array<simd::float3, 31>;
+			Coefficients3 demodulation_multiplexed{};
+			demodulation.luma.copy_to<Coefficients3::iterator>(
+				demodulation_multiplexed.begin(),
+				demodulation_multiplexed.end(),
+				[](const auto destination, const float value) {
+					destination->x = value;
+				}
+			);
+			demodulation.chroma.copy_to<Coefficients3::iterator>(
+				demodulation_multiplexed.begin(),
+				demodulation_multiplexed.end(),
+				[](const auto destination, const float value) {
+					destination->y = destination->z = value;
+				}
+			);
+			// Convert to half-size floats.
+			for(size_t c = 0; c < 16; ++c) {
+				self.uniforms->chromaKernel[c] = demodulation_multiplexed[c];
+			}
+		};
 
-		float &cyclesMultiplier = self.uniforms->cyclesMultiplier;
-		if(_pipeline != Pipeline::DirectToDisplay) {
+		if(
+			modals.display_type == Outputs::Display::DisplayType::CompositeColour ||
+			modals.display_type == Outputs::Display::DisplayType::SVideo
+		) {
 			cyclesMultiplier =
-				Outputs::Display::FilterGenerator::suggested_sample_multiplier(
+				Outputs::Display::SubcarrierFilterGenerator::suggested_sample_multiplier(
 					modals.input_data_type,
 					float(modals.colour_cycle_numerator) / float(modals.colour_cycle_denominator),
 					modals.cycles_per_line
@@ -679,9 +706,9 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			_lineBufferPixelsPerLine = NSUInteger(float(modals.cycles_per_line) * cyclesMultiplier);
 			const float colourCyclesPerLine =
 				float(modals.colour_cycle_numerator) / float(modals.colour_cycle_denominator);
-			using DecodingPath = Outputs::Display::FilterGenerator::DecodingPath;
+			using DecodingPath = Outputs::Display::SubcarrierFilterGenerator::DecodingPath;
 
-			Outputs::Display::FilterGenerator generator(
+			Outputs::Display::SubcarrierFilterGenerator generator(
 				float(_lineBufferPixelsPerLine),
 				colourCyclesPerLine,
 				isSVideoOutput ? DecodingPath::SVideo : DecodingPath::Composite
@@ -708,27 +735,16 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 				self.uniforms->lumaKernel[c] = separation_multiplexed[c];
 			}
 
-			const auto demodulation = generator.demouldation_filter();
-			using Coefficients3 = std::array<simd::float3, 31>;
-			Coefficients3 demodulation_multiplexed{};
-			demodulation.luma.copy_to<Coefficients3::iterator>(
-				demodulation_multiplexed.begin(),
-				demodulation_multiplexed.end(),
-				[](const auto destination, const float value) {
-					destination->x = value;
-				}
-			);
-			demodulation.chroma.copy_to<Coefficients3::iterator>(
-				demodulation_multiplexed.begin(),
-				demodulation_multiplexed.end(),
-				[](const auto destination, const float value) {
-					destination->y = destination->z = value;
-				}
-			);
-			// Convert to half-size floats.
-			for(size_t c = 0; c < 16; ++c) {
-				self.uniforms->chromaKernel[c] = demodulation_multiplexed[c];
-			}
+			install_demodulation(generator.demodulation_filter());
+		} else if(modals.horizontal_direct_resolution_limit.has_value()) {
+			// Ensure there are, arbitrarily, at least three source samples in each bucket for the lowest intended
+			// visible frequency.
+			const int numerator = 3 * *modals.horizontal_direct_resolution_limit;
+			const int denominator = modals.cycles_per_line;
+			cyclesMultiplier = float((numerator + denominator - 1) / denominator);
+
+			// TODO: create filters as per modals.horizontal_direct_resolution_limit.
+			_pipeline = Pipeline::DirectToDisplay;
 		}
 
 		// Update intermediate storage.
@@ -922,10 +938,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 	}
 
 	// Disable supersampling if performance requires it.
-	if(_isUsingSupersampling && _scanTarget.display_metrics_.should_lower_resolution()) {
-		_isUsingSupersampling = false;
-		[self updateSizeBuffers];
-	}
+//	if(_isUsingSupersampling && _scanTarget.display_metrics_.should_lower_resolution()) {
+//		_isUsingSupersampling = false;
+//		[self updateSizeBuffers];
+//	}
 
 	// Schedule a copy from the current framebuffer to the view;
 	// blitting is unavailable as the target is a framebuffer texture.
@@ -939,7 +955,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			[commandBuffer renderCommandEncoderWithDescriptor:view.currentRenderPassDescriptor];
 
 		[encoder setRenderPipelineState:
-			_isUsingSupersampling ?
+			isUsingSupersampling ?
 				(_isInterlaced ? _supersampleEqualMixPipeline : _supersampleWeightedMixPipeline) :
 				(_isInterlaced ? _equalMixPipeline : _weightedMixPipeline)
 		];
@@ -1047,122 +1063,122 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 				_scanTarget.output_scans(outputArea, output_items, end_field);
 			break;
 
-			case Pipeline::CompositeColour:
-			case Pipeline::SVideo:
+			case Pipeline::ComposeAndFilter: {
+				[self composeOutputArea:outputArea commandBuffer:commandBuffer];
+
+				id<MTLComputeCommandEncoder> computeEncoder = [commandBuffer computeCommandEncoder];
+				[computeEncoder setTexture:_compositionTexture atIndex:0];
+				[computeEncoder setTexture:_finalisedLineTexture atIndex:1];
+				[computeEncoder setBuffer:_uniformsBuffer offset:0 atIndex:0];
+
+				if(outputArea.end.line > outputArea.begin.line) {
+					[self
+						dispatchComputeCommandEncoder:computeEncoder
+						pipelineState:_finalisedLineState
+						width:_lineBufferPixelsPerLine
+						height:outputArea.end.line - outputArea.begin.line
+						offsetBuffer:[self bufferForOffset:outputArea.begin.line]
+					];
+				} else {
+					[self
+						dispatchComputeCommandEncoder:computeEncoder
+						pipelineState:_finalisedLineState
+						width:_lineBufferPixelsPerLine
+						height:NumBufferedLines - outputArea.begin.line
+						offsetBuffer:[self bufferForOffset:outputArea.begin.line]
+					];
+
+					if(outputArea.end.line) {
+						[self
+							dispatchComputeCommandEncoder:computeEncoder
+							pipelineState:_finalisedLineState
+							width:_lineBufferPixelsPerLine
+							height:outputArea.end.line
+							offsetBuffer:[self bufferForOffset:0]
+						];
+					}
+				}
+
+				[computeEncoder endEncoding];
+				_scanTarget.output_lines(outputArea, output_items, end_field);
+			} break;
+
+			case Pipeline::ComposeSeparateAndFilter: {
 				// Build the composition buffer.
 				[self composeOutputArea:outputArea commandBuffer:commandBuffer];
 
-				if(_pipeline == Pipeline::SVideo) {
-					// Filter from composition to the finalised line texture.
-					id<MTLComputeCommandEncoder> computeEncoder = [commandBuffer computeCommandEncoder];
-					[computeEncoder setTexture:_compositionTexture atIndex:0];
-					[computeEncoder setTexture:_finalisedLineTexture atIndex:1];
-					[computeEncoder setBuffer:_uniformsBuffer offset:0 atIndex:0];
+				// Separate luminance.
+				id<MTLComputeCommandEncoder> computeEncoder = [commandBuffer computeCommandEncoder];
+				[computeEncoder setTexture:_compositionTexture atIndex:0];
+				[computeEncoder setTexture:_separatedLumaTexture atIndex:1];
+				[computeEncoder setBuffer:_uniformsBuffer offset:0 atIndex:0];
 
-					if(outputArea.end.line > outputArea.begin.line) {
-						[self
-							dispatchComputeCommandEncoder:computeEncoder
-							pipelineState:_finalisedLineState
-							width:_lineBufferPixelsPerLine
-							height:outputArea.end.line - outputArea.begin.line
-							offsetBuffer:[self bufferForOffset:outputArea.begin.line]
-						];
-					} else {
-						[self
-							dispatchComputeCommandEncoder:computeEncoder
-							pipelineState:_finalisedLineState
-							width:_lineBufferPixelsPerLine
-							height:NumBufferedLines - outputArea.begin.line
-							offsetBuffer:[self bufferForOffset:outputArea.begin.line]
-						];
+				__unsafe_unretained id<MTLBuffer> offsetBuffers[2] = {nil, nil};
+				offsetBuffers[0] = [self bufferForOffset:outputArea.begin.line];
 
-						if(outputArea.end.line) {
-							[self
-								dispatchComputeCommandEncoder:computeEncoder
-								pipelineState:_finalisedLineState
-								width:_lineBufferPixelsPerLine
-								height:outputArea.end.line
-								offsetBuffer:[self bufferForOffset:0]
-							];
-						}
-					}
-
-					[computeEncoder endEncoding];
+				if(outputArea.end.line > outputArea.begin.line) {
+					[self
+						dispatchComputeCommandEncoder:computeEncoder
+						pipelineState:_separatedLumaState
+						width:_lineBufferPixelsPerLine
+						height:outputArea.end.line - outputArea.begin.line
+						offsetBuffer:offsetBuffers[0]
+					];
 				} else {
-					// Separate luminance.
-					id<MTLComputeCommandEncoder> computeEncoder = [commandBuffer computeCommandEncoder];
-					[computeEncoder setTexture:_compositionTexture atIndex:0];
-					[computeEncoder setTexture:_separatedLumaTexture atIndex:1];
-					[computeEncoder setBuffer:_uniformsBuffer offset:0 atIndex:0];
-
-					__unsafe_unretained id<MTLBuffer> offsetBuffers[2] = {nil, nil};
-					offsetBuffers[0] = [self bufferForOffset:outputArea.begin.line];
-
-					if(outputArea.end.line > outputArea.begin.line) {
+					[self
+						dispatchComputeCommandEncoder:computeEncoder
+						pipelineState:_separatedLumaState
+						width:_lineBufferPixelsPerLine
+						height:NumBufferedLines - outputArea.begin.line
+						offsetBuffer:offsetBuffers[0]
+					];
+					if(outputArea.end.line) {
+						offsetBuffers[1] = [self bufferForOffset:0];
 						[self
 							dispatchComputeCommandEncoder:computeEncoder
 							pipelineState:_separatedLumaState
 							width:_lineBufferPixelsPerLine
-							height:outputArea.end.line - outputArea.begin.line
-							offsetBuffer:offsetBuffers[0]
+							height:outputArea.end.line
+							offsetBuffer:offsetBuffers[1]
 						];
-					} else {
-						[self
-							dispatchComputeCommandEncoder:computeEncoder
-							pipelineState:_separatedLumaState
-							width:_lineBufferPixelsPerLine
-							height:NumBufferedLines - outputArea.begin.line
-							offsetBuffer:offsetBuffers[0]
-						];
-						if(outputArea.end.line) {
-							offsetBuffers[1] = [self bufferForOffset:0];
-							[self
-								dispatchComputeCommandEncoder:computeEncoder
-								pipelineState:_separatedLumaState
-								width:_lineBufferPixelsPerLine
-								height:outputArea.end.line
-								offsetBuffer:offsetBuffers[1]
-							];
-						}
 					}
-
-					// Filter resulting chrominance.
-					[computeEncoder setTexture:_separatedLumaTexture atIndex:0];
-					[computeEncoder setTexture:_finalisedLineTexture atIndex:1];
-					[computeEncoder setBuffer:_uniformsBuffer offset:0 atIndex:0];
-
-					if(outputArea.end.line > outputArea.begin.line) {
-						[self
-							dispatchComputeCommandEncoder:computeEncoder
-							pipelineState:_finalisedLineState
-							width:_lineBufferPixelsPerLine
-							height:outputArea.end.line - outputArea.begin.line
-							offsetBuffer:offsetBuffers[0]
-						];
-					} else {
-						[self
-							dispatchComputeCommandEncoder:computeEncoder
-							pipelineState:_finalisedLineState
-							width:_lineBufferPixelsPerLine
-							height:NumBufferedLines - outputArea.begin.line
-							offsetBuffer:offsetBuffers[0]
-						];
-						if(outputArea.end.line) {
-							[self
-								dispatchComputeCommandEncoder:computeEncoder
-								pipelineState:_finalisedLineState
-								width:_lineBufferPixelsPerLine
-								height:outputArea.end.line
-								offsetBuffer:offsetBuffers[1]
-							];
-						}
-					}
-
-					[computeEncoder endEncoding];
 				}
 
+				// Filter resulting chrominance.
+				[computeEncoder setTexture:_separatedLumaTexture atIndex:0];
+				[computeEncoder setTexture:_finalisedLineTexture atIndex:1];
+				[computeEncoder setBuffer:_uniformsBuffer offset:0 atIndex:0];
+
+				if(outputArea.end.line > outputArea.begin.line) {
+					[self
+						dispatchComputeCommandEncoder:computeEncoder
+						pipelineState:_finalisedLineState
+						width:_lineBufferPixelsPerLine
+						height:outputArea.end.line - outputArea.begin.line
+						offsetBuffer:offsetBuffers[0]
+					];
+				} else {
+					[self
+						dispatchComputeCommandEncoder:computeEncoder
+						pipelineState:_finalisedLineState
+						width:_lineBufferPixelsPerLine
+						height:NumBufferedLines - outputArea.begin.line
+						offsetBuffer:offsetBuffers[0]
+					];
+					if(outputArea.end.line) {
+						[self
+							dispatchComputeCommandEncoder:computeEncoder
+							pipelineState:_finalisedLineState
+							width:_lineBufferPixelsPerLine
+							height:outputArea.end.line
+							offsetBuffer:offsetBuffers[1]
+						];
+					}
+				}
+
+				[computeEncoder endEncoding];
 				_scanTarget.output_lines(outputArea, output_items, end_field);
-			break;
+			} break;
 		}
 
 		// Add a callback to update the scan target buffer and commit the drawing.

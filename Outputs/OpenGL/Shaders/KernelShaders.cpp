@@ -10,7 +10,7 @@
 
 #include "CommonAtrributes.hpp"
 #include "DirtyZone.hpp"
-#include "Outputs/ScanTargets/FilterGenerator.hpp"
+#include "Outputs/ScanTargets/SubcarrierFilterGenerator.hpp"
 
 #include <cstring>
 
@@ -232,13 +232,13 @@ void set_filter_uniforms(
 	const int buffer_width,
 	const int buffer_height,
 	const GLenum source_texture_unit,
-	const FilterGenerator::FilterPair filter
+	const SubcarrierFilterGenerator::FilterPair filter
 ) {
 	set_size_uniforms(shader, samples_per_line, buffer_width, buffer_height);
 	shader.set_uniform("source", GLint(source_texture_unit - GL_TEXTURE0));
 
 	// Zip and provide the filter coefficients.
-	static_assert(FilterGenerator::MaxKernelSize <= 31);
+	static_assert(SubcarrierFilterGenerator::MaxKernelSize <= 31);
 	FilterElement<FilterSize> elements[31]{};
 	filter.luma.copy_to(std::begin(elements), std::end(elements),
 		[](const auto iterator, const float coefficient) {
@@ -282,10 +282,10 @@ OpenGL::Shader OpenGL::separation_shader(
 		buffer_width,
 		buffer_height,
 		source_texture_unit,
-		FilterGenerator(
+		SubcarrierFilterGenerator(
 			samples_per_line,
 			per_line_subcarrier_frequency,
-			FilterGenerator::DecodingPath::Composite
+			SubcarrierFilterGenerator::DecodingPath::Composite
 		).separation_filter()
 	);
 
@@ -316,13 +316,13 @@ OpenGL::Shader OpenGL::demodulation_shader(
 		buffer_width,
 		buffer_height,
 		source_texture_unit,
-		FilterGenerator(
+		SubcarrierFilterGenerator(
 			samples_per_line,
 			per_line_subcarrier_frequency,
 			is_composite(display_type) ?
-				FilterGenerator::DecodingPath::Composite :
-				FilterGenerator::DecodingPath::SVideo
-		).demouldation_filter()
+				SubcarrierFilterGenerator::DecodingPath::Composite :
+				SubcarrierFilterGenerator::DecodingPath::SVideo
+		).demodulation_filter()
 	);
 	shader.set_uniform_matrix("toRGB", 3, false, to_rgb_matrix(colour_space).data());
 

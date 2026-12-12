@@ -834,6 +834,13 @@ public:
 			const int refresh = (fast_access_phase_ / 45) * bool(region.write) * 5;
 			duration = Cycles(5 + phase_adjust + refresh);
 		}
+
+		// Acceleration logic: accelerate everything outside of the ROM region, to avoid having to worry about
+		// some of the implicitly-timed loops in there.
+		if(run_accelerated_ && address < 0xf0'0000) {
+			duration = Cycles(1);
+		}
+
 		// TODO: lookup tables to avoid the above? LCM of the two phases
 		// is 22,800 so probably 912+50 bytes plus two counters.
 		fast_access_phase_ = (fast_access_phase_ + duration.as<int>()) % 50;
@@ -931,6 +938,7 @@ private:
 	Analyser::Static::AppleIIgs::Target::Model model_;
 	CPU::WDC65816::Processor<ConcreteMachine, false> m65816_;
 	MemoryMap memory_;
+	bool run_accelerated_ = false;
 
 	// MARK: - Timing.
 
