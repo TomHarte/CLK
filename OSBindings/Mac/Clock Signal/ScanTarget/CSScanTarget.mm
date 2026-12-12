@@ -1237,7 +1237,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 
 - (NSBitmapImageRep *)imageRepresentation {
 	// Create an NSBitmapRep as somewhere to copy pixel data to.
-	const auto &buffer = _compositionTexture;//_frameBuffers[0];
+	const auto &buffer = _frameBuffers[0];
 	NSBitmapImageRep *const result =
 		[[NSBitmapImageRep alloc]
 			initWithBitmapDataPlanes:NULL
@@ -1290,10 +1290,9 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		}
 	};
 
-//	composite(_frameBuffers[_fieldIndex], std::nullopt);
-//	composite(_frameBuffers[_fieldIndex ^ 1],
-//		_isInterlaced ? 0.5f : self.uniforms->weightedMixAlpha);
-	composite(_compositionTexture, std::nullopt);
+	composite(_frameBuffers[_fieldIndex], std::nullopt);
+	composite(_frameBuffers[_fieldIndex ^ 1],
+		_isInterlaced ? 0.5f : self.uniforms->weightedMixAlpha);
 
 	// Set alpha to fully opaque and do some byte shuffling if necessary;
 	// Apple likes BGR for output but RGB is the best I can specify to NSBitmapImageRep.
