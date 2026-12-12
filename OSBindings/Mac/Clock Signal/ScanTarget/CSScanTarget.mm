@@ -687,7 +687,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 				}
 			);
 			// Convert to half-size floats.
-			for(size_t c = 0; c < 16; ++c) {
+			for(size_t c = 0; c < std::size(self.uniforms->chromaKernel); ++c) {
 				self.uniforms->chromaKernel[c] = demodulation_multiplexed[c];
 			}
 		};
@@ -739,7 +739,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 					destination->y = value;
 				}
 			);
-			for(size_t c = 0; c < 16; ++c) {
+			for(size_t c = 0; c < std::size(self.uniforms->lumaKernel); ++c) {
 				self.uniforms->lumaKernel[c] = separation_multiplexed[c];
 			}
 
