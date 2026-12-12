@@ -156,7 +156,7 @@ void ScanTarget::setup_pipeline() {
 	}
 
 	// Determine new sizing metrics.
-	const auto buffer_width = SubcarrierFilterGenerator::SuggestedBufferWidth;
+	static constexpr auto buffer_width = Filter::SuggestedBufferWidth;
 	const auto subcarrier_frequency = [](const Modals &modals) {
 		return float(modals.colour_cycle_numerator) / float(modals.colour_cycle_denominator);
 	};

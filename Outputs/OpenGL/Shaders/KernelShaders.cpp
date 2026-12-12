@@ -232,13 +232,13 @@ void set_filter_uniforms(
 	const int buffer_width,
 	const int buffer_height,
 	const GLenum source_texture_unit,
-	const SubcarrierFilterGenerator::FilterPair filter
+	const FilterPair filter
 ) {
 	set_size_uniforms(shader, samples_per_line, buffer_width, buffer_height);
 	shader.set_uniform("source", GLint(source_texture_unit - GL_TEXTURE0));
 
 	// Zip and provide the filter coefficients.
-	static_assert(SubcarrierFilterGenerator::MaxKernelSize <= 31);
+	static_assert(Filter::MaxKernelSize <= 31);
 	FilterElement<FilterSize> elements[31]{};
 	filter.luma.copy_to(std::begin(elements), std::end(elements),
 		[](const auto iterator, const float coefficient) {
