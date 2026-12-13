@@ -660,7 +660,7 @@ void ScanTarget::output_scans(const OutputArea &area) {
 
 			// Output new scans.
 			scan_output_shader_.bind();
-			composition_buffer_.bind_texture();
+			if(!composition_buffer_.empty()) composition_buffer_.bind_texture();
 			test_gl([&]{ glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, GLsizei(new_scans)); });
 		},
 		[&](
