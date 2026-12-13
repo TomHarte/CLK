@@ -41,6 +41,15 @@ fragment half4 interpolateCopyFragment(
 	return texture.sample(linearSampler, vert.textureCoordinates);
 }
 
+fragment half4 interpolateCopyFragmentToRGB(
+	const CopyInterpolator vert [[stage_in]],
+	const constant Uniforms &uniforms [[buffer(0)]],
+	const metal::texture2d<half> texture [[texture(0)]]
+) {
+	const auto source = texture.sample(linearSampler, vert.textureCoordinates);
+	return half4(uniforms.toRGB * source.rgb, source.a);
+}
+
 fragment half4 equalMixFragment(
 	const CopyInterpolator vert [[stage_in]],
 	const metal::texture2d<half> texture1 [[texture(0)]],

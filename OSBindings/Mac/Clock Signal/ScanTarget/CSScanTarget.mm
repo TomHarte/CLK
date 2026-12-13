@@ -747,9 +747,15 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		} else if(modals.horizontal_direct_resolution_limit.has_value()) {
 			// Ensure there are, arbitrarily, at least three source samples in each bucket for the lowest intended
 			// visible frequency.
-			const int numerator = 1 * *modals.horizontal_direct_resolution_limit;
+
+			// TODO: machines need to be able to communicate how to convert to a 'pixel-exact' sampling rate
+			// (when possible).
+			const float iigs_hack_clocks_to_max_pixels = 16.0f / 7.0f;
+			const float iigs_hack_source_per_line_adjustment = iigs_hack_clocks_to_max_pixels / int(iigs_hack_clocks_to_max_pixels);
+
+			const int numerator = 4 * *modals.horizontal_direct_resolution_limit;
 			const int denominator = modals.cycles_per_line;
-			cyclesMultiplier = float((numerator + denominator - 1) / denominator);
+			cyclesMultiplier = float((numerator + denominator - 1) / denominator) * iigs_hack_source_per_line_adjustment;
 
 			_lineBufferPixelsPerLine = NSUInteger(float(modals.cycles_per_line) * cyclesMultiplier);
 
@@ -799,7 +805,10 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			[library newFunctionWithName:_pipeline == Pipeline::DirectToDisplay ? @"scanToDisplay" : @"lineToDisplay"];
 
 		if(_pipeline != Pipeline::DirectToDisplay) {
-			pipelineDescriptor.fragmentFunction = [library newFunctionWithName:@"interpolateCopyFragment"];
+			pipelineDescriptor.fragmentFunction = [library newFunctionWithName:
+				modals.horizontal_direct_resolution_limit.has_value() ?
+					@"interpolateCopyFragmentToRGB" : @"interpolateCopyFragment"
+			];
 		} else {
 			const bool isRGBOutput = modals.display_type == Outputs::Display::DisplayType::RGB;
 			pipelineDescriptor.fragmentFunction = fragment_function(
