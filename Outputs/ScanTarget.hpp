@@ -451,6 +451,8 @@ struct ScanTarget {
 		struct DirectResolutionLimit {
 			float cycles_to_pixels_multiplier;
 			float limit;
+
+			auto operator <=>(const DirectResolutionLimit &) const = default;
 		};
 		std::optional<DirectResolutionLimit> horizontal_direct_resolution_limit;
 	};

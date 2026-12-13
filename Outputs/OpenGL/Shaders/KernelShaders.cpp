@@ -10,6 +10,8 @@
 
 #include "CommonAtrributes.hpp"
 #include "DirtyZone.hpp"
+
+#include "Outputs/ScanTargets/BandwidthLimitingFilterGenerator.hpp"
 #include "Outputs/ScanTargets/SubcarrierFilterGenerator.hpp"
 
 #include <cstring>
@@ -323,6 +325,39 @@ OpenGL::Shader OpenGL::demodulation_shader(
 				SubcarrierFilterGenerator::DecodingPath::Composite :
 				SubcarrierFilterGenerator::DecodingPath::SVideo
 		).demodulation_filter()
+	);
+	shader.set_uniform_matrix("toRGB", 3, false, to_rgb_matrix(colour_space).data());
+
+	return shader;
+}
+
+OpenGL::Shader OpenGL::bandwidth_limit_shader(
+	const OpenGL::API api,
+	const ColourSpace colour_space,
+	const float samples_per_line,
+	const float visible_samples,
+	const int buffer_width,
+	const int buffer_height,
+	const VertexArray &vertex_array,
+	const GLenum source_texture_unit
+) {
+	auto shader = OpenGL::Shader(
+		api,
+		std::string("#define USES_COORDINATES\n") + vertex_shader,
+		std::string(coordinate_indexer) + demodulation_fragment_shader,
+		dirty_zone_attributes()
+	);
+	enable_vertex_attributes(shader, vertex_array);
+	set_filter_uniforms<3>(
+		shader,
+		samples_per_line,
+		buffer_width,
+		buffer_height,
+		source_texture_unit,
+		BandwidthLimitingFilterGenerator(
+			samples_per_line,
+			visible_samples
+		).filter()
 	);
 	shader.set_uniform_matrix("toRGB", 3, false, to_rgb_matrix(colour_space).data());
 
