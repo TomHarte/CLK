@@ -94,8 +94,8 @@ ScanTarget::ScanTarget(const API api, const GLuint target_framebuffer, const flo
 	// write straight into it.
 
 	// Set stencil function for underdraw.
-	test_gl([&]{ glStencilFunc(GL_EQUAL, 0, GLuint(~0)); });
-	test_gl([&]{ glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); });
+	test_gl([]{ glStencilFunc(GL_EQUAL, 0, GLuint(~0)); });
+	test_gl([]{ glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); });
 
 	// Establish initial state for is_drawing_to_accumulation_buffer_.
 	is_drawing_to_output_.clear();
@@ -179,18 +179,6 @@ void ScanTarget::setup_pipeline() {
 		);
 	}
 
-	// A composition buffer is always created.
-	if(composition_buffer_.empty()) {
-		composition_buffer_ = TextureTarget(
-			api_,
-			buffer_width,
-			LineBufferHeight,
-			CompositionTextureUnit,
-			GL_NEAREST,
-			false
-		);
-	}
-
 	// Pick a pipeline.
 	enum class Pipeline {
 		Direct,
@@ -246,6 +234,7 @@ void ScanTarget::setup_pipeline() {
 		separation_shader_.reset();
 		demodulation_shader_.reset();
 		line_output_shader_.reset();
+		composition_buffer_.reset();
 
 		if(
 			scan_output_shader_.empty() ||
@@ -266,6 +255,20 @@ void ScanTarget::setup_pipeline() {
 				SourceDataTextureUnit);
 		}
 	} else {
+		//
+		// A composition buffer will be used.
+		//
+		if(composition_buffer_.empty()) {
+			composition_buffer_ = TextureTarget(
+				api_,
+				buffer_width,
+				LineBufferHeight,
+				CompositionTextureUnit,
+				GL_NEAREST,
+				false
+			);
+		}
+
 		//
 		// Indirect pipelines: some sort of composition occurs — scans go to a composition buffer, which is processed
 		// once or twice to end up in a final line buffer, and lines go to the frame buffer.
@@ -300,13 +303,13 @@ void ScanTarget::setup_pipeline() {
 		// Separation applies only to composite colour: it reads from the composition texture and splits
 		// luminance and chrominance.
 		//
-		if(
-			pipeline == Pipeline::CompositeColour &&
-			(
-				separation_shader_.empty() ||
-				modals.cycles_per_line != existing_modals_->cycles_per_line ||
-				subcarrier_changed
-			)
+		if(pipeline != Pipeline::CompositeColour) {
+			separation_buffer_.reset();
+			separation_shader_.reset();
+		} else if(
+			separation_shader_.empty() ||
+			modals.cycles_per_line != existing_modals_->cycles_per_line ||
+			subcarrier_changed
 		) {
 			separation_buffer_ = TextureTarget(
 				api_,
@@ -325,9 +328,6 @@ void ScanTarget::setup_pipeline() {
 				dirty_zones_,
 				CompositionTextureUnit
 			);
-		} else {
-			separation_buffer_.reset();
-			separation_shader_.reset();
 		}
 
 		//
@@ -480,8 +480,8 @@ void ScanTarget::update(const int output_width, const int output_height) {
 			}
 		}
 
-		test_gl([&]{ glDisable(GL_BLEND); });
-		test_gl([&]{ glDisable(GL_STENCIL_TEST); });
+		test_gl([]{ glDisable(GL_BLEND); });
+		test_gl([]{ glDisable(GL_STENCIL_TEST); });
 
 		if(!composition_buffer_.empty()) {
 			demodulate(area);
@@ -522,9 +522,9 @@ void ScanTarget::update(const int output_width, const int output_height) {
 			update_aspect_ratio_transformation();
 		}
 
-		test_gl([&]{ glEnable(GL_BLEND); });
-		test_gl([&]{ glEnable(GL_STENCIL_TEST); });
-		test_gl([&]{ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); });
+		test_gl([]{ glEnable(GL_BLEND); });
+		test_gl([]{ glEnable(GL_STENCIL_TEST); });
+		test_gl([]{ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); });
 
 		if(!composition_buffer_.empty()) {
 			output_lines(area);
@@ -620,7 +620,7 @@ void ScanTarget::end_field(
 	if(was_complete) {
 		full_display_rectangle_.draw(0.0, 0.0, 0.0);
 	}
-	test_gl([&]{ glClear(GL_STENCIL_BUFFER_BIT); });
+	test_gl([]{ glClear(GL_STENCIL_BUFFER_BIT); });
 	field_index_ = field_index;
 	output_buffers_[field_index].bind_framebuffer();
 	is_interlacing_ = is_interlaced;
@@ -679,9 +679,9 @@ void ScanTarget::draw(const int output_width, const int output_height) {
 	test_gl([&]{ glViewport(0, 0, (GLsizei)output_width, (GLsizei)output_height); });
 
 	if(!output_buffers_[0].empty()) {
-		test_gl([&]{ glEnable(GL_BLEND); });
-		test_gl([&]{ glDisable(GL_STENCIL_TEST); });
-		test_gl([&]{ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); });
+		test_gl([]{ glEnable(GL_BLEND); });
+		test_gl([]{ glDisable(GL_STENCIL_TEST); });
+		test_gl([]{ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); });
 
 		if(is_interlacing_) {
 			// Always a 50:50 blend.
