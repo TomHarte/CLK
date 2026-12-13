@@ -749,11 +749,11 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			// visible frequency.
 			auto &limit = *modals.horizontal_direct_resolution_limit;
 
-			const float per_line_adjustment =
-				limit.cycles_to_pixels_multiplier / std::floor(limit.cycles_to_pixels_multiplier);
-			const float numerator = 4.0f * limit.limit;
-			const auto denominator = float(modals.cycles_per_line);
-			cyclesMultiplier = std::floor((numerator + denominator - 1) / denominator) * per_line_adjustment;
+			cyclesMultiplier =
+				Outputs::Display::BandwidthLimitingFilterGenerator::suggested_sample_multiplier(
+					float(modals.cycles_per_line),
+					limit
+				);
 
 			_lineBufferPixelsPerLine = NSUInteger(float(modals.cycles_per_line) * cyclesMultiplier);
 
