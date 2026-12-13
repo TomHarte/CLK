@@ -36,19 +36,20 @@ uniform vec2 positionScale;
 uniform vec2 sourceSize;
 uniform float lineHeight;
 uniform mat3 scale;
+uniform float unitPhaseOffset;
 
 in vec2 scanEndpoint0Position;
 in float scanEndpoint0DataOffset;
+in float scanEndpoint0CompositeAngle;
 
 in vec2 scanEndpoint1Position;
 in float scanEndpoint1DataOffset;
+in float scanEndpoint1CompositeAngle;
 
 in float scanDataY;
+in float scanCompositeAmplitude;
 
 out vec2 coordinate;
-
-// It's technically a violation for the fragment shader to have ins that don't match vertex
-// shader outs. So declare these, even though they aren't populated.
 out float phase;
 out float unitPhase;
 out float compositeAmplitude;
@@ -56,6 +57,16 @@ out float compositeAmplitude;
 void main(void) {
 	float lateral = float(gl_VertexID & 1);
 	float longitudinal = float((gl_VertexID & 2) >> 1);
+
+	// Phase and amplitude.
+	unitPhase = mix(
+		scanEndpoint0CompositeAngle,
+		scanEndpoint1CompositeAngle,
+		lateral
+	) / 64.0;
+	phase = 2.0 * 3.141592654 * unitPhase;
+	compositeAmplitude = scanCompositeAmplitude;
+	unitPhase -= sign(unitPhase) * unitPhaseOffset;
 
 	coordinate = vec2(
 		mix(
@@ -471,18 +482,24 @@ void enable_vertex_attributes(
 		const std::string endpoint = std::string("scanEndpoint") + std::to_string(c);
 
 		enable(endpoint + "DataOffset", scan.scan.end_points[c].data_offset, false, 1);
-		if(type == AttributesType::ToOutput) {
+		enable(endpoint + "CompositeAngle", scan.scan.end_points[c].composite_angle, false, 1);
+
+		if constexpr (type == AttributesType::ToOutput) {
 			enable(endpoint + "Position", scan.scan.end_points[c].x, false, 2);
 		}
-		if(type == AttributesType::ToLines) {
-			enable(endpoint + "CyclesSinceRetrace", scan.scan.end_points[c].cycles_since_end_of_horizontal_retrace, false, 1);
-			enable(endpoint + "CompositeAngle", scan.scan.end_points[c].composite_angle, false, 1);
+		if constexpr (type == AttributesType::ToLines) {
+			enable(
+				endpoint + "CyclesSinceRetrace",
+				scan.scan.end_points[c].cycles_since_end_of_horizontal_retrace,
+				false,
+				1
+			);
 		}
 	}
 
 	enable("scanDataY", scan.data_y, false, 1);
+	enable("scanCompositeAmplitude", scan.scan.composite_amplitude, true, 1);
 	if(type == AttributesType::ToLines) {
-		enable("scanCompositeAmplitude", scan.scan.composite_amplitude, true, 1);
 		enable("scanLine", scan.line, false, 1);
 	}
 }
@@ -538,6 +555,8 @@ OpenGL::Shader OpenGL::composition_shader(
 OpenGL::ScanOutputShader::ScanOutputShader(
 	const API api,
 	const InputDataType input,
+	const DisplayType display,
+	const ColourSpace colour_space,
 	const int expected_vertical_lines,
 	const int scale_x,
 	const int scale_y,
@@ -549,7 +568,7 @@ OpenGL::ScanOutputShader::ScanOutputShader(
 	shader_ = OpenGL::Shader(
 		api,
 		scan_output_vertex_shader,
-		prefix(input) + prefix(DisplayType::RGB, false) + fragment_shader,
+		prefix(input) + prefix(display, false) + fragment_shader,
 		scan_attributes()
 	);
 	enable_vertex_attributes<AttributesType::ToOutput>(shader_, vertex_array);
@@ -558,6 +577,10 @@ OpenGL::ScanOutputShader::ScanOutputShader(
 	shader_.set_uniform("lineHeight", 1.05f / GLfloat(expected_vertical_lines));
 	shader_.set_uniform("positionScale", GLfloat(scale_x), GLfloat(scale_y));
 	shader_.set_uniform("source", GLint(source_texture_unit - GL_TEXTURE0));
+	shader_.set_uniform_matrix("fromRGB", 3, false, from_rgb_matrix(colour_space).data());
+
+	// TODO: unitPhaseOffset properly.
+	shader_.set_uniform("unitPhaseOffset", 0.0f);
 }
 
 void OpenGL::ScanOutputShader::set_aspect_ratio_transformation(const std::array<float, 9> &transform) {

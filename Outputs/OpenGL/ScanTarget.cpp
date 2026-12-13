@@ -241,11 +241,14 @@ void ScanTarget::setup_pipeline() {
 			existing_modals_->input_data_type != modals.input_data_type ||
 			existing_modals_->expected_vertical_lines != modals.expected_vertical_lines ||
 			existing_modals_->output_scale.x != modals.output_scale.x ||
-			existing_modals_->output_scale.y != modals.output_scale.y
+			existing_modals_->output_scale.y != modals.output_scale.y ||
+			existing_modals_->composite_colour_space != modals.composite_colour_space
 		) {
 			scan_output_shader_ = OpenGL::ScanOutputShader(
 				api_,
 				modals.input_data_type,
+				modals.display_type,
+				modals.composite_colour_space,
 				modals.expected_vertical_lines,
 				modals.output_scale.x,
 				modals.output_scale.y,

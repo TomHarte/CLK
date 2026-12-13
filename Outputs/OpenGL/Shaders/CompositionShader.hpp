@@ -62,6 +62,8 @@ public:
 	ScanOutputShader(
 		API,
 		InputDataType,
+		DisplayType,
+		ColourSpace,
 		int expected_vertical_lines,
 		int scale_x,
 		int scale_y,
