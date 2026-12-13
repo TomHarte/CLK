@@ -292,6 +292,7 @@ void ScanTarget::setup_pipeline() {
 				modals.composite_colour_space,
 				sample_multiplier,
 				modals.input_data_tweaks.phase_linked_luminance_offset,
+				modals.horizontal_direct_resolution_limit.has_value(),
 				WriteAreaWidth, WriteAreaHeight,
 				buffer_width, LineBufferHeight,
 				scans_,

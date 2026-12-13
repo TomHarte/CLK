@@ -19,6 +19,7 @@ namespace {
 //			OUTPUT_COMPOSITE
 //			OUTPUT_SVIDEO
 //			OUTPUT_RGB
+//			OUTPUT_INTERNAL_COLOUR_SPACE
 //	(2)	#define the input format; one of:
 //			INPUT_LUMINANCE1
 //			INPUT_LUMINANCE8
@@ -391,6 +392,10 @@ void main(void) {
 	outputColour = vec4(sample_rgb(), alpha);
 #endif
 
+#ifdef OUTPUT_INTERNAL_COLOUR_SPACE
+	outputColour = vec4(fromRGB * sample_rgb() + vec3(0.0, 0.5, 0.5), alpha);
+#endif
+
 }
 
 )glsl";
@@ -416,13 +421,16 @@ std::string prefix(const Outputs::Display::InputDataType input) {
 	return prefix;
 }
 
-std::string prefix(const Outputs::Display::DisplayType display) {
+std::string prefix(
+	const Outputs::Display::DisplayType display,
+	const bool for_bandwidth_limiter
+) {
 	std::string prefix = "#define OUTPUT_";
 	prefix += [&] {
 		switch(display) {
 			using enum Outputs::Display::DisplayType;
 
-			case RGB: return "RGB";
+			case RGB: return for_bandwidth_limiter ? "INTERNAL_COLOUR_SPACE" : "RGB";
 			case SVideo: return "SVIDEO";
 			case CompositeColour:
 			case CompositeMonochrome:
@@ -490,6 +498,7 @@ OpenGL::Shader OpenGL::composition_shader(
 	const ColourSpace colour_space,
 	const float cycles_multiplier,
 	const float phase_linked_luminance_offset,
+	const bool has_bandwidth_limit,
 	const int source_width,
 	const int source_height,
 	const int target_width,
@@ -500,7 +509,7 @@ OpenGL::Shader OpenGL::composition_shader(
 	//
 	// Compose and compiler shader.
 	//
-	std::string prefix = ::prefix(input) + ::prefix(display);
+	std::string prefix = ::prefix(input) + ::prefix(display, has_bandwidth_limit);
 
 	auto shader = OpenGL::Shader(
 		api,
@@ -540,7 +549,7 @@ OpenGL::ScanOutputShader::ScanOutputShader(
 	shader_ = OpenGL::Shader(
 		api,
 		scan_output_vertex_shader,
-		prefix(input) + prefix(DisplayType::RGB) + fragment_shader,
+		prefix(input) + prefix(DisplayType::RGB, false) + fragment_shader,
 		scan_attributes()
 	);
 	enable_vertex_attributes<AttributesType::ToOutput>(shader_, vertex_array);
