@@ -747,22 +747,20 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 		} else if(modals.horizontal_direct_resolution_limit.has_value()) {
 			// Ensure there are, arbitrarily, at least three source samples in each bucket for the lowest intended
 			// visible frequency.
+			auto &limit = *modals.horizontal_direct_resolution_limit;
 
-			// TODO: machines need to be able to communicate how to convert to a 'pixel-exact' sampling rate
-			// (when possible).
-			const float iigs_hack_clocks_to_max_pixels = 16.0f / 7.0f;
-			const float iigs_hack_source_per_line_adjustment = iigs_hack_clocks_to_max_pixels / int(iigs_hack_clocks_to_max_pixels);
-
-			const int numerator = 4 * *modals.horizontal_direct_resolution_limit;
-			const int denominator = modals.cycles_per_line;
-			cyclesMultiplier = float((numerator + denominator - 1) / denominator) * iigs_hack_source_per_line_adjustment;
+			const float per_line_adjustment =
+				limit.cycles_to_pixels_multiplier / std::floor(limit.cycles_to_pixels_multiplier);
+			const float numerator = 4.0f * limit.limit;
+			const auto denominator = float(modals.cycles_per_line);
+			cyclesMultiplier = std::floor((numerator + denominator - 1) / denominator) * per_line_adjustment;
 
 			_lineBufferPixelsPerLine = NSUInteger(float(modals.cycles_per_line) * cyclesMultiplier);
 
 			install_demodulation(
 				Outputs::Display::BandwidthLimitingFilterGenerator(
 					float(_lineBufferPixelsPerLine),
-					float(*modals.horizontal_direct_resolution_limit)
+					limit.limit
 				).filter()
 			);
 		}
