@@ -805,10 +805,7 @@ using BufferingScanTarget = Outputs::Display::BufferingScanTarget;
 			[library newFunctionWithName:_pipeline == Pipeline::DirectToDisplay ? @"scanToDisplay" : @"lineToDisplay"];
 
 		if(_pipeline != Pipeline::DirectToDisplay) {
-			pipelineDescriptor.fragmentFunction = [library newFunctionWithName:
-				modals.horizontal_direct_resolution_limit.has_value() ?
-					@"interpolateCopyFragmentToRGB" : @"interpolateCopyFragment"
-			];
+			pipelineDescriptor.fragmentFunction = [library newFunctionWithName:@"interpolateCopyFragment"];
 		} else {
 			const bool isRGBOutput = modals.display_type == Outputs::Display::DisplayType::RGB;
 			pipelineDescriptor.fragmentFunction = fragment_function(

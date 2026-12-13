@@ -239,8 +239,10 @@ UnfilteredYUVAmplitude internal_to_colour_space(
 	const constant Uniforms &uniforms
 ) {
 	const auto rgb = sample_rgb<encoding>(vert, texture);
+	const auto underlying = uniforms.fromRGB * rgb;
 	return half4(
-		uniforms.fromRGB * rgb,
+		underlying.r,
+		underlying.gb + half2(0.5),
 		half(1.0f)
 	);
 }
