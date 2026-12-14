@@ -39,13 +39,12 @@ Shader separation_shader(
 /*!
 	Takes input in S-Video form, i.e.
 
-		(luma, chroma * cos(phase), luma * sin(phase), 1)
+		(luma, chroma * cos(phase), chroma * sin(phase), 1)
 
-	Applies the relevant filter as provided by an instance of Outputs::Display::Filtergenerator to output in RGB form.
+	Applies the relevant filter as provided by an instance of Outputs::Display::SubcarrierFilterGenerator to output in RGB form.
 
 	Works only in terms of whole lines and uses instances of `DirtyZone` as input to indicate the regions that
 	need to be translated. Both source and destination buffers are taken to be the same size.
-
 */
 Shader demodulation_shader(
 	API,
@@ -53,6 +52,27 @@ Shader demodulation_shader(
 	DisplayType,
 	float per_line_subcarrier_frequency,
 	int samples_per_line,
+	int buffer_width,
+	int buffer_height,
+	const VertexArray &,
+	GLenum source_texture_unit
+);
+
+/*!
+	Takes input in luminance/chrominance form, i.e.
+
+		(luma, chroma channel 1, chroma channel 2, 1)
+
+	Applies the relevant filter as provided by an instance of Outputs::Display::BandwidthLimitingFilterGenerator to output in RGB form.
+
+	Works only in terms of whole lines and uses instances of `DirtyZone` as input to indicate the regions that
+	need to be translated. Both source and destination buffers are taken to be the same size.
+*/
+Shader bandwidth_limit_shader(
+	API,
+	ColourSpace,
+	float samples_per_line,
+	float visible_samples,
 	int buffer_width,
 	int buffer_height,
 	const VertexArray &,

@@ -397,7 +397,6 @@ struct ScanTarget {
 			/// If using the PhaseLinkedLuminance8 data type, this value provides an offset
 			/// to add to phase before indexing the supplied luminances.
 			float phase_linked_luminance_offset = 0.0f;
-
 		} input_data_tweaks;
 
 		/// Describes the type of display that the data is being shown on.
@@ -440,6 +439,22 @@ struct ScanTarget {
 
 		/// Describes the intended display aspect ratio.
 		float aspect_ratio = 4.0f / 3.0f;
+
+		/// Optionally attempts to create the approximate effect of a higher-dot-pitch screen
+		/// by limiting luminance and chrominance bandwidth **when outputting without intermediary processing**.
+		///
+		/// Specify the expected number of unique visible pixels horizontally if assuming
+		/// `.cycles_per_line * .cycles_to_pixels_multiplier` pixels in total.
+		///
+		/// For RGB devices this is the chrominance limit; a decision as to luminance will be made automatically.
+		/// The specified colour space is used as an intermediary.
+		struct DirectResolutionLimit {
+			float cycles_to_pixels_multiplier;
+			float limit;
+
+			auto operator <=>(const DirectResolutionLimit &) const = default;
+		};
+		std::optional<DirectResolutionLimit> horizontal_direct_resolution_limit;
 	};
 
 	/// Sets the total format of input data.

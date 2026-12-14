@@ -956,7 +956,7 @@ int main(const int argc, const char *const argv[]) {
 			long_machine_name.empty() ?
 				final_path_component(arguments.file_names.front()).c_str() : long_machine_name.c_str(),
 			SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-			400, 300,
+			800, 600,
 			SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 		);
 		if(window) {

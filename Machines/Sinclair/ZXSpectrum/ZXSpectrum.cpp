@@ -307,20 +307,20 @@ public:
 
 	// MARK: - ScanProducer.
 
-	void set_scan_target(Outputs::Display::ScanTarget *scan_target) override {
+	void set_scan_target(Outputs::Display::ScanTarget *const scan_target) override {
 		video_.get()->set_scan_target(scan_target);
 	}
 
 	Outputs::Display::ScanStatus get_scaled_scan_status() const override {
-		return video_->get_scaled_scan_status();
+		return video_.get()->get_scaled_scan_status();
 	}
 
 	void set_display_type(Outputs::Display::DisplayType display_type) override {
-		video_->set_display_type(display_type);
+		video_.get()->set_display_type(display_type);
 	}
 
 	Outputs::Display::DisplayType get_display_type() const override {
-		return video_->get_display_type();
+		return video_.get()->get_display_type();
 	}
 
 	// MARK: - BusHandler.

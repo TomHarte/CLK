@@ -796,6 +796,19 @@ void CRT::set_aspect_ratio(const float aspect_ratio) {
 	scan_target_->set_modals(scan_target_modals_);
 }
 
+void CRT::set_horizontal_direct_resolution_limit(
+	const float cycles_to_pixels,
+	const float resolution_limit
+) {
+	scan_target_modals_.horizontal_direct_resolution_limit = Display::ScanTarget::Modals::DirectResolutionLimit {
+		.cycles_to_pixels_multiplier = cycles_to_pixels,
+		.limit = resolution_limit,
+	};
+	std::lock_guard guard(scan_target_lock_);
+	scan_target_->set_modals(scan_target_modals_);
+}
+
+
 void CRT::set_display_type(const Outputs::Display::DisplayType display_type) {
 	scan_target_modals_.display_type = display_type;
 	std::lock_guard guard(scan_target_lock_);

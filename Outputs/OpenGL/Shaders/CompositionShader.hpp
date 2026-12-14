@@ -48,6 +48,7 @@ Shader composition_shader(
 	ColourSpace,
 	float cycles_multiplier,
 	float phase_linked_luminance_offset,
+	bool has_bandwidth_limit,
 	int source_width,
 	int source_height,
 	int target_width,
@@ -61,6 +62,8 @@ public:
 	ScanOutputShader(
 		API,
 		InputDataType,
+		DisplayType,
+		ColourSpace,
 		int expected_vertical_lines,
 		int scale_x,
 		int scale_y,
