@@ -76,5 +76,17 @@ protected:
 	}
 };
 
+static constexpr auto AccelerateProcessorName = "accelerate_processor";
+template <typename Owner> class AccelerateProcessor {
+public:
+	bool accelerate_processor;
+	AccelerateProcessor(const bool accelerate) noexcept : accelerate_processor(accelerate) {}
+
+protected:
+	void declare_accelerate_processor_option() {
+		static_cast<Owner *>(this)->declare(&accelerate_processor, AccelerateProcessorName);
+	}
+};
+
 }
 }

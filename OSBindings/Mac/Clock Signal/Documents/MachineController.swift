@@ -71,6 +71,17 @@ class MachineController: NSObject {
 		UserDefaults.standard.set(useDynamicCropping, forKey: dynamicCroppingUserDefaultsKey)
 	}
 
+	// MARK: Dynamic Cropping
+	var accelerateProcessorUserDefaultsKey: String {
+		return prefixedUserDefaultsKey("accelerateProcessor")
+	}
+	@IBOutlet var accelerateProcessorButton: NSButton?
+	@IBAction func setAccelerateProcessor(_ sender: NSButton!) {
+		let accelerateProcessor = sender.state == .on
+		machine.accelerateProcessor = accelerateProcessor
+		UserDefaults.standard.set(accelerateProcessor, forKey: accelerateProcessorUserDefaultsKey)
+	}
+
 	// MARK: Restoring user defaults
 	func establishStoredOptions() {
 		let standardUserDefaults = UserDefaults.standard
@@ -113,6 +124,12 @@ class MachineController: NSObject {
 			let displayType = standardUserDefaults.integer(forKey: self.displayTypeUserDefaultsKey)
 			displayTypeButton.selectItem(withTag: displayType)
 			setDisplayType(displayTypeButton)
+		}
+
+		if let accelerateProcessorButton = self.accelerateProcessorButton {
+			let accelerateProcessor = standardUserDefaults.bool(forKey: accelerateProcessorUserDefaultsKey)
+			machine.accelerateProcessor = accelerateProcessor
+			accelerateProcessorButton.state = accelerateProcessor ? .on : .off
 		}
 	}
 }

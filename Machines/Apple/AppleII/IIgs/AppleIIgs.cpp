@@ -1175,12 +1175,14 @@ private:
 	std::unique_ptr<Reflection::Struct> get_options() const final {
 		auto options = std::make_unique<Options>(Configurable::OptionsType::UserFriendly);
 		options->quick_load = read_sector_address_ != DontLoadFastSentinel;
+		options->accelerate_processor = run_accelerated_;
 		return options;
 	}
 
 	void set_options(const std::unique_ptr<Reflection::Struct> &str) final {
 		const auto options = dynamic_cast<Options *>(str.get());
 		set_should_fast_load(options->quick_load);
+		run_accelerated_ = options->accelerate_processor;
 	}
 
 	// MARK: - Cards.

@@ -729,7 +729,19 @@ struct ActivityObserver: public Activity::Observer {
 		Reflection::set(*options, Configurable::Options::DynamicCropOptionName, useDynamicCropping ? true : false);
 		configurable_device->set_options(options);
 	}
+}
 
+- (void)setAccelerateProcessor:(BOOL)accelerateProcessor {
+	Configurable::Device *configurable_device = _machine->configurable_device();
+	if(!configurable_device) return;
+
+	@synchronized(self) {
+		_accelerateProcessor = accelerateProcessor;
+
+		auto options = configurable_device->get_options();
+		Reflection::set(*options, Configurable::Options::AccelerateProcessorName, accelerateProcessor ? true : false);
+		configurable_device->set_options(options);
+	}
 }
 
 - (NSString *)userDefaultsPrefix {

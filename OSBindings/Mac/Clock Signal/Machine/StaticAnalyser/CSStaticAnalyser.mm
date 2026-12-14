@@ -684,19 +684,29 @@ static Analyser::Static::ZX8081::Target::MemoryModel ZX8081MemoryModelFromSize(K
 			const bool hasQuickLoad =
 				std::find(allKeys.begin(), allKeys.end(), Configurable::Options::QuickLoadOptionName)
 					!= allKeys.end();
+			const bool hasAccelerateProcessor =
+				std::find(allKeys.begin(), allKeys.end(), Configurable::Options::AccelerateProcessorName)
+					!= allKeys.end();
 
-			const auto type = (hasDynamicCrop ? 1 : 0) | (hasDisplay ? 2 : 0) | (hasQuickLoad ? 4 : 0);
+			const auto type =
+				(hasDynamicCrop ? 1 : 0) |
+				(hasDisplay ? 2 : 0) |
+				(hasQuickLoad ? 4 : 0) |
+				(hasAccelerateProcessor ? 8 : 0);
 			switch(type) {
 				default:
 					NSLog(@"No NIB defined for options %d", type);
 					[[fallthrough]];
 				case 0: return nil;
+
 				case 1:	return @"DynamicCropOptions";
 				case 2:	return @"CompositeOptions";
 				case 3:	return @"CompositeDynamicCropOptions";
 				case 4:	return @"QuickLoadOptions";
 				case 6: return @"QuickLoadCompositeOptions";
 				case 7: return @"QuickLoadCompositeDynamicCropOptions";
+
+				case 12: return @"QuickLoadAccelerateOptions";
 			}
 		}
 	}

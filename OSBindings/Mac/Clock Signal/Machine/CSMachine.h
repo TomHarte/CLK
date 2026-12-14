@@ -102,6 +102,7 @@ typedef NS_ENUM(NSInteger, CSMachineChangeEffect) {
 @property (nonatomic, assign) BOOL useAutomaticTapeMotorControl;
 @property (nonatomic, assign) BOOL useQuickBootingHack;
 @property (nonatomic, assign) BOOL useDynamicCropping;
+@property (nonatomic, assign) BOOL accelerateProcessor;
 
 - (BOOL)supportsVideoSignal:(CSMachineVideoSignal)videoSignal;
 
