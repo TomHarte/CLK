@@ -26,13 +26,16 @@ struct Machine {
 	/// Options.
 	class Options:
 		public Reflection::StructImpl<Options>,
-		public Configurable::Options::QuickLoad<Options>
+		public Configurable::Options::QuickLoad<Options>,
+		public Configurable::Options::AccelerateProcessor<Options>
 	{
 		friend Configurable::Options::QuickLoad<Options>;
+		friend Configurable::Options::AccelerateProcessor<Options>;
 	public:
 		Options(const Configurable::OptionsType type) :
 			Configurable::Options::QuickLoad<Options>(
-				type == Configurable::OptionsType::UserFriendly) {}
+				type == Configurable::OptionsType::UserFriendly),
+			Configurable::Options::AccelerateProcessor<Options>(false) {}
 
 	private:
 		Options() : Options(Configurable::OptionsType::UserFriendly) {}
@@ -40,6 +43,7 @@ struct Machine {
 		friend Reflection::StructImpl<Options>;
 		void declare_fields() {
 			declare_quickload_option();
+			declare_accelerate_processor_option();
 		}
 	};
 };
