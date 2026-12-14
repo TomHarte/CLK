@@ -156,24 +156,6 @@ public:
 		*this = Shader();
 	}
 
-	std::vector<std::string> active_uniform_names() {
-		GLint count;
-		glGetProgramiv(shader_program_, GL_ACTIVE_UNIFORMS, &count);
-
-		std::vector<std::string> uniforms;
-		uniforms.reserve(count);
-		for(GLuint c = 0; c < count; c++) {
-			char name[256];
-			GLsizei length;
-			GLint size;
-			GLenum type;
-			glGetActiveUniform(shader_program_, c, sizeof(name), &length, &size, &type, name);
-			uniforms.push_back(name);
-		}
-
-		return uniforms;
-	}
-
 private:
 	void init(
 		const std::string &vertex_shader,
