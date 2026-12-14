@@ -821,6 +821,8 @@
 		4B9F65F430C84A020078CFE3 /* SCSI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65F130C84A020078CFE3 /* SCSI.cpp */; };
 		4B9F65FD30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65FC30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp */; };
 		4B9F65FE30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4B9F65FC30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp */; };
+		4B9F660230CF99090078CFE3 /* QuickLoadAccelerateOptions.xib in Resources */ = {isa = PBXBuildFile; fileRef = 4B9F660030CF99090078CFE3 /* QuickLoadAccelerateOptions.xib */; };
+		4B9F660330CF99090078CFE3 /* QuickLoadAccelerateOptions.xib in Resources */ = {isa = PBXBuildFile; fileRef = 4B9F660030CF99090078CFE3 /* QuickLoadAccelerateOptions.xib */; };
 		4BA0F68E1EEA0E8400E9489E /* ZX8081.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4BA0F68C1EEA0E8400E9489E /* ZX8081.cpp */; };
 		4BA3AF742F0EC4AD0088C3BC /* CopiesAndFills.metal in Sources */ = {isa = PBXBuildFile; fileRef = 4BA3AF6C2F0EC4AD0088C3BC /* CopiesAndFills.metal */; };
 		4BA3AF752F0EC4AD0088C3BC /* Fragments.metal in Sources */ = {isa = PBXBuildFile; fileRef = 4BA3AF6D2F0EC4AD0088C3BC /* Fragments.metal */; };
@@ -2121,6 +2123,7 @@
 		4B9F65FB30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BandwidthLimitingFilterGenerator.hpp; sourceTree = "<group>"; };
 		4B9F65FC30CDB31F0078CFE3 /* BandwidthLimitingFilterGenerator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = BandwidthLimitingFilterGenerator.cpp; sourceTree = "<group>"; };
 		4B9F65FF30CDB3AB0078CFE3 /* Filter.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Filter.hpp; sourceTree = "<group>"; };
+		4B9F660130CF99090078CFE3 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/QuickLoadAccelerateOptions.xib; sourceTree = "<group>"; };
 		4BA094C82D92339F00BD78A1 /* LinearMemory.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LinearMemory.hpp; sourceTree = "<group>"; };
 		4BA0F68C1EEA0E8400E9489E /* ZX8081.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ZX8081.cpp; sourceTree = "<group>"; };
 		4BA0F68D1EEA0E8400E9489E /* ZX8081.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = ZX8081.hpp; sourceTree = "<group>"; };
@@ -3738,6 +3741,7 @@
 		4B55CE551C3B7D360093A61B /* Documents */ = {
 			isa = PBXGroup;
 			children = (
+				4B9F660030CF99090078CFE3 /* QuickLoadAccelerateOptions.xib */,
 				4B051C94266EF50200CA44E8 /* AppleIIController.swift */,
 				4B8FE21F1DA19D7C0090D3CE /* Atari2600OptionsController.swift */,
 				4B8FE2211DA19FB20090D3CE /* MachineController.swift */,
@@ -6209,6 +6213,7 @@
 				4BB73EAC1B587A5100552FC2 /* MainMenu.xib in Resources */,
 				4B8FE21D1DA19D5F0090D3CE /* QuickLoadCompositeOptions.xib in Resources */,
 				4B1FBE202D77AAC500BAC888 /* ProcessorByModel.hpp in Resources */,
+				4B9F660330CF99090078CFE3 /* QuickLoadAccelerateOptions.xib in Resources */,
 				4B49F0A923346F7A0045E6A6 /* MacintoshOptions.xib in Resources */,
 				4B051C93266D9D6900CA44E8 /* ROMImages in Resources */,
 				4B4A75C02EB399D700EA398F /* DynamicCropOptions.xib in Resources */,
@@ -6579,6 +6584,7 @@
 				4BB2996D1B587D8400A49093 /* lasay in Resources */,
 				4BB299421B587D8400A49093 /* cpyz in Resources */,
 				4B8DF6B72550D91700F3433C /* CPUADC.sfc in Resources */,
+				4B9F660230CF99090078CFE3 /* QuickLoadAccelerateOptions.xib in Resources */,
 				42A5E8482ABBE16F00A0DD5D /* sax_test.bin in Resources */,
 				4B8DF6222550D91600F3433C /* CPULSR-trace_compare.log in Resources */,
 				4B680CE423A555CA00451D43 /* 68000 Comparative Tests in Resources */,
@@ -7645,6 +7651,14 @@
 				4B8FE2181DA19D5F0090D3CE /* Base */,
 			);
 			name = QuickLoadCompositeOptions.xib;
+			sourceTree = "<group>";
+		};
+		4B9F660030CF99090078CFE3 /* QuickLoadAccelerateOptions.xib */ = {
+			isa = PBXVariantGroup;
+			children = (
+				4B9F660130CF99090078CFE3 /* Base */,
+			);
+			name = QuickLoadAccelerateOptions.xib;
 			sourceTree = "<group>";
 		};
 		4BB73EAA1B587A5100552FC2 /* MainMenu.xib */ = {

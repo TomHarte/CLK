@@ -76,7 +76,7 @@ protected:
 	}
 };
 
-static constexpr auto AccelerateMachineName = "accelerate_processor";
+static constexpr auto AccelerateProcessorName = "accelerate_processor";
 template <typename Owner> class AccelerateProcessor {
 public:
 	bool accelerate_processor;
@@ -84,7 +84,7 @@ public:
 
 protected:
 	void declare_accelerate_processor_option() {
-		static_cast<Owner *>(this)->declare(&accelerate_processor, AccelerateMachineName);
+		static_cast<Owner *>(this)->declare(&accelerate_processor, AccelerateProcessorName);
 	}
 };
 
