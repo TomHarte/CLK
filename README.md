@@ -157,7 +157,7 @@ This emulator attempts cycle-accurate emulation of all supported machines. In so
 		<td width=50%><img alt="Apple Macintosh MusicWorks" src="READMEImages/MusicWorks.png"></td>
 	</tr><tr>
 		<td width=50%><img alt="RISC OS" src="READMEImages/RISCOS.png"></td>
-		<td width=50%><img alt="Enterprise Logo" src="READMEImages/EnterpriseStartup.png"></td>
+		<td width=50%><img alt="GS/OS" src="READMEImages/GSOS.png"></td>
 	</tr><tr>
 		<td width=50%><img alt="ZX Spectrum Menu" src="READMEImages/ZXSpectrumMenu.png"></td>
 		<td width=50%><img alt="MS-DOS Prompt" src="READMEImages/MSDOSPrompt.png"></td>
