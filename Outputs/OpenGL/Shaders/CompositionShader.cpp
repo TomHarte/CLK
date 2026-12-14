@@ -395,6 +395,10 @@ void main(void) {
 	outputColour = sample_composite();
 #endif
 
+#ifdef OUTPUT_COMPOSITE_FINALISED
+	outputColour = vec4(sample_composite().rrr, alpha);
+#endif
+
 #ifdef OUTPUT_SVIDEO
 	outputColour = sample_svideo();
 #endif
@@ -434,7 +438,8 @@ std::string prefix(const Outputs::Display::InputDataType input) {
 
 std::string prefix(
 	const Outputs::Display::DisplayType display,
-	const bool for_bandwidth_limiter
+	const bool for_bandwidth_limiter,
+	const bool for_composition
 ) {
 	std::string prefix = "#define OUTPUT_";
 	prefix += [&] {
@@ -445,7 +450,7 @@ std::string prefix(
 			case SVideo: return "SVIDEO";
 			case CompositeColour:
 			case CompositeMonochrome:
-				return "COMPOSITE";
+				return for_composition ? "COMPOSITE" : "COMPOSITE_FINALISED";
 		}
 		__builtin_unreachable();
 	} ();
@@ -526,7 +531,7 @@ OpenGL::Shader OpenGL::composition_shader(
 	//
 	// Compose and compiler shader.
 	//
-	std::string prefix = ::prefix(input) + ::prefix(display, has_bandwidth_limit);
+	std::string prefix = ::prefix(input) + ::prefix(display, has_bandwidth_limit, true);
 
 	auto shader = OpenGL::Shader(
 		api,
@@ -568,7 +573,7 @@ OpenGL::ScanOutputShader::ScanOutputShader(
 	shader_ = OpenGL::Shader(
 		api,
 		scan_output_vertex_shader,
-		prefix(input) + prefix(display, false) + fragment_shader,
+		prefix(input) + prefix(display, false, false) + fragment_shader,
 		scan_attributes()
 	);
 	enable_vertex_attributes<AttributesType::ToOutput>(shader_, vertex_array);
