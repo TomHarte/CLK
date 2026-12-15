@@ -444,32 +444,32 @@ public:
 
 				// ADB and keyboard.
 				case Read(0xc000):
-					*value = adb_glu_.get_keyboard_data();
+					*value = adb_glu_.keyboard_data();
 					update_interrupts();
 				break;
 				case Read(0xc010):
-					*value = adb_glu_.get_any_key_down() ? 0x80 : 0x00;
+					*value = adb_glu_.any_key_down() ? 0x80 : 0x00;
 					[[fallthrough]];
 				case Write(0xc010):
 					adb_glu_.clear_key_strobe();
 				break;
 
 				case Read(0xc024):
-					*value = adb_glu_.get_mouse_data();
+					*value = adb_glu_.mouse_data();
 					update_interrupts();
 				break;
 				case Read(0xc025):
-					*value = adb_glu_.get_modifier_status();
+					*value = adb_glu_.modifier_status();
 				break;
 				case Read(0xc026):
-					*value = adb_glu_.get_data();
+					*value = adb_glu_.data();
 					update_interrupts();
 				break;
 				case Write(0xc026):
 					adb_glu_.set_command(*value);
 				break;
 				case Read(0xc027):
-					*value = adb_glu_.get_status();
+					*value = adb_glu_.status();
 				break;
 				case Write(0xc027):
 					adb_glu_.set_status(*value);
@@ -517,12 +517,12 @@ public:
 
 				// Analogue inputs.
 				case Read(0xc061):
-					*value = (adb_glu_.get_command_button() || joysticks_.button(0)) ? 0x80 : 0x00;
+					*value = (adb_glu_.command_button_pressed() || joysticks_.button(0)) ? 0x80 : 0x00;
 					is_1Mhz = true;
 				break;
 
 				case Read(0xc062):
-					*value = (adb_glu_.get_option_button() || joysticks_.button(1)) ? 0x80 : 0x00;
+					*value = (adb_glu_.option_button_pressed() || joysticks_.button(1)) ? 0x80 : 0x00;
 					is_1Mhz = true;
 				break;
 
@@ -892,7 +892,7 @@ public:
 			update_interrupts();
 
 			const bool is_vertical_blank = video_.get()->get_is_vertical_blank(video_.time_since_flush());
-			if(is_vertical_blank != adb_glu_.get_vertical_blank()) {
+			if(is_vertical_blank != adb_glu_.vertical_blank()) {
 				adb_glu_.set_vertical_blank(is_vertical_blank);
 			}
 		}

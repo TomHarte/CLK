@@ -44,7 +44,7 @@ GLU::GLU() :
 
 // MARK: - External interface.
 
-uint8_t GLU::get_keyboard_data() const {
+uint8_t GLU::keyboard_data() const {
 	// The classic Apple II serial keyboard register:
 	// b7:		key strobe.
 	// b6–b0:	ASCII code.
@@ -56,12 +56,12 @@ void GLU::clear_key_strobe() {
 	status_ &= ~CPUFlags::KeyboardDataFull;
 }
 
-uint8_t GLU::get_any_key_down() const {
+uint8_t GLU::any_key_down() const {
 	// The Apple IIe check-for-any-key-down bit.
 	return registers_[5];
 }
 
-uint8_t GLU::get_mouse_data() {
+uint8_t GLU::mouse_data() {
 	// Alternates between returning x and y values.
 	//
 	// b7:		1 = button is up; 0 = button is down.
@@ -81,7 +81,7 @@ uint8_t GLU::get_mouse_data() {
 	return result;
 }
 
-uint8_t GLU::get_modifier_status() const {
+uint8_t GLU::modifier_status() const {
 	// b7:		1 = command key pressed; 0 = not.
 	// b6:		option key.
 	// b5:		1 = modifier key latch has been updated, no key has been pressed; 0 = not.
@@ -93,7 +93,7 @@ uint8_t GLU::get_modifier_status() const {
 	return registers_[6];
 }
 
-uint8_t GLU::get_data() {
+uint8_t GLU::data() {
 	// b0–2:	number of data bytes to be returned.
 	// b3:		1 = a valid service request is pending; 0 = no request pending.
 	// b4:		1 = control, command and delete keys have been pressed simultaneously; 0 = they haven't.
@@ -104,7 +104,7 @@ uint8_t GLU::get_data() {
 	return registers_[7];
 }
 
-uint8_t GLU::get_status() const {
+uint8_t GLU::status() const {
 	// b7:	1 = mouse data register is full; 0 = empty.
 	// b6:	1 = mouse interrupt is enabled.
 	// b5:	1 = command/data has valid data.
@@ -226,11 +226,11 @@ void GLU::set_port_output(const int port, const uint8_t value) {
 	}
 }
 
-bool GLU::get_command_button() const {
+bool GLU::command_button_pressed() const {
 	return modifier_state_ & 0x20;
 }
 
-bool GLU::get_option_button() const {
+bool GLU::option_button_pressed() const {
 	return modifier_state_ & 0x10;
 }
 
