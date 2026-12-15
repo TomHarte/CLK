@@ -8,13 +8,14 @@
 
 #pragma once
 
-#include <cstdint>
-#include <vector>
 #include "InstructionSets/M50740/Executor.hpp"
 
 #include "Machines/Apple/ADB/Bus.hpp"
 #include "Machines/Apple/ADB/Mouse.hpp"
 #include "Machines/Apple/ADB/Keyboard.hpp"
+
+#include <cstdint>
+#include <vector>
 
 namespace Apple::IIgs::ADB {
 
