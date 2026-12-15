@@ -29,7 +29,7 @@ Disk2MG::DiskOrMassStorageDevice Disk2MG::open(const std::filesystem::path &path
 	// Check the signature.
 	if(!file.check_signature<SignatureType::String>("2IMG")) throw Error::InvalidFormat;
 
-	// Grab the creator, potential to fix the data size momentarily.
+	// Grab the creator, potentially to fix the data size momentarily.
 	const auto creator = file.read(4);
 
 	// Grab the header size, version number and image format.
