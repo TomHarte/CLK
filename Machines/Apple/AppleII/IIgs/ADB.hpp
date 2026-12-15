@@ -8,13 +8,14 @@
 
 #pragma once
 
-#include <cstdint>
-#include <vector>
 #include "InstructionSets/M50740/Executor.hpp"
 
 #include "Machines/Apple/ADB/Bus.hpp"
 #include "Machines/Apple/ADB/Mouse.hpp"
 #include "Machines/Apple/ADB/Keyboard.hpp"
+
+#include <cstdint>
+#include <vector>
 
 namespace Apple::IIgs::ADB {
 
@@ -22,13 +23,15 @@ class GLU: public InstructionSet::M50740::PortHandler {
 public:
 	GLU();
 
-	uint8_t get_keyboard_data();
-	uint8_t get_mouse_data();
-	uint8_t get_modifier_status();
-	uint8_t get_any_key_down();
+	uint8_t keyboard_data() const;
+	uint8_t mouse_data();
+	uint8_t modifier_status() const;
+	uint8_t any_key_down() const;
+	bool command_button_pressed() const;
+	bool option_button_pressed() const;
 
-	uint8_t get_data();
-	uint8_t get_status();
+	uint8_t data();
+	uint8_t status() const;
 
 	void set_command(uint8_t);
 	void set_status(uint8_t);
@@ -38,11 +41,8 @@ public:
 
 	void run_for(Cycles cycles);
 
-	bool get_command_button() const;
-	bool get_option_button() const;
-
 	void set_vertical_blank(bool);
-	bool get_vertical_blank() {
+	bool vertical_blank() const {
 		return vertical_blank_;
 	}
 
