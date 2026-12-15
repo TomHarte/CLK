@@ -22,13 +22,13 @@ class GLU: public InstructionSet::M50740::PortHandler {
 public:
 	GLU();
 
-	uint8_t get_keyboard_data();
+	uint8_t get_keyboard_data() const;
 	uint8_t get_mouse_data();
-	uint8_t get_modifier_status();
-	uint8_t get_any_key_down();
+	uint8_t get_modifier_status() const;
+	uint8_t get_any_key_down() const;
 
 	uint8_t get_data();
-	uint8_t get_status();
+	uint8_t get_status() const;
 
 	void set_command(uint8_t);
 	void set_status(uint8_t);
@@ -42,7 +42,7 @@ public:
 	bool get_option_button() const;
 
 	void set_vertical_blank(bool);
-	bool get_vertical_blank() {
+	bool get_vertical_blank() const {
 		return vertical_blank_;
 	}
 

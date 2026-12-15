@@ -8,11 +8,6 @@
 
 #include "ADB.hpp"
 
-#include <cassert>
-#include <cstdio>
-#include <iostream>
-
-// TEST.
 #include "InstructionSets/M50740/Parser.hpp"
 #include "InstructionSets/Disassembler.hpp"
 
@@ -23,20 +18,20 @@ using namespace Apple::IIgs::ADB;
 namespace {
 
 // Flags affecting the CPU-visible status register.
-enum class CPUFlags: uint8_t {
-	MouseDataFull = 0x80,
-	MouseInterruptEnabled = 0x40,
-	CommandDataIsValid = 0x20,
-	CommandDataInterruptEnabled = 0x10,
-	KeyboardDataFull = 0x08,
-	KeyboardDataInterruptEnabled = 0x04,
-	MouseXIsAvailable = 0x02,
-	CommandRegisterFull = 0x01,
+struct CPUFlags {
+	static constexpr uint8_t MouseDataFull = 0x80;
+	static constexpr uint8_t MouseInterruptEnabled = 0x40;
+	static constexpr uint8_t CommandDataIsValid = 0x20;
+	static constexpr uint8_t CommandDataInterruptEnabled = 0x10;
+	static constexpr uint8_t KeyboardDataFull = 0x08;
+	static constexpr uint8_t KeyboardDataInterruptEnabled = 0x04;
+	static constexpr uint8_t MouseXIsAvailable = 0x02;
+	static constexpr uint8_t CommandRegisterFull = 0x01;
 };
 
 // Flags affecting the microcontroller-visible register.
-enum class MicrocontrollerFlags: uint8_t {
-	CommandRegisterFull = 0x40,
+struct MicrocontrollerFlags {
+	static constexpr uint8_t CommandRegisterFull = 0x40;
 };
 
 using Logger = Log::Logger<Log::Source::ADBGLU>;
@@ -52,19 +47,19 @@ GLU::GLU() :
 
 // MARK: - External interface.
 
-uint8_t GLU::get_keyboard_data() {
+uint8_t GLU::get_keyboard_data() const {
 	// The classic Apple II serial keyboard register:
 	// b7:		key strobe.
 	// b6–b0:	ASCII code.
-	return (registers_[0] & 0x7f) | ((status_ & uint8_t(CPUFlags::KeyboardDataFull)) ? 0x80 : 0x00);
+	return (registers_[0] & 0x7f) | ((status_ & CPUFlags::KeyboardDataFull) ? 0x80 : 0x00);
 }
 
 void GLU::clear_key_strobe() {
 	// Clears the key strobe of the classic Apple II serial keyboard register.
-	status_ &= ~uint8_t(CPUFlags::KeyboardDataFull);
+	status_ &= ~CPUFlags::KeyboardDataFull;
 }
 
-uint8_t GLU::get_any_key_down() {
+uint8_t GLU::get_any_key_down() const {
 	// The Apple IIe check-for-any-key-down bit.
 	return registers_[5];
 }
@@ -78,7 +73,7 @@ uint8_t GLU::get_mouse_data() {
 
 	const uint8_t result = registers_[visible_mouse_register_];
 	if(visible_mouse_register_ == 3) {
-		status_ &= ~uint8_t(CPUFlags::MouseDataFull);
+		status_ &= ~CPUFlags::MouseDataFull;
 	}
 
 	// Spelt out at tedious length because Clang has trust issues.
@@ -89,7 +84,7 @@ uint8_t GLU::get_mouse_data() {
 	return result;
 }
 
-uint8_t GLU::get_modifier_status() {
+uint8_t GLU::get_modifier_status() const {
 	// b7:		1 = command key pressed; 0 = not.
 	// b6:		option key.
 	// b5:		1 = modifier key latch has been updated, no key has been pressed; 0 = not.
@@ -108,11 +103,11 @@ uint8_t GLU::get_data() {
 	// b5:		1 = control, command and reset have all been pressed together; 0 = they haven't.
 	// b6:		1 = ADB controller encountered an error and reset itself; 0 = no error.
 	// b7:		1 = ADB has received a response from the addressed ADB device; 0 = no respone.
-	status_ &= ~uint8_t(CPUFlags::CommandDataIsValid);
+	status_ &= ~CPUFlags::CommandDataIsValid;
 	return registers_[7];
 }
 
-uint8_t GLU::get_status() {
+uint8_t GLU::get_status() const {
 	// b7:	1 = mouse data register is full; 0 = empty.
 	// b6:	1 = mouse interrupt is enabled.
 	// b5:	1 = command/data has valid data.
@@ -121,7 +116,7 @@ uint8_t GLU::get_status() {
 	// b2:	1 = keyboard data interrupt is enabled.
 	// b1:	1 = mouse x-data is available; 0 = y.
 	// b0:	1 = command register is full (set when command is written); 0 = empty (cleared when data is read).
-	return status_ | ((visible_mouse_register_ == 2) ? 0 : uint8_t(CPUFlags::MouseXIsAvailable));
+	return status_ | ((visible_mouse_register_ == 2) ? 0 : CPUFlags::MouseXIsAvailable);
 }
 
 bool GLU::interrupt() const {
@@ -131,16 +126,16 @@ bool GLU::interrupt() const {
 void GLU::set_status(const uint8_t status) {
 	// This permits only the interrupt flags to be set.
 	static constexpr uint8_t interrupt_flags =
-		uint8_t(CPUFlags::MouseInterruptEnabled) |
-		uint8_t(CPUFlags::CommandDataInterruptEnabled) |
-		uint8_t(CPUFlags::KeyboardDataInterruptEnabled);
+		CPUFlags::MouseInterruptEnabled |
+		CPUFlags::CommandDataInterruptEnabled |
+		CPUFlags::KeyboardDataInterruptEnabled;
 	status_ = (status_ & ~interrupt_flags) | (status & interrupt_flags);
 }
 
 void GLU::set_command(const uint8_t command) {
 	registers_[1] = command;
-	registers_[4] |= uint8_t(MicrocontrollerFlags::CommandRegisterFull);
-	status_ |= uint8_t(CPUFlags::CommandRegisterFull);
+	registers_[4] |= MicrocontrollerFlags::CommandRegisterFull;
+	status_ |= CPUFlags::CommandRegisterFull;
 }
 
 // MARK: - Setup and run.
@@ -164,41 +159,31 @@ void GLU::set_port_output(const int port, const uint8_t value) {
 //			printf("Keyboard write: %02x???\n", value);
 		break;
 		case 2: {
-//			printf("ADB data line input: %d???\n", value >> 7);
-//			printf("IIe keyboard reset line: %d\n", (value >> 6)&1);
-//			printf("IIgs reset line: %d\n", (value >> 5)&1);
-//			printf("GLU strobe: %d\n", (value >> 4)&1);
-//			printf("Select GLU register: %d [%02x]\n", value & 0xf, value);
-
 			register_address_ = value & 0xf;
 
-			// This is an ugly hack, I think. Per Neil Parker's Inside the Apple IIGS ADB Controller
-			// http://nparker.llx.com/a2/adb.html#external:
 			//
-			// The protocol for reading an ADB GLU register is as follows:
+			// Per Neil Parker's Inside the Apple IIGS ADB Controller http://nparker.llx.com/a2/adb.html#external:
 			//
-			// 1. Put the register number of the ADB GLU register in port P2 bits 0-3.
-			// 2. Clear bit 4 of port P2, read the data from P0, and set bit 4 of P0.
+			//		The protocol for reading an ADB GLU register is as follows:
 			//
-			// The protocol for writing a GLU register is similar:
+			//		1. Put the register number of the ADB GLU register in port P2 bits 0-3.
+			//		2. Clear bit 4 of port P2, read the data from P0, and set bit 4 of P0.
 			//
-			// 1. Write the register number to port P2 bits 0-3.
-			// 2. Write the data to port P0.
-			// 3. Configure port P0 for output by writing $FF to $E1.
-			// 4. Clear bit 4 of P2, and immediately set it again.
-			// 5. Configure port P0 for input by writing 0 to $E1.
+			//		The protocol for writing a GLU register is similar:
 			//
-			// ---
+			//		1. Write the register number to port P2 bits 0-3.
+			//		2. Write the data to port P0.
+			//		3. Configure port P0 for output by writing $FF to $E1.
+			//		4. Clear bit 4 of P2, and immediately set it again.
+			//		5. Configure port P0 for input by writing 0 to $E1.
 			//
-			// I tried: linking a read or write to rising or falling edges of the strobe.
-			// Including with hysteresis as per the "immediately" (which, in practice, seems
-			// to mean "in the very next instruction", i.e. 5 cycles later). That didn't seem
-			// properly to differentiate.
+			// The below focusses on that bit 4 of P2, treating the act of reading or writing
+			// as occurring atomiclly upon the falling edge.
 			//
-			// So I'm focussing on the "configure port P0 for output" bit. Which I don't see
-			// would be visible here unless it is actually an exposed signal, which is unlikely.
+			// This obviously isn't accurate — e.g. there'd be no need to set bit 4 again after a read if this really
+			// were a triggered atomic action — but it's equally as accurate as any other guess I might make from
+			// that documentation.
 			//
-			// Ergo: ugly. HACK.
 			const bool strobe = value & 0x10;
 			if(strobe != register_strobe_) {
 				register_strobe_ = strobe;
@@ -208,21 +193,21 @@ void GLU::set_port_output(const int port, const uint8_t value) {
 						registers_[register_address_] = register_latch_;
 						switch(register_address_) {
 							default: break;
-							case 0:		status_ |= uint8_t(CPUFlags::KeyboardDataFull);		break;
+							case 0:		status_ |= CPUFlags::KeyboardDataFull;		break;
 							case 2:
 							case 3:
-								status_ |= uint8_t(CPUFlags::MouseDataFull);
+								status_ |= CPUFlags::MouseDataFull;
 								visible_mouse_register_ = 2;
 							break;
-							case 7:		status_ |= uint8_t(CPUFlags::CommandDataIsValid);	break;
+							case 7:		status_ |= CPUFlags::CommandDataIsValid;	break;
 						}
 					} else {
 						register_latch_ = registers_[register_address_];
 						switch(register_address_) {
 							default: break;
 							case 1:
-								registers_[4] &= ~uint8_t(MicrocontrollerFlags::CommandRegisterFull);
-								status_ &= ~uint8_t(CPUFlags::CommandRegisterFull);
+								registers_[4] &= ~MicrocontrollerFlags::CommandRegisterFull;
+								status_ &= ~CPUFlags::CommandRegisterFull;
 							break;
 						}
 					}
@@ -240,7 +225,7 @@ void GLU::set_port_output(const int port, const uint8_t value) {
 			bus_.set_device_output(controller_id_, !(value & 0x08));
 		break;
 
-		default: assert(false);
+		default: __builtin_unreachable();
 	}
 }
 
@@ -265,7 +250,7 @@ uint8_t GLU::get_port_input(const int port) {
 //			printf("ADB data line output, etc\n");
 		return 0x00;
 
-		default: assert(false);
+		default: __builtin_unreachable();
 	}
 	return 0xff;
 }
