@@ -13,14 +13,14 @@
 
 namespace {
 
-const uint8_t five_and_three_mapping[] = {
+constexpr uint8_t five_and_three_mapping[] = {
 	0xab, 0xad, 0xae, 0xaf, 0xb5, 0xb6, 0xb7, 0xba,
 	0xbb, 0xbd, 0xbe, 0xbf, 0xd6, 0xd7, 0xda, 0xdb,
 	0xdd, 0xde, 0xdf, 0xea, 0xeb, 0xed, 0xee, 0xef,
 	0xf5, 0xf6, 0xf7, 0xfa, 0xfb, 0xfd, 0xfe, 0xff
 };
 
-const uint8_t six_and_two_mapping[] = {
+constexpr uint8_t six_and_two_mapping[] = {
 	0x96, 0x97, 0x9a, 0x9b, 0x9d, 0x9e, 0x9f, 0xa6,
 	0xa7, 0xab, 0xac, 0xad, 0xae, 0xaf, 0xb2, 0xb3,
 	0xb4, 0xb5, 0xb6, 0xb7, 0xb9, 0xba, 0xbb, 0xbc,
@@ -35,7 +35,7 @@ const uint8_t six_and_two_mapping[] = {
 	Produces a PCM segment containing @c length sync bytes, each aligned to the beginning of
 	a @c bit_size -sized window.
 */
-Storage::Disk::PCMSegment sync(int length, int bit_size) {
+Storage::Disk::PCMSegment sync(int length, const int bit_size) {
 	Storage::Disk::PCMSegment segment;
 
 	// Reserve sufficient storage.
@@ -59,15 +59,19 @@ Storage::Disk::PCMSegment sync(int length, int bit_size) {
 
 using namespace Storage::Encodings;
 
-Storage::Disk::PCMSegment AppleGCR::six_and_two_sync(int length) {
+Storage::Disk::PCMSegment AppleGCR::six_and_two_sync(const int length) {
 	return sync(length, 10);
 }
 
-Storage::Disk::PCMSegment AppleGCR::five_and_three_sync(int length) {
+Storage::Disk::PCMSegment AppleGCR::five_and_three_sync(const int length) {
 	return sync(length, 9);
 }
 
-Storage::Disk::PCMSegment AppleGCR::AppleII::header(uint8_t volume, uint8_t track, uint8_t sector) {
+Storage::Disk::PCMSegment AppleGCR::AppleII::header(
+	const uint8_t volume,
+	const uint8_t track,
+	const uint8_t sector
+) {
 	const uint8_t checksum = volume ^ track ^ sector;
 
 	// Apple headers are encoded using an FM-esque scheme rather than 6 and 2, or 5 and 3.
@@ -93,7 +97,7 @@ Storage::Disk::PCMSegment AppleGCR::AppleII::header(uint8_t volume, uint8_t trac
 	return Storage::Disk::PCMSegment(data);
 }
 
-Storage::Disk::PCMSegment AppleGCR::five_and_three_data(const uint8_t *source) {
+Storage::Disk::PCMSegment AppleGCR::five_and_three_data(const uint8_t *const source) {
 	std::vector<uint8_t> data(410 + 7);
 
 	data[0] = data_prologue[0];
@@ -126,7 +130,7 @@ Storage::Disk::PCMSegment AppleGCR::five_and_three_data(const uint8_t *source) {
 
 // MARK: - Apple II-specific encoding.
 
-Storage::Disk::PCMSegment AppleGCR::AppleII::six_and_two_data(const uint8_t *source) {
+Storage::Disk::PCMSegment AppleGCR::AppleII::six_and_two_data(const uint8_t *const source) {
 	std::vector<uint8_t> data(349);
 
 	// Add the prologue and epilogue.
@@ -184,7 +188,7 @@ Storage::Disk::PCMSegment AppleGCR::AppleII::six_and_two_data(const uint8_t *sou
 
 // MARK: - Macintosh-specific encoding.
 
-AppleGCR::Macintosh::SectorSpan AppleGCR::Macintosh::sectors_in_track(int track) {
+AppleGCR::Macintosh::SectorSpan AppleGCR::Macintosh::sectors_in_track(const int track) {
 	// A Macintosh disk has 80 tracks, divided into 5 16-track zones. The outermost
 	// zone has 12 sectors/track, the next one in has only 11 sectors/track, and
 	// that arithmetic progression continues.
@@ -201,7 +205,12 @@ AppleGCR::Macintosh::SectorSpan AppleGCR::Macintosh::sectors_in_track(int track)
 	return result;
 }
 
-Storage::Disk::PCMSegment AppleGCR::Macintosh::header(uint8_t type, uint8_t track, uint8_t sector, bool side_two) {
+Storage::Disk::PCMSegment AppleGCR::Macintosh::header(
+	const uint8_t type,
+	const uint8_t track,
+	const uint8_t sector,
+	const bool side_two
+) {
 	std::vector<uint8_t> data(10);
 
 	// The standard prologue.
