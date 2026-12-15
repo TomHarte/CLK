@@ -857,9 +857,7 @@ public:
 			update_interrupts();
 		}
 
-		if(video_ += duration) {
-			update_interrupts();
-		}
+		video_ += duration;
 		iwm_ += duration;
 
 		// Ensure spin-down continues for whichever drives the IWM isn't connected to.
@@ -899,7 +897,7 @@ public:
 			}
 		}
 
-		joysticks_.update_charge(duration.as<float>() / 14.0f);
+		joysticks_.update_charge(duration.as<float>() * 1'000'000.0f / float(CLOCK_RATE));
 
 		return duration;
 	}
