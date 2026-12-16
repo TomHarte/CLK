@@ -233,7 +233,9 @@ void Shader::with_location(const std::string &name, FuncT &&function) {
 	} else {
 		bind();
 		function(location);
-		if(glGetError()) Logger::error().append("Error setting uniform %s", name.c_str());
+		if constexpr (Logger::Logger::ErrorsEnabled) {
+			if(glGetError()) Logger::error().append("Error setting uniform %s", name.c_str());
+		}
 	}
 }
 
