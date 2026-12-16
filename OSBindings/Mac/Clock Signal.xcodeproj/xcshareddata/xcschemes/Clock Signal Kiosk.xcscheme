@@ -116,11 +116,11 @@
          </CommandLineArgument>
          <CommandLineArgument
             argument = "--display=CompositeMonochrome"
-            isEnabled = "YES">
+            isEnabled = "NO">
          </CommandLineArgument>
          <CommandLineArgument
             argument = "--help"
-            isEnabled = "YES">
+            isEnabled = "NO">
          </CommandLineArgument>
          <CommandLineArgument
             argument = "&quot;/Users/thomasharte/Library/Mobile Documents/com\~apple\~CloudDocs/Soft/Apple IIgs/System 6.0.1.2mg&quot;"

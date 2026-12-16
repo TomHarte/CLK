@@ -13,6 +13,11 @@
 
 // TODO: figure out correct include paths for other platforms.
 #ifdef __APPLE__
+	// OpenGL is deprecated under macOS and is not used for the main target. However I do sometimes build for
+	// OpenGL under macOS if I'm already in Xcode and want to test both targets. In that case I don't need
+	// hundreds of warnings from Apple that I'm using a deprecated API. I am aware.
+	#define GL_SILENCE_DEPRECATION
+
 	#include <TargetConditionals.h>
 	#if TARGET_OS_IPHONE
 	#else

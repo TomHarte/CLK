@@ -140,6 +140,7 @@ void Shader::init(
 Shader &Shader::operator =(Shader &&rhs) {
 	api_ = rhs.api_;
 	std::swap(shader_program_, rhs.shader_program_);
+	uniform_locations_ = std::move(rhs.uniform_locations_);
 
 	if(bound_shader == &rhs) {
 		bound_shader = this;
@@ -200,8 +201,14 @@ GLint Shader::get_attrib_location(const std::string &name) const {
 }
 
 GLint Shader::get_uniform_location(const std::string &name) const {
+	const auto cached = uniform_locations_.find(name);
+	if(cached != uniform_locations_.end()) {
+		return cached->second;
+	}
+
 	const auto location = glGetUniformLocation(shader_program_, name.c_str());
 	test_gl_error();
+	uniform_locations_.insert(std::make_pair(name, location));
 	return location;
 }
 
@@ -227,13 +234,15 @@ void Shader::enable_vertex_attribute_with_pointer(
 template <typename FuncT>
 requires std::invocable<FuncT, GLint>
 void Shader::with_location(const std::string &name, FuncT &&function) {
-	const GLint location = glGetUniformLocation(shader_program_, name.c_str());
+	const GLint location = get_uniform_location(name);
 	if(location == -1) {
 		UniformsLogger::info().append("Couldn't get location for uniform %s", name.c_str());
 	} else {
 		bind();
 		function(location);
-		if(glGetError()) Logger::error().append("Error setting uniform %s", name.c_str());
+		if constexpr (Logger::ErrorsEnabled) {
+			if(glGetError()) Logger::error().append("Error setting uniform %s", name.c_str());
+		}
 	}
 }
 
