@@ -11,6 +11,7 @@
 #include "Components/1770/1770.hpp"
 #include "Activity/Observer.hpp"
 
+#include <optional>
 #include <string>
 
 namespace Acorn::Floppy {
@@ -29,7 +30,7 @@ public:
 
 private:
 	void set_control_register(uint8_t control, uint8_t changes);
-	uint8_t last_control_ = 0;
+	std::optional<uint8_t> last_control_;
 
 	void set_motor_on(bool) override;
 	std::string drive_name(size_t);

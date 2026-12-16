@@ -12,7 +12,6 @@ using namespace Acorn::Floppy;
 
 Floppy1770::Floppy1770() : WD1770(P1770) {
 	emplace_drives(2, 8000000, 300, 2);
-	set_control_register(last_control_, 0xff);
 }
 
 void Floppy1770::set_disk(std::shared_ptr<Storage::Disk::Disk> disk, const size_t drive) {
@@ -38,7 +37,7 @@ void Floppy1770::set_control_register(const uint8_t control) {
 	//	bit 3 => single density select
 	//	bit 5 => reset?
 
-	uint8_t changes = control ^ last_control_;
+	const uint8_t changes = control ^ last_control_.value_or(control ^ 0xff);
 	last_control_ = control;
 	set_control_register(control, changes);
 }

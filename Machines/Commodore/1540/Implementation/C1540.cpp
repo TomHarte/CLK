@@ -55,7 +55,7 @@ MachineBase::MachineBase(const Personality personality, const ROM::Map &roms) :
 
 	// Attach the only drive there is.
 	emplace_drive(1000000, 300, 2);
-	set_drive(1);
+	set_drive<false>(1);
 
 	const auto rom = roms.find(rom_name(personality));
 	if(rom == roms.end()) {
