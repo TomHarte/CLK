@@ -22,8 +22,6 @@ class CommodoreGCRParser: public Storage::Disk::Controller {
 public:
 	CommodoreGCRParser() : Storage::Disk::Controller(4000000), shift_register_(0), track_(1) {
 		emplace_drive(4000000, 300, 2);
-		set_drive(1);
-		get_drive().set_motor_on(true);
 	}
 
 	struct Sector {
@@ -61,7 +59,10 @@ public:
 	}
 
 	void set_disk(const std::shared_ptr<Storage::Disk::Disk> &disk) {
-		get_drive().set_disk(disk);
+		set_drive(1);
+		auto &drive = get_drive();
+		drive.set_motor_on(true);
+		drive.set_disk(disk);
 	}
 
 private:
