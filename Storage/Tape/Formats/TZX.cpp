@@ -190,7 +190,7 @@ void TZX::Serialiser::get_generalised_segment(
 		base <<= 1;
 		bits++;
 	}
-	for(std::size_t c = 0; c < output_symbols; c++) {
+	for(std::size_t c = 0; c < output_symbols && !file_.eof(); c++) {
 		uint8_t symbol_value;
 		int count;
 		if(is_data) {
