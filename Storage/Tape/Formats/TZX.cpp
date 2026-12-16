@@ -275,10 +275,13 @@ void TZX::Serialiser::get_data(const Data &data) {
 	// Output data.
 	for(decltype(data.data_length) c = 0; c < data.data_length; c++) {
 		uint8_t next_byte = file_.get();
+		if(file_.eof()) {
+			break;
+		}
 
 		auto bits = (c != data.data_length-1) ? 8 : data.number_of_bits_in_final_byte;
 		while(bits--) {
-			unsigned int pulse_length = (next_byte & 0x80) ? data.length_of_one_bit_pulse : data.length_of_zero_bit_pulse;
+			const auto pulse_length = (next_byte & 0x80) ? data.length_of_one_bit_pulse : data.length_of_zero_bit_pulse;
 			next_byte <<= 1;
 
 			post_pulse(pulse_length);
@@ -393,6 +396,10 @@ void TZX::Serialiser::get_kansas_city_block() {
 	const unsigned int number_of_trailing_pulses = ((padding_flags >> 3)&3) * pulse_counts[(padding_flags >> 2) & 1];
 	const unsigned int trailing_pulse_length = pulse_durations[(padding_flags >> 2) & 1];
 
+	if(block_length < 12) {
+		// Block was malformed in this case; not enough space was reserved even for the defined fields above.
+		return;
+	}
 	block_length -= 12;
 
 	// Output pilot tone.
