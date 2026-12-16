@@ -150,7 +150,9 @@ std::unique_ptr<Analyser::Static::Target> SZX::load(const std::filesystem::path 
 
 					uLongf output_length;
 					uncompress(contents.data(), &output_length, source.data(), source.size());
-					assert(output_length == contents.size());
+					if(output_length != contents.size()) {
+						break;
+					}
 				} else {
 					// Data is raw.
 					contents = file.read(16 * 1024);
