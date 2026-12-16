@@ -13,6 +13,7 @@
 
 #include <concepts>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace Outputs::Display::OpenGL {
@@ -166,6 +167,8 @@ private:
 	template <typename FuncT>
 	requires std::invocable<FuncT, GLint>
 	void with_location(const std::string &, FuncT &&);
+
+	mutable std::unordered_map<std::string, GLint> uniform_locations_;
 
 	GLuint compile_shader(const std::string &source, GLenum type);
 	API api_;
