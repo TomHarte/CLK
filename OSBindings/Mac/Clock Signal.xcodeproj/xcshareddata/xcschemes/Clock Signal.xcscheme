@@ -74,6 +74,7 @@
       migratedStopOnEveryIssue = "YES"
       debugServiceExtension = "internal"
       enableGPUValidationMode = "1"
+      showGraphicsOverview = "Yes"
       allowLocationSimulation = "NO"
       disablePerformanceAntipatternChecker = "YES">
       <BuildableProductRunnable
