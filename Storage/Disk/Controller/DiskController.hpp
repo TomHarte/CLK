@@ -54,8 +54,28 @@ protected:
 		machines allow zero or multiple drives to be attached, with useless results.
 
 		E.g. supply 1 to select drive 0, 2 to select drive 1, 4 to select drive 2, etc.
+
+		If `reconsider_clocking` is `true` then the _virtual_ function `preferred_clocking()`
+		will be called to consider whether a change in preferred clocking might need to be
+		communicated to a potential observer. This is unsafe during construction, being a virtual
+		call, so should be disabled then.
 	*/
-	void set_drive(int index_mask);
+	template <bool reconsider_clocking = true>
+	void set_drive(const int index_mask) {
+		if(drive_selection_mask_ == index_mask) {
+			return;
+		}
+
+		if constexpr (reconsider_clocking) {
+			const auto former_preference = preferred_clocking();
+			select_drive(index_mask);
+			if(preferred_clocking() != former_preference) {
+				update_clocking_observer();
+			}
+		} else {
+			select_drive(index_mask);
+		}
+	}
 
 	/*!
 		Adds a new drive to the drive list, returning its index.
@@ -164,6 +184,8 @@ private:
 	std::vector<std::unique_ptr<Drive>> drives_;
 	Drive *drive_;
 	int drive_selection_mask_ = 0xff;
+
+	void select_drive(int);
 
 	// ClockingHint::Observer.
 	void set_component_prefers_clocking(ClockingHint::Source *component, ClockingHint::Preference clocking) final;

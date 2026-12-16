@@ -98,13 +98,7 @@ void Controller::digital_phase_locked_loop_output_bit(int value) {
 	if(is_reading_) process_input_bit(value);
 }
 
-void Controller::set_drive(int index_mask) {
-	if(drive_selection_mask_ == index_mask) {
-		return;
-	}
-
-	const ClockingHint::Preference former_preference = preferred_clocking();
-
+void Controller::select_drive(int index_mask) {
 	// Stop receiving events from the current drive.
 	get_drive().set_event_delegate(nullptr);
 
@@ -126,10 +120,6 @@ void Controller::set_drive(int index_mask) {
 	}
 
 	get_drive().set_event_delegate(this);
-
-	if(preferred_clocking() != former_preference) {
-		update_clocking_observer();
-	}
 }
 
 void Controller::begin_writing(const bool clamp_to_index_hole, const bool synthesise_initial_writing_events) {
