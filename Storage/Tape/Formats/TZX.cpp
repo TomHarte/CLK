@@ -116,6 +116,9 @@ void TZX::Serialiser::get_csw_recording_block() {
 	const auto compression_type = file_.get();
 	const auto number_of_compressed_pulses = get<uint32_t>(file_);
 
+	if(block_length < 10) {
+		return;
+	}
 	std::vector<uint8_t> raw_block = file_.read(block_length - 10);
 
 	const CSW csw(
@@ -139,7 +142,9 @@ void TZX::Serialiser::get_generalised_data_block() {
 	using FileUtils::LittleEndian::get;
 
 	const auto block_length = get<uint32_t>(file_);
-	const long endpoint = file_.tell() + long(block_length);
+	const long endpoint = file_.tell() + long(block_length);	// TODO: this could overflow; probably needs to be fixed
+																// at the FileHolder level by not using `long` for
+																// file positions.
 	const auto pause_after_block = get<uint16_t>(file_);
 
 	const auto total_pilot_symbols = get<uint32_t>(file_);
@@ -190,7 +195,7 @@ void TZX::Serialiser::get_generalised_segment(
 		base <<= 1;
 		bits++;
 	}
-	for(std::size_t c = 0; c < output_symbols; c++) {
+	for(std::size_t c = 0; c < output_symbols && !file_.eof(); c++) {
 		uint8_t symbol_value;
 		int count;
 		if(is_data) {
@@ -275,10 +280,13 @@ void TZX::Serialiser::get_data(const Data &data) {
 	// Output data.
 	for(decltype(data.data_length) c = 0; c < data.data_length; c++) {
 		uint8_t next_byte = file_.get();
+		if(file_.eof()) {
+			break;
+		}
 
 		auto bits = (c != data.data_length-1) ? 8 : data.number_of_bits_in_final_byte;
 		while(bits--) {
-			unsigned int pulse_length = (next_byte & 0x80) ? data.length_of_one_bit_pulse : data.length_of_zero_bit_pulse;
+			const auto pulse_length = (next_byte & 0x80) ? data.length_of_one_bit_pulse : data.length_of_zero_bit_pulse;
 			next_byte <<= 1;
 
 			post_pulse(pulse_length);
@@ -320,6 +328,10 @@ void TZX::Serialiser::get_direct_recording_block() {
 	unsigned int bits_at_level = 0;
 	bool level = false;
 	const auto serialise_byte = [&](const uint8_t bit_count) {
+		if(!bit_count) {
+			return;
+		}
+
 		uint8_t byte = file_.get();
 		for(int c = 0; c < bit_count; c++) {
 			const bool bit_level = byte & 0x80;
@@ -337,8 +349,10 @@ void TZX::Serialiser::get_direct_recording_block() {
 		}
 	};
 
-	for(uint32_t c = 0; c < length_of_data - 1; c++) {
-		serialise_byte(8);
+	if(length_of_data >= 1) {
+		for(uint32_t c = 0; c < length_of_data - 1; c++) {
+			serialise_byte(8);
+		}
 	}
 	serialise_byte(used_bits_in_final_byte);
 
@@ -393,6 +407,10 @@ void TZX::Serialiser::get_kansas_city_block() {
 	const unsigned int number_of_trailing_pulses = ((padding_flags >> 3)&3) * pulse_counts[(padding_flags >> 2) & 1];
 	const unsigned int trailing_pulse_length = pulse_durations[(padding_flags >> 2) & 1];
 
+	if(block_length < 12) {
+		// Block was malformed in this case; not enough space was reserved even for the defined fields above.
+		return;
+	}
 	block_length -= 12;
 
 	// Output pilot tone.
@@ -403,6 +421,7 @@ void TZX::Serialiser::get_kansas_city_block() {
 		post_pulses(number_of_leading_pulses, leading_pulse_length);
 
 		uint8_t new_byte = file_.get();
+		if(file_.eof()) break;
 		int bits = 8;
 		if(padding_flags & 1) {
 			// Output MSB first.

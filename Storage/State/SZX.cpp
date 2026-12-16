@@ -149,8 +149,10 @@ std::unique_ptr<Analyser::Static::Target> SZX::load(const std::filesystem::path 
 					const std::vector<uint8_t> source = file.read(size - 3);
 
 					uLongf output_length;
-					uncompress(contents.data(), &output_length, source.data(), source.size());
-					assert(output_length == contents.size());
+					const auto result = uncompress(contents.data(), &output_length, source.data(), source.size());
+					if(result != Z_OK || output_length != contents.size()) {
+						break;
+					}
 				} else {
 					// Data is raw.
 					contents = file.read(16 * 1024);
@@ -167,7 +169,10 @@ std::unique_ptr<Analyser::Static::Target> SZX::load(const std::filesystem::path 
 							case 0: address = 0xc000;	break;
 						}
 
-						if(address > 0 && (address - 0x4000) <= state->ram.size()) {
+						// RAM starts at 0x4000 so the selected address above, which is within the CPU-visible
+						// memory map, is off by 0x4000. Given that `contents` is guaranteed to be 0x4000 in size,
+						// that **coincidentally** makes `address` the _ending_ address.
+						if(address >= 0x4000 && address <= state->ram.size()) {
 							std::copy(contents.begin(), contents.end(), &state->ram[address - 0x4000]);
 						}
 					} break;
