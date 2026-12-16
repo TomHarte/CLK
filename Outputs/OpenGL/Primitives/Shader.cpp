@@ -140,6 +140,7 @@ void Shader::init(
 Shader &Shader::operator =(Shader &&rhs) {
 	api_ = rhs.api_;
 	std::swap(shader_program_, rhs.shader_program_);
+	uniform_locations_ = std::move(rhs.uniform_locations_);
 
 	if(bound_shader == &rhs) {
 		bound_shader = this;
