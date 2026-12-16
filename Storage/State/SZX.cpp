@@ -149,8 +149,8 @@ std::unique_ptr<Analyser::Static::Target> SZX::load(const std::filesystem::path 
 					const std::vector<uint8_t> source = file.read(size - 3);
 
 					uLongf output_length;
-					uncompress(contents.data(), &output_length, source.data(), source.size());
-					if(output_length != contents.size()) {
+					const auto result = uncompress(contents.data(), &output_length, source.data(), source.size());
+					if(result != Z_OK || output_length != contents.size()) {
 						break;
 					}
 				} else {
