@@ -14,6 +14,7 @@
 #include "Machines/Sinclair/ZXSpectrum/State.hpp"
 
 #include <algorithm>
+#include <limits>
 
 using namespace Storage::State;
 
@@ -49,7 +50,12 @@ std::vector<uint8_t> read_memory(Storage::FileHolder &file, const size_t size, c
 		}
 
 		// An ED ED has begun, so grab the RLE sequence.
-		const uint8_t count = file.get();
+		const auto bytes_remaining = result.size() - cursor;
+		const uint8_t count = [&] {
+			const uint8_t file_count = file.get();
+			if(bytes_remaining > std::numeric_limits<uint8_t>::max()) return file_count;
+			return std::min(count, uint8_t(bytes_remaining));
+		} ();
 		const uint8_t value = file.get();
 
 		std::fill_n(&result[cursor], count, value);
@@ -193,7 +199,9 @@ std::unique_ptr<Analyser::Static::Target> Z80::load(const std::filesystem::path 
 		const auto data = read_memory(file, 16384, block_size != 0xffff);
 
 		const auto copy_to = [&](const size_t destination) {
-			std::copy(data.begin(), data.end(), &state->ram[destination]);
+			if(destination + data.size() <= state->ram.size()) {
+				std::copy(data.begin(), data.end(), &state->ram[destination]);
+			}
 		};
 		if(result->model == Target::Model::SixteenK || result->model == Target::Model::FortyEightK) {
 			switch(page) {
