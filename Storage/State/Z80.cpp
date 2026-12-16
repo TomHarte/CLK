@@ -54,7 +54,7 @@ std::vector<uint8_t> read_memory(Storage::FileHolder &file, const size_t size, c
 		const uint8_t count = [&] {
 			const uint8_t file_count = file.get();
 			if(bytes_remaining > std::numeric_limits<uint8_t>::max()) return file_count;
-			return std::min(count, uint8_t(bytes_remaining));
+			return std::min(file_count, uint8_t(bytes_remaining));
 		} ();
 		const uint8_t value = file.get();
 
