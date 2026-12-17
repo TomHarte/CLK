@@ -17,7 +17,8 @@
 namespace Storage::Disk {
 
 /*!
-	Provides a @c Disk containing an Oric MFM-stype disk image: a stream of the MFM data bits with clocks omitted.
+	Provides a @c Disk containing an Oric MFM-stype disk image: a stream of the MFM data bits with clocks omitted, leaving the positioning of syncs
+	entirely up to the emulator's guess.
 */
 class OricMFMDSK: public DiskImage {
 public:
