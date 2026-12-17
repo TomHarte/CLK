@@ -128,7 +128,7 @@ void main(void) {
 	float lumaScale = mix(1.0, 1.0 - colourAmplitude * 2.0, isColour);
 	outputColour = vec4(
 		(channels.x - colourAmplitude) / lumaScale,
-		isColour * channels.y * (centre.yz / chromaScale) + vec2(0.5),
+		isColour * channels.y * (centre.yz - vec2(0.5)) / chromaScale + vec2(0.5),
 		1.0
 	);
 }
