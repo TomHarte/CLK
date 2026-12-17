@@ -143,7 +143,8 @@ void OricMFMDSK::set_tracks(const std::map<Track::Address, std::unique_ptr<Track
 			//
 			// Some tools will recognise A1 as sync only if it appears three times in succession, as per the idiomatic
 			// initial formatting of a disk. This emulator, however, will possibly get only two of them from .get_byte()
-			// below if it was out of synchronisation when the first was discovered.
+			// below if it was out of synchronisation when the first was discovered (especially where the on-disk bit
+			// rate is sufficiently far from the writing bit rate).
 			//
 			// The special trap below therefore looks for anywhere that exactly two sync marks were seen with non-syncs
 			// on either side. In that case it silently throws in a third.
