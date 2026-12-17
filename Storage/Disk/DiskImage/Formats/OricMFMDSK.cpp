@@ -126,10 +126,49 @@ void OricMFMDSK::set_tracks(const std::map<Track::Address, std::unique_ptr<Track
 		int size = 0;
 		int offset = 0;
 		bool capture_size = false;
+		uint8_t sync_history = 0;
 
 		for(const auto bit : segment.data) {
 			shifter.add_input_bit(bit ? 1 : 0);
 			if(shifter.get_token() == Storage::Encodings::MFM::Shifter::Token::None) continue;
+
+			//
+			// Notes on the sync insertion process below:
+			//
+			// Byte values in this file format can be converted to real disk contents only with a decent amount of
+			// implicit context — e.g. A1 is the sync mark if you're not within the body of a sector but it's just the
+			// regular value A1 if you are.
+			//
+			// However there are no authoritative specification as to the rules on drawing implications.
+			//
+			// Some tools will recognise A1 as sync only if it appears three times in succession, as per the idiomatic
+			// initial formatting of a disk. This emulator, however, will possibly get only two of them from .get_byte()
+			// below if it was out of synchronisation when the first was discovered.
+			//
+			// The special trap below therefore looks for anywhere that exactly two sync marks were seen with non-syncs
+			// on either side. In that case it silently throws in a third.
+			//
+			// Again, to emphasise: this isn't necessarily accurate to the flux, and I don't believe three sync marks
+			// to be necessary for a disk controller. It's more to do with maintaining the idiomatic contents of the
+			// loosely-defined file format.
+			//
+
+			// Retain a short history of recently-encountered tokens, classified as either sync
+			// or not sync.
+			sync_history <<= 1;
+			if(shifter.get_token() == Storage::Encodings::MFM::Shifter::Token::Sync) {
+				sync_history |= 1;
+			}
+
+			// If only two sync were observed in succession, force a third.
+			if((sync_history & 0b1111) == 0b0110) {
+				parsed_track.push_back(0xa1);
+			}
+
+			//
+			// End sync insertion.
+			//
+
 			parsed_track.push_back(shifter.get_byte());
 
 			if(offset) {
