@@ -25,8 +25,8 @@ public:
 	void set_internal_ram(const uint8_t *);
 
 	bool get_is_vertical_blank(Cycles offset) const;
-	uint8_t get_horizontal_counter(Cycles offset) const;
-	uint8_t get_vertical_counter(Cycles offset) const;
+	uint8_t get_horizontal_counter();
+	uint8_t get_vertical_counter();
 
 	void set_new_video(uint8_t);
 	uint8_t get_new_video() const;
@@ -245,7 +245,7 @@ private:
 		Counters(int v, int h) : vertical(v), horizontal(h) {}
 		const int vertical, horizontal;
 	};
-	Counters get_counters(Cycles offset) const;
+	Counters get_counters();
 
 	// Marshalls the Mega II-style interrupt state.
 	uint8_t megaii_interrupt_mask_ = 0;
