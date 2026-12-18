@@ -290,11 +290,13 @@ public:
 				break;
 				case Write(0xc023):
 					video_->set_interrupt_register(*value);
+					update_interrupts();
 				break;
 
 				// Video interrupt-clear register.
 				case Write(0xc032):
 					video_->clear_interrupts(*value);
+					update_interrupts();
 				break;
 				case Read(0xc032):
 					// TODO: this seems to be undocumented, but used. What value is likely?
@@ -561,11 +563,13 @@ public:
 				break;
 
 				case Read(0xc02e):
-					*value = video_.get()->get_vertical_counter(video_.time_since_flush());
+					*value = video_->get_vertical_counter();
+					update_interrupts();
 					is_1Mhz = true;
 				break;
 				case Read(0xc02f):
-					*value = video_.get()->get_horizontal_counter(video_.time_since_flush());
+					*value = video_->get_horizontal_counter();
+					update_interrupts();
 					is_1Mhz = true;
 				break;
 
@@ -584,6 +588,7 @@ public:
 				case Write(0xc041):
 					megaii_interrupt_mask_ = *value;
 					video_->set_megaii_interrupts_enabled(*value);
+					update_interrupts();
 					is_1Mhz = true;
 				break;
 				case Read(0xc044):
@@ -602,6 +607,7 @@ public:
 				break;
 				case Read(0xc047): case Write(0xc047):
 					video_->clear_megaii_interrupts();
+					update_interrupts();
 					is_1Mhz = true;
 				break;
 				case Read(0xc048): case Write(0xc048):

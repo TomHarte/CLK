@@ -121,6 +121,23 @@ Video::Video() :
 
 	crt_.set_horizontal_direct_resolution_limit(16.0f / 7.0f, 425.0f);	// The cutoff is empirical.
 
+	//
+	// Apple Patent 4,786,893 describes some but not all of the system probably used by the IIgs to
+	// reinterpret Apple II-style graphics for display on an RGB screen.
+	//
+	// It discusses a sliding window of four bits which are barrel-shifted into a fixed order so that the
+	// four-bit output could be used for a simple RGB colour lookup. But it extends uponn that by detecting
+	// any incoming change between the previously-output colour and the next, and in that scenario holding the
+	// previous output until another condition is met.
+	//
+	// It isn't specific about the follow-up condition other than suggesting it might be a case of waiting a
+	// certain number of pixels, might be a case of waiting until the output colour stays constant, or might be
+	// anything else.
+	//
+	// The table below is supposed to be used to impose a delay of at least 4, continuing until the colour
+	// settles down. I believe my implementation to be faulty however.
+	//
+
 	// Establish the shift lookup table for NTSC -> RGB output.
 	for(size_t c = 0; c < sizeof(ntsc_delay_lookup_) / sizeof(*ntsc_delay_lookup_); c++) {
 		const auto old_delay = c >> 2;
@@ -304,7 +321,7 @@ void Video::output_row(const int row, int start, const int end) {
 				}
 
 				// Post an interrupt if requested.
-				if(line_control_ & 0x40) {
+				if(mode == GraphicsMode::SuperHighRes && line_control_ & 0x40) {
 					interrupts_.add(0x20);
 				}
 
@@ -472,7 +489,10 @@ bool Video::get_is_vertical_blank(const Cycles offset) const {
 	return (cycles_into_frame_ + offset.as<int>())%(Lines * CyclesPerLine) >= FinalPixelLine * CyclesPerLine;
 }
 
-Video::Counters Video::get_counters(const Cycles offset) const {
+Video::Counters Video::get_counters() {
+	// Both the counter-reading routes also clear the scanline interrupt.
+	interrupts_.clear(0x40);
+
 	// Tech note #39:
 	//
 	// "The seven-bit horizontal counter starts at $00 and counts from $40 to $7F (the sequence
@@ -484,8 +504,8 @@ Video::Counters Video::get_counters(const Cycles offset) const {
 	// mode (vertical line count of 312). Vertical counter value $100 corresponds to scan line
 	// zero in NTSC mode."
 
-	// Work out the internal offset into frame; a modulo willoccur momentarily...
-	auto cycles_into_frame = cycles_into_frame_ + offset.as<int>();
+	// Work out the internal offset into frame; a modulo will occur momentarily...
+	auto cycles_into_frame = cycles_into_frame_;
 
 	// Nudge slightly so that the regular start of line matches mine.
 	// TODO: reorient my drawing around the native offsets?
@@ -501,14 +521,13 @@ Video::Counters Video::get_counters(const Cycles offset) const {
 		cycles_into_line + bool(cycles_into_line) * 0x40);
 }
 
-uint8_t Video::get_horizontal_counter(const Cycles offset) const {
-	const auto counters = get_counters(offset);
+uint8_t Video::get_horizontal_counter() {
+	const auto counters = get_counters();
 	return uint8_t(counters.horizontal | (counters.vertical << 7));
 }
 
-uint8_t Video::get_vertical_counter(const Cycles offset) const {
-	const auto counters = get_counters(offset);
-	return uint8_t(counters.vertical >> 1);
+uint8_t Video::get_vertical_counter() {
+	return uint8_t(get_counters().vertical >> 1);
 }
 
 void Video::set_new_video(const uint8_t new_video) {

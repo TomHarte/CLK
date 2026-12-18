@@ -25,8 +25,8 @@ public:
 	void set_internal_ram(const uint8_t *);
 
 	bool get_is_vertical_blank(Cycles offset) const;
-	uint8_t get_horizontal_counter(Cycles offset) const;
-	uint8_t get_vertical_counter(Cycles offset) const;
+	uint8_t get_horizontal_counter();
+	uint8_t get_vertical_counter();
 
 	void set_new_video(uint8_t);
 	uint8_t get_new_video() const;
@@ -90,7 +90,7 @@ private:
 		return m >= GraphicsMode::HighRes && m <= GraphicsMode::FatLowRes;
 	}
 
-	GraphicsMode graphics_mode(int row) const {
+	GraphicsMode graphics_mode(const int row) const {
 		if(new_video_ & 0x80) {
 			return GraphicsMode::SuperHighRes;
 		}
@@ -111,7 +111,7 @@ private:
 	enum class PixelBufferFormat {
 		Text, DoubleText, NTSC, NTSCMono, SuperHighRes
 	};
-	constexpr PixelBufferFormat format_for_mode(GraphicsMode m) {
+	constexpr PixelBufferFormat format_for_mode(const GraphicsMode m) {
 		switch(m) {
 			case GraphicsMode::Text:				return PixelBufferFormat::Text;
 			case GraphicsMode::DoubleText:			return PixelBufferFormat::DoubleText;
@@ -127,20 +127,20 @@ private:
 
 	class Interrupts {
 	public:
-		void add(uint8_t value) {
+		void add(const uint8_t value) {
 			// Taken literally, status accumulates regardless of being enabled,
 			// potentially to be polled, it simply doesn't trigger an interrupt.
 			value_ |= value;
 			test();
 		}
 
-		void clear(uint8_t value) {
+		void clear(const uint8_t value) {
 			// Zeroes in bits 5 or 6 clear the respective interrupts.
 			value_ &= value | ~0x60;
 			test();
 		}
 
-		void set_control(uint8_t value) {
+		void set_control(const uint8_t value) {
 			// Ones in bits 1 or 2 enable the respective interrupts.
 			value_ = (value_ & ~0x6) | (value & 0x6);
 			test();
@@ -245,7 +245,7 @@ private:
 		Counters(int v, int h) : vertical(v), horizontal(h) {}
 		const int vertical, horizontal;
 	};
-	Counters get_counters(Cycles offset) const;
+	Counters get_counters();
 
 	// Marshalls the Mega II-style interrupt state.
 	uint8_t megaii_interrupt_mask_ = 0;
