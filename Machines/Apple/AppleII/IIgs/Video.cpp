@@ -321,7 +321,7 @@ void Video::output_row(const int row, int start, const int end) {
 				}
 
 				// Post an interrupt if requested.
-				if(line_control_ & 0x40) {
+				if(mode == GraphicsMode::SuperHighRes && line_control_ & 0x40) {
 					interrupts_.add(0x20);
 				}
 
