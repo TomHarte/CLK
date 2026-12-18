@@ -127,20 +127,20 @@ private:
 
 	class Interrupts {
 	public:
-		void add(uint8_t value) {
+		void add(const uint8_t value) {
 			// Taken literally, status accumulates regardless of being enabled,
 			// potentially to be polled, it simply doesn't trigger an interrupt.
 			value_ |= value;
 			test();
 		}
 
-		void clear(uint8_t value) {
+		void clear(const uint8_t value) {
 			// Zeroes in bits 5 or 6 clear the respective interrupts.
 			value_ &= value | ~0x60;
 			test();
 		}
 
-		void set_control(uint8_t value) {
+		void set_control(const uint8_t value) {
 			// Ones in bits 1 or 2 enable the respective interrupts.
 			value_ = (value_ & ~0x6) | (value & 0x6);
 			test();

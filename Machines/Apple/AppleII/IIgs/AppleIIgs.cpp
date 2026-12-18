@@ -562,12 +562,18 @@ public:
 					video_->set_composite_is_colour(!(*value & 0x80));
 				break;
 
+				// TODO: given that the two below prompt a JIT video run anyway,
+				// the "add time" semantics can be dispensed with.
 				case Read(0xc02e):
+					video_->clear_interrupts(0x40);
 					*value = video_.get()->get_vertical_counter(video_.time_since_flush());
+					update_interrupts();
 					is_1Mhz = true;
 				break;
 				case Read(0xc02f):
+					video_->clear_interrupts(0x40);
 					*value = video_.get()->get_horizontal_counter(video_.time_since_flush());
+					update_interrupts();
 					is_1Mhz = true;
 				break;
 
