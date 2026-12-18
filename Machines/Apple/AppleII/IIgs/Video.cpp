@@ -121,6 +121,23 @@ Video::Video() :
 
 	crt_.set_horizontal_direct_resolution_limit(16.0f / 7.0f, 425.0f);	// The cutoff is empirical.
 
+	//
+	// Apple Patent 4,786,893 describes some but not all of the system probably used by the IIgs to
+	// reinterpret Apple II-style graphics for display on an RGB screen.
+	//
+	// It discusses a sliding window of four bits which are barrel-shifted into a fixed order so that the
+	// four-bit output could be used for a simple RGB colour lookup. But it extends uponn that by detecting
+	// any incoming change between the previously-output colour and the next, and in that scenario holding the
+	// previous output until another condition is met.
+	//
+	// It isn't specific about the follow-up condition other than suggesting it might be a case of waiting a
+	// certain number of pixels, might be a case of waiting until the output colour stays constant, or might be
+	// anything else.
+	//
+	// The table below is supposed to be used to impose a delay of at least 4, continuing until the colour
+	// settles down. I believe my implementation to be faulty however.
+	//
+
 	// Establish the shift lookup table for NTSC -> RGB output.
 	for(size_t c = 0; c < sizeof(ntsc_delay_lookup_) / sizeof(*ntsc_delay_lookup_); c++) {
 		const auto old_delay = c >> 2;

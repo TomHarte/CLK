@@ -90,7 +90,7 @@ private:
 		return m >= GraphicsMode::HighRes && m <= GraphicsMode::FatLowRes;
 	}
 
-	GraphicsMode graphics_mode(int row) const {
+	GraphicsMode graphics_mode(const int row) const {
 		if(new_video_ & 0x80) {
 			return GraphicsMode::SuperHighRes;
 		}
@@ -111,7 +111,7 @@ private:
 	enum class PixelBufferFormat {
 		Text, DoubleText, NTSC, NTSCMono, SuperHighRes
 	};
-	constexpr PixelBufferFormat format_for_mode(GraphicsMode m) {
+	constexpr PixelBufferFormat format_for_mode(const GraphicsMode m) {
 		switch(m) {
 			case GraphicsMode::Text:				return PixelBufferFormat::Text;
 			case GraphicsMode::DoubleText:			return PixelBufferFormat::DoubleText;
