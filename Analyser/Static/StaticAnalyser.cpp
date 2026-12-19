@@ -110,6 +110,35 @@ using namespace Storage;
 
 namespace {
 
+class LowercaseExtensionComparator {
+public:
+	LowercaseExtensionComparator() = default;
+	LowercaseExtensionComparator(const std::filesystem::path &path) {
+		lowercase_extension_ = path.extension().string();
+		std::transform(
+			lowercase_extension_.begin(),
+			lowercase_extension_.end(),
+			lowercase_extension_.begin(),
+			::tolower
+		);
+	}
+	LowercaseExtensionComparator(const LowercaseExtensionComparator &rhs) {
+		lowercase_extension_ = rhs.lowercase_extension_;
+	}
+
+	template <typename RHST>
+	bool operator ==(const RHST &rhs) {
+		return lowercase_extension_ == rhs;
+	}
+
+	bool empty() const {
+		return lowercase_extension_.empty();
+	}
+
+private:
+	std::string lowercase_extension_;
+};
+
 class MediaAccumulator {
 public:
 	MediaAccumulator(const std::filesystem::path &path, TargetPlatform::IntType &potential_platforms) :
@@ -168,16 +197,10 @@ public:
 	}
 
 	bool extension_matches(const char *const extension) const {
-		if(lowercase_extension_.empty()) {
-			lowercase_extension_ = path_.extension().string();
-			std::transform(
-				lowercase_extension_.begin(),
-				lowercase_extension_.end(),
-				lowercase_extension_.begin(),
-				::tolower
-			);
+		if(extension_.empty()) {
+			extension_ = LowercaseExtensionComparator(path_);
 		}
-		return lowercase_extension_ == extension;
+		return extension_ == extension;
 	}
 
 	Media media;
@@ -185,7 +208,7 @@ public:
 
 private:
 	const std::filesystem::path &path_;
-	mutable std::string lowercase_extension_;
+	mutable LowercaseExtensionComparator extension_;
 	TargetPlatform::IntType &potential_platforms_;
 };
 
@@ -353,9 +376,9 @@ Media Analyser::Static::GetMedia(const std::filesystem::path &path) {
 TargetList Analyser::Static::GetTargets(const std::filesystem::path &path) {
 	TargetList targets;
 
-	// Check whether the file directly identifies a target; if so then just return that.
+	// Check whether the file directly identifies a fully-described target; if so then just return that.
 	const auto try_snapshot = [&](const char *ext, auto loader) -> bool {
-		if(path.extension() != ext) {
+		if(LowercaseExtensionComparator(path) != ext) {
 			return false;
 		}
 		try {
