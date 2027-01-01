@@ -9,7 +9,9 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
+
 #include "Numeric/CRC.hpp"
 
 namespace Storage::Encodings::MFM {
@@ -45,11 +47,30 @@ namespace Storage::Encodings::MFM {
 class Shifter {
 public:
 	Shifter();
-	Shifter(CRC::CCITT *crc_generator);
+	Shifter(CRC::CCITT &);
 
-	void set_is_mfm(bool is_mfm);
-	void set_should_obey_syncs(bool should_obey_syncs);
-	void add_input_bit(int bit);
+	void set_is_mfm(bool);
+	void add_input_bit(int);
+
+	void set_should_obey_syncs(const bool should_obey_syncs) {
+		if(should_obey_syncs) {
+			set_sync_filter([](uint16_t) { return true; });
+		} else {
+			set_sync_filter([](uint16_t) { return false; });
+		}
+	}
+
+	/*!
+		Applies a filter to recognised syncs; if and when a defined sync pattern is
+		observed, the filter gets a chance to indicate whether it should be observed.
+
+		By default all sync marks are observed.
+	*/
+	template <typename FuncT>
+	requires std::is_invocable_r_v<uint16_t, FuncT, bool>
+	void set_sync_filter(FuncT &&function) {
+		sync_filter_ = function;
+	}
 
 	enum Token {
 		Index, ID, Data, DeletedData, Sync, Byte, None
@@ -58,23 +79,23 @@ public:
 	Token get_token() const {
 		return token_;
 	}
-	CRC::CCITT &get_crc_generator() {
-		return *crc_generator_;
+	CRC::CCITT &crc_generator() {
+		return crc_generator_;
 	}
 
 private:
 	// Bit stream input state.
 	int bits_since_token_ = 0;
-	unsigned int shift_register_ = 0;
+	uint16_t shift_register_ = 0;
 	bool is_awaiting_marker_value_ = false;
-	bool should_obey_syncs_ = true;
+	std::function<bool(uint16_t)> sync_filter_;
 	Token token_ = None;
 
 	// Input configuration.
 	bool is_mfm_ = false;
 
 	std::unique_ptr<CRC::CCITT> owned_crc_generator_;
-	CRC::CCITT *crc_generator_;
+	CRC::CCITT &crc_generator_;
 };
 
 }

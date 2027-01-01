@@ -14,8 +14,7 @@ using namespace Storage::Disk;
 
 MFMController::MFMController(const Cycles clock_rate) :
 	Storage::Disk::Controller(clock_rate),
-	shifter_(&crc_generator_) {
-}
+	shifter_(crc_generator_) {}
 
 void MFMController::process_index_hole() {
 	posit_event(int(Event::IndexHole));
