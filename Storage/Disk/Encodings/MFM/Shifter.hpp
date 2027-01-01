@@ -60,8 +60,14 @@ public:
 		}
 	}
 
+	/*!
+		Applies a filter to recognised syncs; if and when a defined sync pattern is
+		observed, the filter gets a chance to indicate whether it should be observed.
+
+		By default all sync marks are observed.
+	*/
 	template <typename FuncT>
-	requires std::is_invocable_v<FuncT, uint16_t>
+	requires std::is_invocable_r_v<uint16_t, FuncT, bool>
 	void set_sync_filter(FuncT &&function) {
 		sync_filter_ = function;
 	}

@@ -17,6 +17,7 @@ Shifter::Shifter() : owned_crc_generator_(std::make_unique<CRC::CCITT>()), crc_g
 Shifter::Shifter(CRC::CCITT &crc_generator) : crc_generator_(crc_generator) {}
 
 void Shifter::set_is_mfm(const bool is_mfm) {
+	set_should_obey_syncs(true);
 	is_mfm_ = is_mfm;
 	is_awaiting_marker_value_ &= is_mfm;
 }
