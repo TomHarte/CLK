@@ -61,10 +61,10 @@ std::unique_ptr<Track> OricMFMDSK::track_at_position(const Track::Address addres
 		// A consumer must contextually guess when an FB, FC, etc is meant to be a control mark.
 		std::size_t track_offset = 0;
 		uint8_t last_header[6] = {0, 0, 0, 0, 0, 0};
-		std::unique_ptr<Encodings::MFM::Encoder> encoder = Encodings::MFM::GetMFMEncoder(segment.data);
+		auto encoder = Encodings::MFM::GetMFMEncoder(segment.data);
 		bool did_sync = false;
 		while(track_offset < 6250) {
-			uint8_t next_byte = file_.get();
+			const uint8_t next_byte = file_.get();
 			track_offset++;
 
 			switch(next_byte) {
@@ -118,10 +118,13 @@ std::unique_ptr<Track> OricMFMDSK::track_at_position(const Track::Address addres
 
 void OricMFMDSK::set_tracks(const std::map<Track::Address, std::unique_ptr<Track>> &tracks) {
 	for(const auto &track : tracks) {
-		PCMSegment segment = Storage::Disk::track_serialisation(*track.second, Storage::Encodings::MFM::MFMBitLength);
+		const PCMSegment segment =
+			Storage::Disk::track_serialisation(*track.second, Storage::Encodings::MFM::MFMBitLength);
+
 		Storage::Encodings::MFM::Shifter shifter;
 		shifter.set_is_mfm(true);
 		shifter.set_should_obey_syncs(true);
+
 		std::vector<uint8_t> parsed_track;
 		int size = 0;
 		int offset = 0;
@@ -196,7 +199,7 @@ void OricMFMDSK::set_tracks(const std::map<Track::Address, std::unique_ptr<Track
 			}
 		}
 
-		long file_offset = get_file_offset_for_position(track.first);
+		const auto file_offset = get_file_offset_for_position(track.first);
 
 		std::lock_guard lock_guard(file_.file_access_mutex());
 		file_.seek(file_offset, Whence::SET);
