@@ -46,7 +46,7 @@ public:
 					!input.info.control.index &&
 					(input.type == Input::Type::Horizontal || input.type == Input::Type::Vertical)
 				) {
-					axes[(input.type == Input::Type::Horizontal) ? 0 : 1] = 1.0f - value;
+					axes[input.type == Input::Type::Horizontal ? 0 : 1] = 1.0f - value;
 				}
 			}
 
@@ -60,25 +60,38 @@ public:
 		float axes[2] = {0.5f, 0.5f};
 	};
 
-	inline bool button(const size_t index) {
+	bool button(const size_t index) const {
 		if(index == 3) {
 			// The fourth button, if it exists, on both joysticks connects to the same port.
-			return joystick(0)->buttons[3] || joystick(1)->buttons[3];
+			return joystick(0).buttons[3] || joystick(1).buttons[3];
 		}
 
 		// The other joysticks are laid over each other in reversed order.
-		return joystick(0)->buttons[index] || joystick(1)->buttons[2-index];
+		return joystick(0).buttons[index] || joystick(1).buttons[2-index];
 	}
 
-	inline bool analogue_channel_is_discharged(const size_t channel) {
-		return (1.0f - static_cast<Joystick *>(joysticks_[channel >> 1].get())->axes[channel & 1]) < analogue_charge_ + analogue_biases_[channel];
+	bool analogue_channel_is_discharged(const size_t channel) const {
+		const float position = 1.0f - joystick(channel >> 1).axes[channel & 1];
+		const float charge = analogue_charge_ + analogue_biases_[channel];
+		return position < charge;
 	}
 
-	inline void update_charge(const float one_mhz_cycles = 1.0f) {
-		analogue_charge_ = std::min(analogue_charge_ + one_mhz_cycles * (1.0f / 2820.0f), 1.1f);
+	void update_charge(const float one_mhz_cycles = 1.0f) {
+		// https://retrocomputing.stackexchange.com/questions/15093/how-do-i-read-the-position-of-an-apple-ii-joystick :
+		//		"The charge time will vary between 2 and 3302 microseconds with ideal hardware".
+		//
+		// An Apple II is otherwise clocked at around 1,022,727 Mhz.
+		//
+		// Hence:
+		static constexpr float CyclesToFullCharge = 3302.0f * 1.022'727f;
+
+		analogue_charge_ = std::min(
+			analogue_charge_ + one_mhz_cycles / CyclesToFullCharge,
+			1.1f
+		);
 	}
 
-	inline void access_c070() {
+	void access_c070() {
 		// Permit analogue inputs that are currently discharged to begin a charge cycle.
 		// Ensure those that were still charging retain that state.
 		for(size_t c = 0; c < 4; ++c) {
@@ -108,12 +121,12 @@ private:
 	// It's a little indirect, but it means only having to increment the one value in the
 	// main loop.
 	float analogue_charge_ = 0.0f;
-	float analogue_biases_[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+	float analogue_biases_[4]{};
 
 	std::vector<std::unique_ptr<Inputs::Joystick>> joysticks_;
 
-	inline Joystick *joystick(const size_t index) {
-		return static_cast<Joystick *>(joysticks_[index].get());
+	const Joystick &joystick(const size_t index) const {
+		return *static_cast<Joystick *>(joysticks_[index].get());
 	}
 };
 

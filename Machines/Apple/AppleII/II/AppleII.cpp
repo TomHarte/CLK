@@ -62,7 +62,7 @@ constexpr int MockingboardSlot = 4;	// Conventional Mockingboard slot.
 //	* ... and since hsync is placed to make each line 228 colour clocks long that means 4 master clocks per colour clock;
 //	* ... which is why all Apple II video modes are expressible as four binary outputs per colour clock;
 //	* ... and hence seven pixels per memory access window clock in high-res mode, 14 in double high-res, etc.
-constexpr float master_clock = 14318180.0;
+constexpr float master_clock = 14'318'180.0;
 
 /// Provides an AY that runs at the CPU rate divided by 4 given an input of the master clock divided by 2,
 /// allowing for stretched CPU clock cycles.
